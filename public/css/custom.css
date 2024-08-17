@@ -1,0 +1,123 @@
+@font-face {
+    font-family:Volter-Goldfish;
+    src:url('../assets/fonts/Goldfish.ttf');
+    font-weight:400;
+    font-style:normal
+}
+
+* {
+    font-family: Volter-Goldfish, serif;
+}
+
+body {
+    background: url('../assets/layout/battle_ball2_1280.png') no-repeat fixed;
+    background-size: cover;
+}
+
+.battle-header {
+    background: url('../assets/layout/battleball.png') no-repeat fixed;
+    background-size: 50%;
+}
+
+nav {
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+}
+
+.nav-link {
+    background-color: #e69e0e;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+    padding: 10px;
+    margin: 10px;
+}
+
+footer {
+    background-color: white;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+    padding: 5px;
+}
+
+.yellow {
+    background-color: #e69e0e;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+}
+
+.blue {
+    background-color: #335e7a;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+    text-color: #fff;
+}
+
+.red {
+    background-color: #cc0100;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: white;
+}
+
+/* Leaderboard */
+.leaderboard {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Voor .gold class */
+.form-control.gold:disabled {
+    background-color: #fddc01;
+}
+
+/* Voor .silver class */
+.form-control.silver:disabled {
+    background-color: #d6ece9;
+}
+
+/* Voor .brons class */
+.form-control.brons:disabled {
+    background-color: #b96a28;
+}
+
+.gold {
+    background-color: #fddc01;
+}
+
+.silver {
+    background-color: #d6ece9;
+}
+
+.brons {
+    background-color: #b96a28;
+}
+
+.card-header.leaderboard {
+    background-color: #9e9596;
+}
+
+.leaderboard-inside {
+    background-color: #35474b;
+    color: white;
+    border-radius: 15px;
+    padding: 10px;
+}
+
+.leaderboard-card {
+    background-color: #35474b;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
