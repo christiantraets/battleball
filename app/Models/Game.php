@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -12,6 +13,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Game extends Model
 {
     use HasFactory, SoftDeletes, HasUuids;
+
+    public function hotel(): BelongsTo
+    {
+        return $this->belongsTo(Hotel::class);
+    }
 
     // Een game heeft meerdere participants
     public function participants(): HasMany
@@ -24,5 +30,12 @@ class Game extends Model
     {
         return $this->belongsToMany(Player::class, 'participants');
     }
+
+    // Een game heeft een map
+    public function map()
+    {
+        return $this->belongsTo(Map::class);
+    }
+
 
 }

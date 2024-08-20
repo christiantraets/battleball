@@ -21,36 +21,7 @@
 
 <div class="container-fluid container-md pt-5">
 
-    <nav class="navbar navbar-expand-lg bg-body-tertiary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/">
-                <img src="./assets/layout/bbclean.gif" alt="Battleball: Rebound">
-            </a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-                <ul class="navbar-nav mb-5 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="/">Home</a>
-                    </li>
-{{--                    <li class="nav-item">--}}
-{{--                        <a class="nav-link" href="/matches">Matches</a>--}}
-{{--                    </li>--}}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/leaderboard">Leaderboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Information</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Updates</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    @include('layout.menu')
 
     <div class="row pt-3">
         <div class="col-md-12">
@@ -60,7 +31,8 @@
                         <form action="{{ route('player.store') }}" method="POST">
                             @csrf
                             <div class="input-group mb-3">
-                                <input name="name" type="text" class="form-control form-control-lg" placeholder="{{ __('Enter your Habboname and find your matches') }}">
+                                <input name="name" type="text" class="form-control form-control-lg w-50" placeholder="{{ __('Enter your Habboname and find your matches') }}">
+                                <select name="hotel" class="form-control form-control-lg"><option>.COM</option></select>
                                 <button type="submit" class="btn btn-success" id="button-addon2">{{ __('Search') }}</button>
                             </div>
                         </form>
