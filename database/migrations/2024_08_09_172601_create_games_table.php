@@ -16,8 +16,9 @@ return new class extends Migration
             $table->string('matchid');
             $table->bigInteger('creation');
             $table->integer('duration');
+            $table->bigInteger('end');
             $table->string('gamemode');
-            $table->integer('mapid');
+            $table->boolean('ranked');
             $table->timestamps();
             $table->softDeletes();
         });

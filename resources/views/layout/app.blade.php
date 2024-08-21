@@ -32,7 +32,9 @@
                             @csrf
                             <div class="input-group mb-3">
                                 <input name="name" type="text" class="form-control form-control-lg w-50" placeholder="{{ __('Enter your Habboname and find your matches') }}">
-                                <select name="hotel" class="form-control form-control-lg"><option>.COM</option></select>
+{{--                                <select name="hotel" class="form-control form-control-lg">--}}
+{{--                                    <option value=".com">.COM</option>--}}
+{{--                                </select>--}}
                                 <button type="submit" class="btn btn-success" id="button-addon2">{{ __('Search') }}</button>
                             </div>
                         </form>

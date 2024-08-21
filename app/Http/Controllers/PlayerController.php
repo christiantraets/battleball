@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Hotel;
 use App\Models\Player;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -65,6 +66,7 @@ class PlayerController extends Controller
                     'habboId' => $playerData['uniqueId'],
                     'figureString' => $playerData['figureString'],
                     'BouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
                 ]);
             } else {
                 // Toon foutmelding indien speler niet gevonden wordt

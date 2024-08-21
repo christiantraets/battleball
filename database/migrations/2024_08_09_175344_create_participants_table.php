@@ -17,6 +17,8 @@ return new class extends Migration
             $table->foreignUuid('player_id')->constrained('players');
             $table->string('playerId');
             $table->integer('gamescore');
+            $table->integer('playerplacement');
+            $table->integer('teamplacement');
             $table->integer('totaltimestunned');
             $table->integer('totalpoweruppickups');
             $table->integer('totalpowerupactivations');
