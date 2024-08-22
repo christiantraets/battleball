@@ -98,7 +98,7 @@ class StoreMatchDataJob implements ShouldQueue
                     );
                 }
 
-                Log::info("Stored match data for match ID {$matchId}");
+                Log::info("Stored match data for match ID {$matchData['metadata']['matchId']}");
             });
         } else {
             Log::error("Failed to fetch match data for match ID {$this->matchId}: {$matchDataResponse->body()}");
