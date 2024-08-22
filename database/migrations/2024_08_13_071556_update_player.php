@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('players', function($table) {
-            $table->string('figureString');
+            $table->string('figureString')->nullable();
         });
     }
 

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('games', function (Blueprint $table) {
-            $table->foreignUuid('map_id')->constrained('games')->onDelete('cascade');
+            $table->foreignUuid('map_id')->constrained('maps')->onDelete('cascade');
         });
     }
 

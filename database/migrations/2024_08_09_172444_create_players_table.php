@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('players', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('name');
-            $table->string('habboId');
+            $table->string('habboId')->nullable();
             $table->string('bouncerPlayerId')->nullable();
             $table->timestamps();
             $table->softDeletes();

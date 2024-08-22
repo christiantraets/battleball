@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Game;
 use App\Models\Hotel;
+use App\Models\Map;
 use App\Models\Participant;
 use App\Models\Player;
 use App\Models\User;
@@ -20,6 +21,7 @@ class DatabaseSeeder extends Seeder
     {
 
         Hotel::Factory(1)->create();
+        Map::Factory(5)->create();
 
 //        Player::factory()->create([
 //            'name' => 'Wowin',

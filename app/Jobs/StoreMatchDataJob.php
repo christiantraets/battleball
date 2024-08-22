@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\Game;
+use App\Models\Hotel;
+use App\Models\Map;
+use App\Models\Participant;
+use App\Models\Player;
+use App\Models\Team;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class StoreMatchDataJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    protected $matchId;
+
+    public function __construct($matchId)
+    {
+        $this->matchId = $matchId;
+    }
+
+    public function handle()
+    {
+        $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$this->matchId}";
+
+        try {
+            $matchDataResponse = Http::get($matchDataUrl);
+        } catch (\Exception $e) {
+            Log::error("HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
+            return;
+        }
+
+        if ($matchDataResponse->successful() && $matchData = $matchDataResponse->json()) {
+            DB::transaction(function () use ($matchData) {
+                $game = Game::firstOrCreate(
+                    ['matchid' => $matchData['metadata']['matchId']],
+                    [
+                        'creation' => $matchData['info']['gameCreation'],
+                        'duration' => $matchData['info']['gameDuration'],
+                        'end' => $matchData['info']['gameEnd'],
+                        'gamemode' => $matchData['info']['gameMode'],
+                        'ranked' => $matchData['info']['ranked'],
+                        'map_id' => Map::where('map_id', $matchData['info']['mapId'])->first()->id,
+                        'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                    ]
+                );
+
+                foreach ($matchData['info']['teams'] as $teamData) {
+                    Team::firstOrCreate(
+                        [
+                            'game_id' => $game->id,
+                            'teamid' => $teamData['teamId'],
+                        ],
+                        [
+                            'win' => $teamData['win'],
+                            'score' => $teamData['teamScore'],
+                            'placement' => $teamData['teamPlacement'],
+                        ]
+                    );
+                }
+
+                foreach ($matchData['info']['participants'] as $participantData) {
+                    $player = Player::firstOrCreate(
+                        ['bouncerPlayerId' => $participantData['gamePlayerId']],
+                        $this->fetchPlayerDataById($participantData['gamePlayerId'])
+                    );
+
+                    Participant::firstOrCreate(
+                        [
+                            'game_id' => $game->id,
+                            'player_id' => $player->id,
+                            'playerId' => $participantData['gamePlayerId'],
+                        ],
+                        [
+                            'gamescore' => $participantData['gameScore'],
+                            'playerplacement' => $participantData['playerPlacement'],
+                            'teamplacement' => $participantData['teamPlacement'],
+                            'totaltimestunned' => $participantData['timesStunned'],
+                            'totalpoweruppickups' => $participantData['powerUpPickups'],
+                            'totalpowerupactivations' => $participantData['powerUpActivations'],
+                            'totaltitelcleaned' => $participantData['tilesCleaned'],
+                            'totaltitlescoloured' => $participantData['tilesColoured'],
+                            'totaltilesstolen' => $participantData['tilesStolen'],
+                            'totaltileslocked' => $participantData['tilesLocked'],
+                            'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
+                            'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
+                            'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                        ]
+                    );
+                }
+            });
+        } else {
+            Log::error("Failed to fetch match data for match ID {$this->matchId}: {$matchDataResponse->body()}");
+        }
+    }
+
+    private function fetchPlayerDataById($gamePlayerId)
+    {
+        $playerIdUrl = "https://origins.habbo.com/api/public/users/by-playerId/{$gamePlayerId}";
+        $playerIdResponse = Http::get($playerIdUrl);
+
+        if ($playerIdResponse->successful()) {
+            $playerDataUrl = "https://origins.habbo.com/api/public/users/{$playerIdResponse->body()}";
+            $playerDataResponse = Http::get($playerDataUrl);
+
+            if ($playerDataResponse->successful() && $playerDataResponse->json()) {
+                $playerData = $playerDataResponse->json();
+
+                return [
+                    'name' => $playerData['name'] ?? 'Unknown',
+                    'habboId' => $playerData['uniqueId'] ?? null,
+                    'figureString' => $playerData['figureString'] ?? null,
+                    'bouncerPlayerId' => $gamePlayerId,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                ];
+            } else {
+                return [
+                    'name' => 'Unknown',
+                    'habboId' => null,
+                    'figureString' => null,
+                    'bouncerPlayerId' => $gamePlayerId,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                ];
+            }
+        }
+
+        throw new \Exception("Failed to fetch player data for player ID {$gamePlayerId}");
+    }
+}

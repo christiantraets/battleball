@@ -38,7 +38,7 @@
                             </tr>
                             <tr>
                                 <td>{{ __('Play time') }}</td>
-                                <td>{{ \Carbon\Carbon::createFromTimestamp($totalDuration)->format('i:s') }}</td>
+                                <td>{{ \Carbon\Carbon::createFromTimestampMs($totalDuration)->format('i:s') }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -62,18 +62,22 @@
                             <thead>
                             <tr>
                                 <th>Datetime</th>
-                                <th>{{ __('Gamemode') }}</th>
+                                <th>{{ __('Personal Score') }}</th>
                                 <th>{{ __('Duration') }}</th>
+                                <th>{{ __('Ranked') }}</th>
                                 <th>{{ __('Action') }}</th>
                             </tr>
                             </thead>
 
                             <tbody>
-                                @foreach($player->games as $game)
+                                @php($games = $player->games()->orderBy('creation', 'desc')->get())
+                                @foreach($games as $game)
+                                    @php($participant = $game->participants()->where('player_id', $player->id)->first())
                                     <tr>
                                         <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</td>
-                                        <td>{{ $game->gamemode }}</td>
-                                        <td>{{ \Carbon\Carbon::createFromTimestamp($game->duration)->format('i:s') }}</td>
+                                        <td>{{ $participant->gamescore }}</td>
+                                        <td>{{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</td>
+                                        <td>{{ $game->ranked ? 'Yes' : 'No' }}</td>
                                         <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success" id="button-addon2">{{ __('View') }}</a></td>
                                     </tr>
                                 @endforeach

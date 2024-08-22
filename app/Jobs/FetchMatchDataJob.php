@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Models\Game;
+use App\Models\Player;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class FetchMatchDataJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    protected $player;
+
+    public function __construct(Player $player)
+    {
+        $this->player = $player;
+    }
+
+    public function handle()
+    {
+        $offset = 0;
+        $limit = 100;
+        $hasMoreData = true;
+
+        while ($hasMoreData) {
+            $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
+
+            try {
+                $response = Http::get($url);
+            } catch (\Exception $e) {
+                Log::error("HTTP request failed for URL {$url}: {$e->getMessage()}");
+                return;
+            }
+
+            if ($response->successful()) {
+                $matchIds = $response->json();
+                if ($matchIds) {
+                    foreach ($matchIds as $matchId) {
+                        if (!Game::where('matchid', $matchId)->exists()) {
+                            StoreMatchDataJob::dispatch($matchId);
+                        }
+                    }
+                    $offset += $limit;
+                    $hasMoreData = count($matchIds) === $limit;
+                } else {
+                    $hasMoreData = false;
+                }
+            } else {
+                Log::warning("Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
+                return;
+            }
+        }
+    }
+}

@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\FetchMatchDataJob;
+use App\Models\Game;
 use App\Models\Hotel;
+use App\Models\Map;
+use App\Models\Participant;
 use App\Models\Player;
+use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PlayerController extends Controller
 {
@@ -31,50 +38,17 @@ class PlayerController extends Controller
     public function store(Request $request)
     {
         $name = $request->input('name');
-
         $player = Player::where('name', $name)->first();
 
         if ($player) {
-            // Controleer of de BouncerPlayerId ontbreekt
-            if (!$player->BouncerPlayerId) {
-                // Zoek via externe API naar de BouncerPlayerId
-                $url = "https://origins.habbo.com/api/public/users?name={$name}";
-                $response = Http::get($url);
-
-                if ($response->successful() && $response->json()) {
-                    $playerData = $response->json();
-                    // Controleer of de BouncerPlayerId beschikbaar is in de API-respons
-                    if (isset($playerData['bouncerPlayerId'])) {
-                        // Update de speler met de BouncerPlayerId
-                        $player->update([
-                            'BouncerPlayerId' => $playerData['bouncerPlayerId'],
-                        ]);
-                    }
-                }
-            }
+            $this->updateBouncerPlayerId($player, $name);
         } else {
-            // Als de speler niet wordt gevonden, zoek via externe API
-            $url = "https://origins.habbo.com/api/public/users?name={$name}";
-            $response = Http::get($url);
-
-            if ($response->successful() && $response->json()) {
-                $playerData = $response->json();
-
-                // Voeg de speler toe aan de database, inclusief BouncerPlayerId indien beschikbaar
-                $player = Player::create([
-                    'name' => $playerData['name'],
-                    'habboId' => $playerData['uniqueId'],
-                    'figureString' => $playerData['figureString'],
-                    'BouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
-                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                ]);
-            } else {
-                // Toon foutmelding indien speler niet gevonden wordt
+            $player = $this->createPlayer($name);
+            if (!$player) {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
         }
 
-        // Redirect naar de player route
         return redirect()->route('player.show', ['name' => urlencode($player->name)]);
     }
 
@@ -83,18 +57,15 @@ class PlayerController extends Controller
      */
     public function show(string $name)
     {
-        // Zoek de speler op in de database
         $player = Player::where('name', $name)->first();
 
-        if(!$player){
-            // Als de speler niet wordt gevonden, zoek via externe API
+        if (!$player) {
             $url = "https://origins.habbo.com/api/public/users?name={$name}";
             $response = Http::get($url);
 
             if ($response->successful() && $response->json()) {
                 $playerData = $response->json();
 
-                // Voeg de speler toe aan de database, inclusief BouncerPlayerId indien beschikbaar
                 $player = Player::create([
                     'name' => $playerData['name'],
                     'habboId' => $playerData['uniqueId'],
@@ -102,16 +73,17 @@ class PlayerController extends Controller
                     'BouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 ]);
             } else {
-                // Toon foutmelding indien speler niet gevonden wordt
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
         }
 
-        // Haal de totale score op
-        $totalScore     = $player->total_score;
-        $totalDuration  = $player->total_duration;
+        if ($player && $player->bouncerPlayerId) {
+            FetchMatchDataJob::dispatch($player);
+        }
 
-        // Toon de speler details, bijvoorbeeld:
+        $totalScore = $player->total_score;
+        $totalDuration = $player->total_duration;
+
         return view('player', compact('player', 'totalScore', 'totalDuration'));
     }
 
@@ -137,6 +109,179 @@ class PlayerController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    private function createPlayer($name)
+    {
+        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $response = Http::get($url);
+
+        if ($response->successful() && $response->json()) {
+            $playerData = $response->json();
+
+            return Player::create([
+                'name' => $playerData['name'],
+                'habboId' => $playerData['uniqueId'],
+                'figureString' => $playerData['figureString'],
+                'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
+                'hotel_id' => Hotel::where('name', '.com')->first()->id,
+            ]);
+        }
+
+        return null;
+    }
+
+    private function updateBouncerPlayerId(Player $player, string $name)
+    {
+        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $response = Http::get($url);
+
+        if ($response->successful() && $response->json()) {
+            $playerData = $response->json();
+
+            $player->update([
+                'habboId' => $playerData['uniqueId'],
+                'figureString' => $playerData['figureString'],
+                'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
+            ]);
+        }
+    }
+
+    public function fetchAndStoreMatchData(Player $player)
+    {
+        $offset = 0;
+        $limit = 100;
+        $hasMoreData = true;
+
+        while ($hasMoreData) {
+            $url = "https://origins.habbo.com/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
+            $response = Http::get($url);
+
+            if ($response->successful()) {
+                $matchIds = $response->json();
+                if ($matchIds) {
+                    foreach ($matchIds as $matchId) {
+                        // Controleer of de match al in de database staat
+                        if (!Game::where('matchid', $matchId)->exists()) {
+                            try {
+                                $this->storeMatchData($matchId);
+                            } catch (\Exception $e) {
+                                Log::error("Error storing match data for match ID {$matchId}: {$e->getMessage()}");
+                            }
+                        }
+                    }
+                    $offset += $limit;
+                    $hasMoreData = count($matchIds) === $limit;
+                } else {
+                    $hasMoreData = false;
+                }
+            } else {
+                Log::warning("Failed to fetch match IDs for player {$player->bouncerPlayerId}: {$response->body()}");
+                $hasMoreData = false;
+            }
+        }
+    }
+
+    private function storeMatchData($matchId)
+    {
+        $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$matchId}";
+        $matchDataResponse = Http::get($matchDataUrl);
+
+        if ($matchDataResponse->successful() && $matchData = $matchDataResponse->json()) {
+            DB::transaction(function () use ($matchData) {
+                $game = Game::firstOrCreate(
+                    ['matchid' => $matchData['metadata']['matchId']],
+                    [
+                        'creation' => $matchData['info']['gameCreation'],
+                        'duration' => $matchData['info']['gameDuration'],
+                        'end' => $matchData['info']['gameEnd'],
+                        'gamemode' => $matchData['info']['gameMode'],
+                        'ranked' => $matchData['info']['ranked'],
+                        'map_id' => Map::where('map_id', $matchData['info']['mapId'])->first()->id,
+                        'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                    ]
+                );
+
+                foreach ($matchData['info']['teams'] as $teamData) {
+                    Team::firstOrCreate(
+                        [
+                            'game_id' => $game->id,
+                            'teamid' => $teamData['teamId'],
+                        ],
+                        [
+                            'win' => $teamData['win'],
+                            'score' => $teamData['teamScore'],
+                            'placement' => $teamData['teamPlacement'],
+                        ]
+                    );
+                }
+
+                foreach ($matchData['info']['participants'] as $participantData) {
+                    $player = Player::firstOrCreate(
+                        ['bouncerPlayerId' => $participantData['gamePlayerId']],
+                        $this->fetchPlayerDataById($participantData['gamePlayerId'])
+                    );
+
+                    Participant::firstOrCreate(
+                        [
+                            'game_id' => $game->id,
+                            'player_id' => $player->id,
+                            'playerId' => $participantData['gamePlayerId'],
+                        ],
+                        [
+                            'gamescore' => $participantData['gameScore'],
+                            'playerplacement' => $participantData['playerPlacement'],
+                            'teamplacement' => $participantData['teamPlacement'],
+                            'totaltimestunned' => $participantData['timesStunned'],
+                            'totalpoweruppickups' => $participantData['powerUpPickups'],
+                            'totalpowerupactivations' => $participantData['powerUpActivations'],
+                            'totaltitelcleaned' => $participantData['tilesCleaned'],
+                            'totaltitlescoloured' => $participantData['tilesColoured'],
+                            'totaltilesstolen' => $participantData['tilesStolen'],
+                            'totaltileslocked' => $participantData['tilesLocked'],
+                            'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
+                            'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
+                            'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                        ]
+                    );
+                }
+            });
+        } else {
+            Log::error("Failed to fetch match data for match ID {$matchId}: {$matchDataResponse->body()}");
+        }
+    }
+
+    private function fetchPlayerDataById($gamePlayerId)
+    {
+        $playerIdUrl = "https://origins.habbo.com/api/public/users/by-playerId/{$gamePlayerId}";
+        $playerIdResponse = Http::get($playerIdUrl);
+
+        if ($playerIdResponse->successful()) {
+            $playerDataUrl = "https://origins.habbo.com/api/public/users/{$playerIdResponse->body()}";
+            $playerDataResponse = Http::get($playerDataUrl);
+
+            if ($playerDataResponse->successful() && $playerDataResponse->json()) {
+                $playerData = $playerDataResponse->json();
+
+                return [
+                    'name' => $playerData['name'] ?? 'Unknown',
+                    'habboId' => $playerData['uniqueId'] ?? null,
+                    'figureString' => $playerData['figureString'] ?? null,
+                    'bouncerPlayerId' => $gamePlayerId,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                ];
+            } else {
+                return [
+                    'name' => 'Unknown',
+                    'habboId' => null,
+                    'figureString' => null,
+                    'bouncerPlayerId' => $gamePlayerId,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                ];
+            }
+        }
+
+        throw new \Exception("Failed to fetch player data for player ID {$gamePlayerId}");
     }
 
 }
