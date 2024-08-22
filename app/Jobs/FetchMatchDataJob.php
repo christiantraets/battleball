@@ -45,6 +45,8 @@ class FetchMatchDataJob implements ShouldQueue
                     foreach ($matchIds as $matchId) {
                         if (!Game::where('matchid', $matchId)->exists()) {
                             StoreMatchDataJob::dispatch($matchId);
+                        } else {
+                            Log::info("Game with match ID {$matchId} already exists.");
                         }
                     }
                     $offset += $limit;
