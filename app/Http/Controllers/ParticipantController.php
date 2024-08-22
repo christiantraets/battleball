@@ -66,9 +66,13 @@ class ParticipantController extends Controller
 
     public function top40()
     {
-        // Bereken de totale gamescore per speler
+
+        // Bereken de totale gamescore per speler uit ranked games (ranked = true)
         $top40Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
             ->limit(40)
@@ -79,14 +83,20 @@ class ParticipantController extends Controller
 
     public function top5()
     {
-        // Bereken de totale gamescore per speler
-        $top40Participants = Participant::with('player')
+        // Bereken de totale gamescore per speler uit ranked games (ranked = true)
+        $top5Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
-            ->limit(40)
+            ->limit(5)
             ->get();
 
-        return view('index', ['participants' => $top40Participants]);
+        return view('index', ['participants' => $top5Participants]);
     }
+
+
+
 }

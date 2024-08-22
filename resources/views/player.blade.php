@@ -25,12 +25,15 @@
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
-{{--                    <img src="https://www.habbo.com/habbo-imaging/avatarimage?figure={{ $player->figureString }}&size=b&direction=2&head_direction=2&crr=0&gesture=sml&frame=1">--}}
                     <table class="table table-borderless">
                         <tbody>
                             <tr>
                                 <td>{{ __('Total games') }}</td>
                                 <td>{{ $player->games->count() }}</td>
+                            </tr>
+                            <tr>
+                                <td>{{ __('Total ranked score') }}</td>
+                                <td>{{ $totalRankedScore }}</td>
                             </tr>
                             <tr>
                                 <td>{{ __('Total score') }}</td>
@@ -77,7 +80,7 @@
                                         <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</td>
                                         <td>{{ $participant->gamescore }}</td>
                                         <td>{{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</td>
-                                        <td>{{ $game->ranked ? 'Yes' : 'No' }}</td>
+                                        <td>{!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}</td>
                                         <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success" id="button-addon2">{{ __('View') }}</a></td>
                                     </tr>
                                 @endforeach

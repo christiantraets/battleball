@@ -7,7 +7,7 @@
     <div class="col-md-12">
         <div class="card leaderboard-card">
             <div class="card-header leaderboard">
-                <h3 class="leaderboard-inside text-center">Leaderboard</h3>
+                <h3 class="leaderboard-inside text-center">Leaderboard (unofficial)</h3>
             </div>
 
             <div class="card-body">

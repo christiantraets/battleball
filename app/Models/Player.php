@@ -36,8 +36,20 @@ class Player extends Model
         return $this->participants->sum('gamescore');
     }
 
+    // Accesor voor totale ranked score (score van games met ranked)
+    public function getTotalRankedScoreAttribute()
+    {
+        return $this->participants->where('game.ranked', true)->sum('gamescore');
+    }
+
+
+    // accessor voor totale duur
     public function getTotalDurationAttribute()
     {
         return $this->games->sum('duration');
     }
+
+
+
+
 }

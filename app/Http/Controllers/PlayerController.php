@@ -43,8 +43,15 @@ class PlayerController extends Controller
         if ($player) {
             $this->updateBouncerPlayerId($player, $name);
         } else {
-            $player = $this->createPlayer($name);
-            if (!$player) {
+            $playerData = $this->fetchPlayerDataByName($name);
+            if ($playerData) {
+                $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first();
+                if ($player) {
+                    $player->update($playerData);
+                } else {
+                    $player = Player::create($playerData);
+                }
+            } else {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
         }
@@ -60,18 +67,14 @@ class PlayerController extends Controller
         $player = Player::where('name', $name)->first();
 
         if (!$player) {
-            $url = "https://origins.habbo.com/api/public/users?name={$name}";
-            $response = Http::get($url);
-
-            if ($response->successful() && $response->json()) {
-                $playerData = $response->json();
-
-                $player = Player::create([
-                    'name' => $playerData['name'],
-                    'habboId' => $playerData['uniqueId'],
-                    'figureString' => $playerData['figureString'],
-                    'BouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
-                ]);
+            $playerData = $this->fetchPlayerDataByName($name);
+            if ($playerData) {
+                $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first();
+                if ($player) {
+                    $player->update($playerData);
+                } else {
+                    $player = Player::create($playerData);
+                }
             } else {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
@@ -82,9 +85,10 @@ class PlayerController extends Controller
         }
 
         $totalScore = $player->total_score;
-        $totalDuration = $player->total_duration;
+        $totalRankedScore = $player->total_ranked_score;
+        $totalDuration = $player->total_duration;;
 
-        return view('player', compact('player', 'totalScore', 'totalDuration'));
+        return view('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration'));
     }
 
     /**
@@ -109,6 +113,26 @@ class PlayerController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    private function fetchPlayerDataByName($name)
+    {
+        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $response = Http::get($url);
+
+        if ($response->successful() && $response->json()) {
+            $playerData = $response->json();
+
+            return [
+                'name' => $playerData['name'],
+                'habboId' => $playerData['uniqueId'],
+                'figureString' => $playerData['figureString'],
+                'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
+                'hotel_id' => Hotel::where('name', '.com')->first()->id,
+            ];
+        }
+
+        return null;
     }
 
     private function createPlayer($name)

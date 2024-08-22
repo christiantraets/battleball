@@ -15,9 +15,9 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/matches">Matches</a>
                 </li>
-{{--                <li class="nav-item">--}}
-{{--                    <a class="nav-link" href="/leaderboard">Leaderboard</a>--}}
-{{--                </li>--}}
+                <li class="nav-item">
+                    <a class="nav-link" href="/leaderboard">Leaderboard</a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Information</a>
                 </li>
