@@ -269,6 +269,8 @@ class PlayerController extends Controller
                         ]
                     );
                 }
+
+                Log::info("Stored match data for match ID {$matchId}");
             });
         } else {
             Log::error("Failed to fetch match data for match ID {$matchId}: {$matchDataResponse->body()}");

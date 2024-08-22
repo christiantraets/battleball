@@ -6,7 +6,8 @@
         <div class="card yellow">
             <div class="card-body">
                 <h3 class="card-title">Ready, set, bounce!</h3>
-                <p class="card-text">Welcome to the unofficial Battleball: Rebound fansite! Here, you can find your own matches and watch those of other players. The website is still under construction and will be continuously expanded. Please note that some data may be incomplete, but we’re working to improve this. Stay tuned for updates. Ready, set, bounce!</p>
+                <p class="card-text">Welcome to the unofficial Battleball: Rebound fansite! Here, you can find your own matches and watch those of other players. The website is still under construction and will be continuously expanded. Please note that some data may be incomplete, but we’re working to improve this. Stay tuned for updates. </p>
+                <p>"Ready, set, bounce!" -  ICE..Skater</p>
             </div>
         </div>
     </div>

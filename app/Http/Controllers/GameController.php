@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Game;
 use Illuminate\Http\Request;
 
 class GameController extends Controller
@@ -11,7 +12,11 @@ class GameController extends Controller
      */
     public function index()
     {
-        return view('matches');
+
+        //Verzameling van alle recente games ophalen met limiet van 10  en sorteren op datum
+        $games = Game::orderBy('created_at', 'desc')->limit(10)->get();
+
+        return view('matches', ['games' => $games]);
     }
 
     /**
@@ -61,4 +66,7 @@ class GameController extends Controller
     {
         //
     }
+
+    //
+
 }

@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="row pt-3">
-    <div class="col-md-6">
+    <div class="col-md-12">
         <div class="card yellow">
             <div class="card-body">
                 Matche info (Id, Duration, Mode)

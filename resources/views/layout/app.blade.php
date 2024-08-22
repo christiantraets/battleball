@@ -24,6 +24,13 @@
     @include('layout.menu')
 
     <div class="row pt-3">
+        <div class="col-md-12 mb-3">
+            <div class="card red">
+                <div class="card-body text-center">
+                    <p class="card-text">The data is still being collected and the website is still being worked on. This may cause data to be incomplete.</p>
+                </div>
+            </div>
+        </div>
         <div class="col-md-12">
             <div class="card yellow">
                 <div class="card-body">

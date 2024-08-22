@@ -5,26 +5,51 @@
 @section('content')
 
 <div class="row pt-3">
-    <div class="col-md-12">
-        <div class="card blue">
-            <div class="card-body">
-                <h3 class="card-title text-white">Player 1</h3>
-                <p class="card-text text-white">
-                    Player 1 Gamescore, TotolTiles, PowerUp, etc.
-                </p>
+    @foreach($games as $game)
+        <div class="col-md-6 mb-3">
+            <div class="card blue">
+                <div class="card-body text-white">
+                    <div class="row">
+                        <div class="col-md-4">
+                            {{ $game->map->name }}
+                        </div>
+                        @php(
+                        // Haal het aantal spelers uit elke team van een game op
+                        $participants = $game->teams->map(function($team) {
+                            return $team->participants;
+                        })->map(function($participants) {
+                            return $participants->count();
+                        })->implode(' vs ')
+                        )
+                        <div class="col-md-8">
+                            <div class="d-flex justify-content-between">
+                                {{ __('Played at') }}: {{ $game->created_at->diffForHumans() }}
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                {{ __('Duration') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                {{ __('Ranked') }}: {{ $game->ranked ? 'Yes' : 'No' }}
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                {{ __('Teams') }}: {{ $game->teams->count() }}
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                {{ __('Team Comp') }}: {{ $participants }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm" type="button">View match</a>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-    <div class="col-md-12">
-        <div class="card blue">
-            <div class="card-body">
-                <h3 class="card-title text-white">Player 2</h3>
-                <p class="card-text text-white">
-                    Player 2 Gamescore, TotolTiles, PowerUp, etc.
-                </p>
-            </div>
-        </div>
-    </div>
+    @endforeach
+
+
+
+
 </div>
 
 @endsection

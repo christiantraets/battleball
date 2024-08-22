@@ -38,4 +38,10 @@ class Game extends Model
         return $this->belongsTo(Map::class);
     }
 
+    // Een game heeft meerder teams
+    public function teams()
+    {
+        return $this->hasMany(Team::class);
+    }
+
 }
