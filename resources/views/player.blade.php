@@ -25,7 +25,7 @@
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
-                    <table class="table table-borderless">
+                    <table class="table table-borderless ">
                         <tbody>
                             <tr>
                                 <td>{{ __('Total games') }}</td>
@@ -41,7 +41,7 @@
                             </tr>
                             <tr>
                                 <td>{{ __('Play time') }}</td>
-                                <td>{{ \Carbon\Carbon::createFromTimestampMs($totalDuration)->format('i:s') }}</td>
+                                <td>{{ \Carbon\Carbon::createFromTimestampMs($totalDuration)->format('H:i:s') }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -61,7 +61,7 @@
                             </div>
                         </div>
                     @else
-                        <table class="table table-borderless">
+                        <table class="table table-borderless table-striped">
                             <thead>
                             <tr>
                                 <th>Datetime</th>
