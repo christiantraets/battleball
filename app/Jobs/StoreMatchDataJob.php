@@ -41,6 +41,14 @@ class StoreMatchDataJob implements ShouldQueue
 
         if ($matchDataResponse->successful() && $matchData = $matchDataResponse->json()) {
             DB::transaction(function () use ($matchData) {
+
+                $existingGame = Game::where('matchid', $matchData['metadata']['matchId'])->first();
+
+                if ($existingGame) {
+                    Log::info("Game with match ID {$matchData['metadata']['matchId']} already exists.");
+                    return;
+                }
+
                 $game = Game::firstOrCreate(
                     ['matchid' => $matchData['metadata']['matchId']],
                     [
