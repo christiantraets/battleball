@@ -33,7 +33,7 @@ class Player extends Model
     // Accessor voor totale score
     public function getTotalScoreAttribute()
     {
-        return $this->participants->sum('score');
+        return $this->participants->sum('gamescore');
     }
 
     public function getTotalDurationAttribute()

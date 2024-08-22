@@ -26,7 +26,7 @@ class FetchMatchDataJob implements ShouldQueue
     public function handle()
     {
         $offset = 0;
-        $limit = 100;
+        $limit = 50;
         $hasMoreData = true;
 
         while ($hasMoreData) {
