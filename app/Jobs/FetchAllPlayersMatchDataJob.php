@@ -21,14 +21,16 @@ class FetchAllPlayersMatchDataJob implements ShouldQueue
 
     public function handle()
     {
-        $players = Player::all();
 
-        foreach ($players as $player) {
-            try {
-                FetchMatchDataJob::dispatch($player);
-            } catch (\Exception $e) {
-                Log::error("Failed to dispatch FetchMatchDataJob for player {$player->id}: {$e->getMessage()}");
+        Player::whereNotNull('bouncerPlayerId')->chunk(100, function ($players) {
+            foreach ($players as $player) {
+                try {
+                    FetchMatchDataJob::dispatch($player);
+                } catch (\Exception $e) {
+                    Log::error("Failed to dispatch FetchMatchDataJob for player {$player->id}: {$e->getMessage()}");
+                }
             }
-        }
+        });
+
     }
 }
