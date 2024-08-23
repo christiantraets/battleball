@@ -13,7 +13,7 @@
                     <a class="nav-link active" aria-current="page" href="/">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/matches">Matches</a>
+                    <a class="nav-link" href="/matches">{{ __('Recent Matches') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/leaderboard">Leaderboard</a>

@@ -174,34 +174,38 @@ class PlayerController extends Controller
     public function fetchAndStoreMatchData(Player $player)
     {
         $offset = 0;
-        $limit = 100;
+        $limit = 50;
         $hasMoreData = true;
 
         while ($hasMoreData) {
             $url = "https://origins.habbo.com/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
-            $response = Http::get($url);
+
+            try {
+                $response = Http::get($url);
+            } catch (\Exception $e) {
+                Log::error("HTTP request failed for URL {$url}: {$e->getMessage()}");
+                return;
+            }
 
             if ($response->successful()) {
                 $matchIds = $response->json();
                 if ($matchIds) {
                     foreach ($matchIds as $matchId) {
-                        // Controleer of de match al in de database staat
                         if (!Game::where('matchid', $matchId)->exists()) {
-                            try {
-                                $this->storeMatchData($matchId);
-                            } catch (\Exception $e) {
-                                Log::error("Error storing match data for match ID {$matchId}: {$e->getMessage()}");
-                            }
+                            $this->storeMatchData($matchId);
+                        } else {
+                            Log::info("Game with match ID {$matchId} already exists.");
                         }
                     }
                     $offset += $limit;
                     $hasMoreData = count($matchIds) === $limit;
                 } else {
                     $hasMoreData = false;
+                    $this->delete();
                 }
             } else {
                 Log::warning("Failed to fetch match IDs for player {$player->bouncerPlayerId}: {$response->body()}");
-                $hasMoreData = false;
+                return;
             }
         }
     }
@@ -209,10 +213,24 @@ class PlayerController extends Controller
     private function storeMatchData($matchId)
     {
         $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$matchId}";
-        $matchDataResponse = Http::get($matchDataUrl);
+
+        try {
+            $matchDataResponse = Http::get($matchDataUrl);
+        } catch (\Exception $e) {
+            Log::error("HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
+            return;
+        }
 
         if ($matchDataResponse->successful() && $matchData = $matchDataResponse->json()) {
             DB::transaction(function () use ($matchData) {
+
+                $existingGame = Game::where('matchid', $matchData['metadata']['matchId'])->first();
+
+                if ($existingGame) {
+                    Log::info("Game with match ID {$matchData['metadata']['matchId']} already exists.");
+                    return;
+                }
+
                 $game = Game::firstOrCreate(
                     ['matchid' => $matchData['metadata']['matchId']],
                     [
@@ -269,6 +287,8 @@ class PlayerController extends Controller
                         ]
                     );
                 }
+
+                Log::info("Stored match data for match ID {$matchData['metadata']['matchId']}");
             });
         } else {
             Log::error("Failed to fetch match data for match ID {$matchId}: {$matchDataResponse->body()}");
@@ -307,5 +327,6 @@ class PlayerController extends Controller
 
         throw new \Exception("Failed to fetch player data for player ID {$gamePlayerId}");
     }
+
 
 }

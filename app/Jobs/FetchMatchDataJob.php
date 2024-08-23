@@ -53,6 +53,7 @@ class FetchMatchDataJob implements ShouldQueue
                     $hasMoreData = count($matchIds) === $limit;
                 } else {
                     $hasMoreData = false;
+                    $this->delete();
                 }
             } else {
                 Log::warning("Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
@@ -61,3 +62,5 @@ class FetchMatchDataJob implements ShouldQueue
         }
     }
 }
+
+

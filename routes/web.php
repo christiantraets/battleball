@@ -11,6 +11,5 @@ Route::get('/leaderboard', [ParticipantController::class, 'top40']);
 
 Route::resource('matches', GameController::class)->only(['index', 'show']);
 
-
 Route::post('/player', [PlayerController::class, 'store'])->name('player.store');
 Route::get('/player/{name}', [PlayerController::class, 'show'])->name('player.show');

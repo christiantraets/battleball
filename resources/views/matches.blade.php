@@ -47,9 +47,6 @@
         </div>
     @endforeach
 
-
-
-
 </div>
 
 @endsection
