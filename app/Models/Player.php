@@ -49,7 +49,43 @@ class Player extends Model
         return $this->games->sum('duration');
     }
 
+    //accessor for Frequently Played With Players. Limit to 5 players and count how many times they played together and give the total count
+    public function getFrequentlyPlayedWithPlayersAttribute()
+    {
+        $playerCounts = [];
 
+        // Loop through the player's participants to get the games they participated in
+        foreach ($this->participants as $participant) {
+            $game = $participant->game;
+
+            // Loop through the participants of each game
+            foreach ($game->participants as $gameParticipant) {
+                if ($gameParticipant->player_id != $this->id) {
+                    // Increment the count for the player ID
+                    if (!isset($playerCounts[$gameParticipant->player_id])) {
+                        $playerCounts[$gameParticipant->player_id] = 0;
+                    }
+                    $playerCounts[$gameParticipant->player_id]++;
+                }
+            }
+        }
+
+        // Sort the array by count in descending order
+        arsort($playerCounts);
+
+        // Limit the results to the top 5 players
+        $topPlayerIds = array_slice(array_keys($playerCounts), 0, 5, true);
+
+        // Get the collection of player models for the top 5 players
+        $topPlayers = Player::whereIn('id', $topPlayerIds)->get();
+
+        // Add the count of matches they played together
+        foreach ($topPlayers as $player) {
+            $player->matches_played_together = $playerCounts[$player->id];
+        }
+
+        return $topPlayers;
+    }
 
 
 }

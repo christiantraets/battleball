@@ -14,7 +14,7 @@
             return $participants->count();
         })->implode(' vs ')
         )
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
             <div class="card blue">
                 <img src="{{ $game->map->image }}" style="max-height:10%" class="card-img-top" alt="...">
                 <div class="card-body text-white">

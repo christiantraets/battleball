@@ -47,6 +47,21 @@
                     </table>
                 </div>
             </div>
+            <div class="card blue mb-3">
+                <div class="card-body text-white">
+                    <h4 class="card-title">{{ __('Frequently Played With') }}</h4>
+                    <table class="table table-borderless ">
+                        <tbody>
+                        @foreach($freqPlayedWithPlayers as $freqPlayer)
+                            <tr>
+                                <td>{{ $freqPlayer->name }}</td>
+                                <td>{{ $freqPlayer->matches_played_together }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
         <div class="col-md-9">
             <div class="card yellow">

@@ -86,9 +86,10 @@ class PlayerController extends Controller
 
         $totalScore = $player->total_score;
         $totalRankedScore = $player->total_ranked_score;
-        $totalDuration = $player->total_duration;;
+        $totalDuration = $player->total_duration;
+        $freqPlayedWithPlayers = $player->frequently_played_with_players;
 
-        return view('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration'));
+        return view('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration','freqPlayedWithPlayers'));
     }
 
     /**
