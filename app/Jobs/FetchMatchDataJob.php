@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -35,20 +36,22 @@ class FetchMatchDataJob implements ShouldQueue
             try {
                 $response = Http::get($url);
             } catch (\Exception $e) {
-                Log::error("HTTP request failed for URL {$url}: {$e->getMessage()}");
+                Log::error("Fetch: HTTP request failed for URL {$url}: {$e->getMessage()}");
                 return;
             }
 
             if ($response->successful()) {
                 $matchIds = $response->json();
                 if ($matchIds) {
-                    foreach ($matchIds as $matchId) {
-                        if (!Game::where('matchid', $matchId)->exists()) {
-                            StoreMatchDataJob::dispatch($matchId);
-                        } else {
-                            Log::info("Fetch: Game with match ID {$matchId} already exists.");
+                    DB::transaction(function () use ($matchIds) {
+                        foreach ($matchIds as $matchId) {
+                            if (!Game::where('matchid', $matchId)->exists()) {
+                                StoreMatchDataJob::dispatch($matchId);
+                            } else {
+                                Log::info("Fetch: Game with match ID {$matchId} already exists.");
+                            }
                         }
-                    }
+                    });
                     $offset += $limit;
                     $hasMoreData = count($matchIds) === $limit;
                 } else {
@@ -56,7 +59,7 @@ class FetchMatchDataJob implements ShouldQueue
                     $this->delete();
                 }
             } else {
-                Log::warning("Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
+                Log::warning("Fetch: Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
                 return;
             }
         }

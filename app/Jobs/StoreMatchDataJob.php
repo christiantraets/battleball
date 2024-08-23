@@ -48,7 +48,7 @@ class StoreMatchDataJob implements ShouldQueue
         try {
             $matchDataResponse = Http::get($matchDataUrl);
         } catch (\Exception $e) {
-            Log::error("HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
+            Log::error("Store: HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
             return;
         }
 
@@ -119,10 +119,10 @@ class StoreMatchDataJob implements ShouldQueue
                     );
                 }
 
-                Log::info("Stored match data for match ID {$matchData['metadata']['matchId']}");
+                Log::info("Store: Stored match data for match ID {$matchData['metadata']['matchId']}");
             });
         } else {
-            Log::error("Failed to fetch match data for match ID {$this->matchId}: {$matchDataResponse->body()}");
+            Log::error("Store: Failed to fetch match data for match ID {$this->matchId}: {$matchDataResponse->body()}");
         }
     }
 
@@ -156,6 +156,6 @@ class StoreMatchDataJob implements ShouldQueue
             }
         }
 
-        throw new \Exception("Failed to fetch player data for player ID {$gamePlayerId}");
+        throw new \Exception("Fetch: Failed to fetch player data for player ID {$gamePlayerId}");
     }
 }
