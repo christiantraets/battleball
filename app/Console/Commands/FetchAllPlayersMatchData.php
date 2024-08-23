@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Player;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Log;
 
 class FetchAllPlayersMatchData extends Command
 {
@@ -32,14 +33,18 @@ class FetchAllPlayersMatchData extends Command
      */
     public function handle()
     {
-        $players = Player::all();
-        $players->chunk(10)->each(function ($chunk) {
-            $batch = Bus::batch([])->dispatch();
+        try {
+            $players = Player::all();
+            $players->chunk(10)->each(function ($chunk) {
+                $batch = Bus::batch([])->dispatch();
 
-            foreach ($chunk as $player) {
-                $batch->add(new FetchPlayerMatchDataJob($player));
-            }
-        });
+                foreach ($chunk as $player) {
+                    $batch->add(new FetchPlayerMatchDataJob($player));
+                }
+            });
+        } catch (\Exception $e) {
+            Log::error("Failed to fetch match data for players: {$e->getMessage()}");
+        }
 
         return 0;
     }

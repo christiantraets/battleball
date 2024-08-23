@@ -37,7 +37,7 @@
                     <div class="form-floating">
                         <form action="{{ route('player.store') }}" method="POST">
                             @csrf
-                            <div class="input-group mb-3">
+                            <div class="input-group mb-1">
                                 <input name="name" type="text" class="form-control form-control-lg w-50" placeholder="{{ __('Enter your Habboname and find your matches') }}">
 {{--                                <select name="hotel" class="form-control form-control-lg">--}}
 {{--                                    <option value=".com">.COM</option>--}}
@@ -62,7 +62,7 @@
 
     @yield('content')
 
-    <footer class="p-3 mt-4 text-body-secondary border-top">
+    <footer class="p-3 mt-4 mb-4 text-body-secondary border-top">
         <p>&copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</p>
     </footer>
 </div>

@@ -12,6 +12,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -26,6 +27,18 @@ class StoreMatchDataJob implements ShouldQueue
     public function __construct($matchId)
     {
         $this->matchId = $matchId;
+    }
+
+    /**
+     * Middleware to prevent overlapping jobs.
+     *
+     * @return array
+     */
+    public function middleware()
+    {
+        return [
+            new WithoutOverlapping($this->matchId),
+        ];
     }
 
     public function handle()
@@ -45,7 +58,7 @@ class StoreMatchDataJob implements ShouldQueue
                 $existingGame = Game::where('matchid', $matchData['metadata']['matchId'])->first();
 
                 if ($existingGame) {
-                    Log::info("Game with match ID {$matchData['metadata']['matchId']} already exists.");
+                    Log::info("Store: Game with match ID {$matchData['metadata']['matchId']} already exists.");
                     return;
                 }
 
