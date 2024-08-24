@@ -10,7 +10,7 @@
         @else
             Welcome
         @endif
-        - Battleball:Rebound }}
+        - Battleball:Rebound
     </title>
     <meta name="description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
 
