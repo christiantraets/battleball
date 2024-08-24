@@ -31,6 +31,7 @@ class FetchMatchDataJob implements ShouldQueue
         $limit = 50;
         $hasMoreData = true;
 
+        $threehoursAgo = Carbon::now()->subHours(3)->toDateTimeString();
         $sixhoursAgo = Carbon::now()->subHours(6)->toDateTimeString();
         $yesterday = Carbon::yesterday()->toDateTimeString();
         $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
