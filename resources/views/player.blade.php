@@ -51,7 +51,7 @@
         <div class="col-md-9">
             <div class="card yellow">
                 <div class="card-body">
-                    <h4 class="card-title">{{ __('Recent Matches') }}</h4>
+                    <h3 class="card-title">{{ __('Recent Matches') }}</h3>
                     @if($player->games->isEmpty())
                         <div class="col-md-12">
                             <div class="card red">

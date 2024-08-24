@@ -57,12 +57,12 @@ class GamesDataTable extends DataTable
             ->setTableId('games-table')
             ->columns($this->getColumns())
             ->minifiedAjax()
-            ->dom('Bfrtip')
             ->orderBy(1)
             ->searching(false)
             ->ordering(false)
             ->info(false)
             ->pageLength(25)
+            ->lengthChange(false)
             ->setTableAttribute('class', 'table table-borderless table-striped')
             ->processing(true)
             ->serverSide(true);

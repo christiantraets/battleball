@@ -18,12 +18,12 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/leaderboard">{{ __('Leaderboard') }}</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Information</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Updates</a>
-                </li>
+{{--                <li class="nav-item">--}}
+{{--                    <a class="nav-link" href="#">Information</a>--}}
+{{--                </li>--}}
+{{--                <li class="nav-item">--}}
+{{--                    <a class="nav-link" href="#">Updates</a>--}}
+{{--                </li>--}}
             </ul>
         </div>
     </div>
