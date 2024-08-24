@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Game;
 use App\Models\Player;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -30,8 +31,12 @@ class FetchMatchDataJob implements ShouldQueue
         $limit = 50;
         $hasMoreData = true;
 
+        $yesterday = Carbon::yesterday()->toDateTimeString();
+
+        $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
+
         while ($hasMoreData) {
-            $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
+            $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twoDaysAgo}";
 
             try {
                 $response = Http::get($url);
