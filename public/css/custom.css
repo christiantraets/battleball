@@ -19,14 +19,14 @@ body {
     background-size: 50%;
 }
 
-nav {
+.navbar {
     border-radius: 15px;
     border: 1px solid #050a0e;
     box-shadow: 0 2px 3px rgba(6,19,25,.7);
     color: #330;
 }
 
-.nav-link {
+.navbar .nav-link {
     background-color: #e69e0e;
     border-radius: 15px;
     border: 1px solid #050a0e;
@@ -36,7 +36,7 @@ nav {
     margin: 10px;
 }
 
-.nav-link:hover {
+.navbar .nav-link:hover {
     background-color: #ffb31b;
 }
 
@@ -165,3 +165,4 @@ footer {
     color: #444;
     box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
 }
+

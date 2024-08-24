@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\DataTables\GamesDataTable;
 use App\Jobs\FetchMatchDataJob;
 use App\Models\Game;
 use App\Models\Hotel;
@@ -62,11 +63,13 @@ class PlayerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $name)
+    public function show(GamesDataTable $dataTable, string $name)
     {
         $player = Player::where('name', $name)->first();
 
-        if (!$player) {
+        if ($player) {
+            $player->load(['games.participants', 'games.teams']);
+        } else {
             $playerData = $this->fetchPlayerDataByName($name);
             if ($playerData) {
                 $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first();
@@ -87,9 +90,8 @@ class PlayerController extends Controller
         $totalScore = $player->total_score;
         $totalRankedScore = $player->total_ranked_score;
         $totalDuration = $player->total_duration;
-        $freqPlayedWithPlayers = $player->frequently_played_with_players;
 
-        return view('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration','freqPlayedWithPlayers'));
+        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration'));
     }
 
     /**

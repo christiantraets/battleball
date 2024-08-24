@@ -47,21 +47,6 @@
                     </table>
                 </div>
             </div>
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
-                    <h4 class="card-title">{{ __('Frequently Played With') }}</h4>
-                    <table class="table table-borderless ">
-                        <tbody>
-                        @foreach($freqPlayedWithPlayers as $freqPlayer)
-                            <tr>
-                                <td>{{ $freqPlayer->name }}</td>
-                                <td>{{ $freqPlayer->matches_played_together }}</td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
         <div class="col-md-9">
             <div class="card yellow">
@@ -76,34 +61,14 @@
                             </div>
                         </div>
                     @else
-                        <table class="table table-borderless table-striped">
-                            <thead>
-                            <tr>
-                                <th>Datetime</th>
-                                <th>{{ __('Personal Score') }}</th>
-                                <th>{{ __('Duration') }}</th>
-                                <th>{{ __('Ranked') }}</th>
-                                <th>{{ __('Action') }}</th>
-                            </tr>
-                            </thead>
-
-                            <tbody>
-                                @php($games = $player->games()->orderBy('creation', 'desc')->get())
-                                @foreach($games as $game)
-                                    @php($participant = $game->participants()->where('player_id', $player->id)->first())
-                                    <tr>
-                                        <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</td>
-                                        <td>{{ $participant->gamescore }}</td>
-                                        <td>{{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</td>
-                                        <td>{!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}</td>
-                                        <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success" id="button-addon2">{{ __('View') }}</a></td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                        {{ $dataTable->table() }}
                     @endif
                 </div>
             </div>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
+@endpush
