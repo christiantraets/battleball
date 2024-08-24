@@ -30,49 +30,48 @@
                         </div>
                     <!-- Eerste kolom -->
                     <div class="col-md-6">
-                        <table class="table table-borderless">
-                            <tbody>
                             @foreach ($participants->take(20) as $index => $participant)
                                 @php
-                                    $class = $index < 5 ? 'table-warning' : ($index < 15 ? 'table-secondary' : 'table-danger');
-                                    $bg_class = $index < 5 ? 'gold' : ($index < 15 ? 'silver' : 'brons');
-                                    $img_class = $index < 5 ? 'assets/dragons/gold.png' : ($index < 15 ? 'assets/dragons/silver.png' : 'assets/dragons/bronze.png');
+                                    // Kleur- en afbeeldingsklassen bepalen op basis van de index
+                                    $bg_color = $index < 5 ? 'gold' : ($index < 15 ? 'silver' : 'brons');;
+                                    $img_src = $index < 5 ? 'assets/dragons/gold.png' : ($index < 15 ? 'assets/dragons/silver.png' : 'assets/dragons/bronze.png');
+
+                                    // Specifieke kleuren voor de nummer-vakken
+                                    $number_bg_color = $index < 5 ? '#d4af37' : ($index < 15 ? '#b0b0b0' : '#8c6239');
                                 @endphp
-                                <tr class="{{ $bg_class }}">
-                                    <td>
-                                        <div class="input-group">
-                                            <span class="input-group-text {{ $bg_class }}">{{ $index + 1 }}</span>
-                                            <input type="text" class="form-control {{ $bg_class }}" aria-label="Player name" value="{{ $participant->player->name }} (Score {{ $participant->total_score }})" disabled>
-                                            <span class="input-group-text {{ $bg_class }}"><img src="{{ $img_class }}" alt="Golden Dragon"></span>
+                                <a href="{{ route('player.show', $participant->player->name) }}" class="text-decoration-none">
+                                    <div class="d-flex align-items-center mb-2 p-2 rounded  {{ $bg_color }}">
+                                        <div class="me-2 p-2 d-flex align-items-center justify-content-center" style="background-color: {{ $number_bg_color }}; width: 50px; height: 50px; border-radius: 5px;">
+                                            <span class="text-dark fw-bold">{{ $index + 1 }}</span>
                                         </div>
-                                    </td>
-                                </tr>
+                                        <div class="flex-grow-1 text-dark fw-bold">
+                                            {{ $participant->player->name }} (Score {{ $participant->total_score }})
+                                        </div>
+                                        <div class="ms-2">
+                                            <img src="{{ $img_src }}" alt="Rank Icon" style="height: 40px;">
+                                        </div>
+                                    </div>
+                                </a>
                             @endforeach
-                            </tbody>
-                        </table>
                     </div>
 
                     <!-- Tweede kolom -->
                     <div class="col-md-6">
-                        <table class="table table-borderless">
-                            <tbody>
-                            @foreach ($participants->slice(20) as $index => $participant)
-                                @php
-                                    $class = $index < 5 ? 'table-warning' : ($index < 15 ? 'table-secondary' : 'table-danger');
-                                    $bg_class = $index < 5 ? 'gold' : ($index < 15 ? 'silver' : 'brons');
-                                @endphp
-                                <tr class="{{ $bg_class }}">
-                                    <td>
-                                        <div class="input-group">
-                                            <span class="input-group-text {{ $bg_class }}">{{ $index }}</span>
-                                            <input type="text" class="form-control {{ $bg_class }}" aria-label="Player name" value="{{ $participant->player->name }} (Score {{ $participant->total_score }})" disabled>
-                                            <span class="input-group-text {{ $bg_class }}"><img src="https://www.habboassets.com/assets/furniture/rare_dragonlamp_8_icon.png" alt="Golden Dragon"></span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
+                    @foreach ($participants->slice(20) as $index => $participant)
+                            <a href="{{ route('player.show', $participant->player->name) }}" class="text-decoration-none">
+                                <div class="d-flex align-items-center mb-2 p-2 rounded  {{ $bg_color }}">
+                                    <div class="me-2 p-2 d-flex align-items-center justify-content-center" style="background-color: {{ $number_bg_color }}; width: 50px; height: 50px; border-radius: 5px;">
+                                        <span class="text-dark fw-bold">{{ $index + 1 }}</span>
+                                    </div>
+                                    <div class="flex-grow-1 text-dark fw-bold">
+                                        {{ $participant->player->name }} (Score {{ $participant->total_score }})
+                                    </div>
+                                    <div class="ms-2">
+                                        <img src="{{ $img_src }}" alt="Rank Icon" style="height: 40px;">
+                                    </div>
+                                </div>
+                            </a>
+                    @endforeach
                     </div>
                 </div>
 

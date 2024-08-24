@@ -8,15 +8,15 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-            <ul class="navbar-nav  mb-5 mb-lg-0">
+            <ul class="navbar-nav mb-5 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/">Home</a>
+                    <a class="nav-link" aria-current="page" href="/">{{ __('Home') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/matches">{{ __('Recent Matches') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/leaderboard">Leaderboard</a>
+                    <a class="nav-link" href="/leaderboard">{{ __('Leaderboard') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Information</a>

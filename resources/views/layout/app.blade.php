@@ -10,18 +10,36 @@
         @else
             Welcome
         @endif
-        - Battleball:Rebound
+        - Battleball:Rebound }}
     </title>
+    <meta name="description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
+
+    <meta property="og:title" content="Battleball:Rebound">
+    <meta property="og:description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
+    <meta property="og:image" content="https://battleballrebound.com/assets/images/battleballrebound.png">
+    <meta property="og:url" content="https://battleballrebound.com">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Battleball:Rebound">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@battleballrebound">
+    <meta name="twitter:creator" content="@battleballrebound">
+    <meta name="twitter:title" content="Battleball:Rebound">
+    <meta name="twitter:description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
+    <meta name="twitter:image" content="https://battleballrebound.com/assets/images/battleballrebound.png">
+    <meta name="twitter:url" content="https://battleballrebound.com">
+
+    <link rel="icon" type="image/png" href="assets/images/favicon.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
     <link href="css/custom.css" rel="stylesheet"  type="text/css">
-
-    @livewireStyles
 </head>
 <body>
 
 <div class="container-fluid container-md pt-5">
 
-    @include('layout.menu')
+@include('layout.menu')
 
     <div class="row pt-3">
         <div class="col-md-12 mb-3">
@@ -69,6 +87,5 @@
 
 <script src="js/bootstrap.bundle.min.js"></script>
 
-@livewireScripts
 </body>
 </html>
