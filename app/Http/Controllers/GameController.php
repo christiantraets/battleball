@@ -13,7 +13,7 @@ class GameController extends Controller
     public function index()
     {
         // Verzameling van alle recente games ophalen met limiet van 10 en sorteren op datum, inclusief de map relatie
-        $games = Game::with('map')->orderBy('creation', 'desc')->limit(10)->get();
+        $games = Game::with('map')->orderBy('creation', 'desc')->limit(16)->get();
 
         return view('matches', ['games' => $games]);
     }
