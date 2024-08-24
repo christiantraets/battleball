@@ -10,4 +10,4 @@ Artisan::command('inspire', function () {
 
 Artisan::command('fetch:all-players-match-data', function () {
     FetchAllPlayersMatchDataJob::dispatch();
-})->purpose('Fetch match data for all players');
+})->purpose('Fetch match data for all players')->hourly();

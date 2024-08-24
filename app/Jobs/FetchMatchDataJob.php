@@ -36,7 +36,7 @@ class FetchMatchDataJob implements ShouldQueue
         $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
 
         while ($hasMoreData) {
-            $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twoDaysAgo}";
+            $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$yesterday}";
 
             try {
                 $response = Http::get($url);
