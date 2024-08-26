@@ -46,7 +46,7 @@
         <div class="col-md-12 mb-3">
             <div class="card red">
                 <div class="card-body text-center">
-                    <p class="card-text">The data is still being collected and the website is still being worked on. This may cause data to be incomplete.</p>
+                    <p class="card-text">We're still working on the website, and data collection is ongoing. Some information may be incomplete.</p>
                 </div>
             </div>
         </div>
