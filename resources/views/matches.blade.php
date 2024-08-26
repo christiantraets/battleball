@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title','Matches')
+@section('title','Recent Matches')
 
 @section('content')
 

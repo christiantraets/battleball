@@ -1,5 +1,7 @@
 @extends('layout.app')
 
+@section('title','Match #'. substr($game->id, 0, 8))
+
 @section('content')
     <div class="row pt-3">
         <div class="col-md-12">
