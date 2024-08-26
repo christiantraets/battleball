@@ -88,7 +88,11 @@
                                     </tr>
                                 @foreach($team->participants as $participant)
                                     <tr class="text-center">
-                                        <td class="text-nowrap">{{ $participant->player->name }}</td>
+                                        <td class="text-nowrap">
+                                            <a href="{{ route('player.show', $participant->player->name) }}" class="text-decoration-none text-dark">
+                                                {{ $participant->player->name }}
+                                            </a>
+                                        </td>
                                         <td>{{ $participant->gamescore }}</td>
                                         <td>{{ $participant->totaltileslocked }}</td>
                                         <td>{{ $participant->totaltilesstolen }}</td>
