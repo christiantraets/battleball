@@ -39,7 +39,20 @@ class GameController extends Controller
      */
     public function show(string $id)
     {
-        return view('match', ['id' => $id]);
+        $game = Game::with(['map', 'teams.participants.player'])->findOrFail($id);
+
+        foreach ($game->teams as $team) {
+            $team->total_tiles_locked = $team->participants->sum('totaltileslocked');
+            $team->total_tiles_stolen = $team->participants->sum('totaltilesstolen');
+            $team->total_tiles_cleaned = $team->participants->sum('totaltitelcleaned');
+            $team->total_tiles_coloured = $team->participants->sum('totaltitlescoloured');
+            $team->total_tiles_coloured_for_opps = $team->participants->sum('totaltilescolouredforopponnents');
+            $team->total_powerups_pickups = $team->participants->sum('totalpoweruppickups');
+            $team->total_powerups_used = $team->participants->sum('totalpowerupactivations');
+            $team->total_times_stunned = $team->participants->sum('totaltimestunned');
+        }
+
+        return view('match', compact('game'));
     }
 
     /**

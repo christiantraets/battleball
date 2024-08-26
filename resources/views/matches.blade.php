@@ -6,17 +6,17 @@
 
 <div class="row pt-3">
     @foreach($games as $game)
-        @php(
+        @php
         // Haal het aantal spelers uit elke team van een game op
         $participants = $game->teams->map(function($team) {
             return $team->participants;
         })->map(function($participants) {
             return $participants->count();
         })->implode(' vs ')
-        )
+        @endphp
         <div class="col-lg-6 col-md-6 col-sm-12 mb-3">
             <div class="card blue">
-                <img src="{{ $game->map->image }}" style="max-height:10%" class="card-img-top" alt="...">
+                <img src="{{ $game->map->image }}" style="max-height:10%" class="card-img-top" alt="Battleball Map">
                 <div class="card-body text-white">
                     <div class="row">
                         <div class="col-md-6">

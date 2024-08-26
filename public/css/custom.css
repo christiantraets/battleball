@@ -145,6 +145,14 @@ footer {
     width: 100%;
     height: 5vw;
     object-fit: cover;
+    border-radius: 15px 15px 0 0;
+}
+
+.single.card-img-top {
+    width: 100%;
+    height: 10vw;
+    object-fit: cover;
+    border-radius: 15px 15px 0 0;
 }
 
 .btn-success {
@@ -165,4 +173,19 @@ footer {
     color: #444;
     box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
 }
+
+.team-total {
+    background-color: #d6ece9 !important; /* Bijvoorbeeld een lichte achtergrondkleur */
+}
+
+.card-header h4 {
+    flex-grow: 1;
+    text-align: center;
+    margin: 0;
+    padding-left: 10px; /* afhankelijk van hoe je de spacing wilt */
+    padding-right: 10px; /* afhankelijk van hoe je de spacing wilt */
+}
+
+
+
 

@@ -25,7 +25,7 @@
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
-                    <table class="table table-borderless ">
+                    <table class="table table-borderless">
                         <tbody>
                             <tr>
                                 <td>{{ __('Total games') }}</td>
@@ -49,7 +49,7 @@
             </div>
         </div>
         <div class="col-md-9">
-            <div class="card yellow">
+            <div class="card white">
                 <div class="card-body">
                     <h3 class="card-title">{{ __('Recent Matches') }}</h3>
                     @if($player->games->isEmpty())
