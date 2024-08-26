@@ -8,7 +8,7 @@
             <div class="card blue">
                 <img src="{{ $game->map->image }}" class="single card-img-top" alt="Battleball Map">
                 <div class="card-body text-white">
-                    <div class="d-flex match-info">
+                    <div class="d-flex match-info justify-content-between">
                         <div><strong>Match ID:</strong> #{{ substr($game->id, 0, 8) }}</div>
                         <div><strong>Map Name:</strong> {{ $game->map->name }}</div>
                         <div><strong>Played at:</strong> {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</div>
