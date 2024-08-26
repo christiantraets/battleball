@@ -61,7 +61,9 @@
                             </div>
                         </div>
                     @else
+                        <div class="table-responsive">
                         {{ $dataTable->table() }}
+                        </div>
                     @endif
                 </div>
             </div>

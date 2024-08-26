@@ -13,9 +13,6 @@ class GamesDataTable extends DataTable
     {
         return datatables()
             ->eloquent($query)
-            ->filterColumn('games.ranked', function($query, $keyword) {
-                $query->where('games.ranked', '=', 'true');
-            })
             ->addColumn('gamescore', function($row) {
                 // Gebruik de 'player_id' uit de DataTable om de gamescore op te halen
                 $participant = $row->participants->where('player_id', $this->player_id)->first();
@@ -63,9 +60,7 @@ class GamesDataTable extends DataTable
             ->info(false)
             ->pageLength(15)
             ->lengthChange(false)
-            ->setTableAttribute('class', 'table table-borderless table-striped')
-            ->processing(true)
-            ->serverSide(true);
+            ->setTableAttribute('class', 'table table-responsive table-borderless table-striped');
     }
 
     protected function getColumns()
