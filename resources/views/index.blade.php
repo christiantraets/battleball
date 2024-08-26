@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="row pt-3">
-    <div class="col-md-8">
+    <div class="col-md-8 mb-3">
         <div class="card yellow">
             <img src="assets/images/promo_battle.gif" class="home card-img-top" alt="Battleball:rebound promo">
             <div class="card-body">

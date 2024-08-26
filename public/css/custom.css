@@ -182,9 +182,39 @@ footer {
     flex-grow: 1;
     text-align: center;
     margin: 0;
-    padding-left: 10px; /* afhankelijk van hoe je de spacing wilt */
-    padding-right: 10px; /* afhankelijk van hoe je de spacing wilt */
+    padding-left: 10px;
+    padding-right: 10px;
 }
+
+.match-info {
+    flex-wrap: wrap; /* Zorgt ervoor dat de items worden omgebroken als er geen ruimte is */
+}
+
+@media (max-width: 576px) {
+    .card-img-top {
+        height: 15vw;
+    }
+
+    .single.card-img-top {
+        width: 100%;
+        height: 20vw;
+        object-fit: cover;
+        border-radius: 15px 15px 0 0;
+    }
+
+    .home.card-img-top {
+        width: 100%;
+        height: 25vw;
+        object-fit: cover;
+    }
+
+    .match-info div {
+        flex-basis: 100%; /* Zorgt ervoor dat elk item 100% breed wordt op mobiele apparaten */
+        margin-bottom: 5px; /* Voeg wat ruimte toe tussen de elementen */
+    }
+
+}
+
 
 
 

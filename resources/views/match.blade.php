@@ -8,7 +8,7 @@
             <div class="card blue">
                 <img src="{{ $game->map->image }}" class="single card-img-top" alt="Battleball Map">
                 <div class="card-body text-white">
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex match-info">
                         <div><strong>Match ID:</strong> #{{ substr($game->id, 0, 8) }}</div>
                         <div><strong>Map Name:</strong> {{ $game->map->name }}</div>
                         <div><strong>Played at:</strong> {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</div>
@@ -44,7 +44,7 @@
                     $trophy = 'frank.png';
                 }
             @endphp
-            <div class="col-md-12 mt-2">
+            <div class="col-md-12 mt-3">
                 <div class="card white">
                     <!-- Card-header met teaminformatie -->
                     <div class="card-header d-flex justify-content-between align-items-center">

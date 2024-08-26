@@ -38,7 +38,7 @@
 </head>
 <body>
 
-<div class="container-fluid container-md pt-5">
+<div class="container-fluid container-md pt-4">
 
 @include('layout.menu')
 
@@ -81,7 +81,7 @@
 
     @yield('content')
 
-    <footer class="p-3 mt-4 mb-4 text-body-secondary border-top">
+    <footer class="p-3 mt-3 mb-3 text-body-secondary border-top">
         <p>&copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</p>
     </footer>
 </div>

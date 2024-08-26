@@ -16,7 +16,7 @@
         @endphp
         <div class="col-lg-6 col-md-6 col-sm-12 mb-3">
             <div class="card blue">
-                <img src="{{ $game->map->image }}" style="max-height:10%" class="card-img-top" alt="Battleball Map">
+                <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
                 <div class="card-body text-white">
                     <div class="row">
                         <div class="col-md-6">
