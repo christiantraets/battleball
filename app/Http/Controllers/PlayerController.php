@@ -87,11 +87,14 @@ class PlayerController extends Controller
             FetchMatchDataJob::dispatch($player);
         }
 
+        $totalGames = $player->total_games;
         $totalScore = $player->total_score;
         $totalRankedScore = $player->total_ranked_score;
         $totalDuration = $player->total_duration;
+        $totalRankedDuration = $player->total_ranked_duration;
+        $totalRankedGames = $player->total_ranked_games;
 
-        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalScore', 'totalRankedScore' ,'totalDuration'));
+        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalGames','totalScore', 'totalRankedScore' ,'totalDuration', 'totalRankedDuration', 'totalRankedGames'));
     }
 
     /**

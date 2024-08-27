@@ -30,6 +30,18 @@ class Player extends Model
         return $this->belongsToMany(Game::class, 'participants');
     }
 
+    // accessor voor totale games
+    public function getTotalGamesAttribute()
+    {
+        return $this->participants->count();
+    }
+
+    // accessor voor totale ranked games
+    public function getTotalRankedGamesAttribute()
+    {
+        return $this->participants->where('game.ranked', true)->count();
+    }
+
     // Accessor voor totale score
     public function getTotalScoreAttribute()
     {
@@ -42,11 +54,39 @@ class Player extends Model
         return $this->participants->where('game.ranked', true)->sum('gamescore');
     }
 
-
     // accessor voor totale duur
     public function getTotalDurationAttribute()
     {
-        return $this->games->sum('duration');
+        $totalMilliseconds = $this->games->sum('duration');
+
+        $totalSeconds = $totalMilliseconds / 1000; // Converteer milliseconden naar seconden
+
+        $days = floor($totalSeconds / 86400); // 86400 seconden in een dag
+        $hours = floor(($totalSeconds % 86400) / 3600); // 3600 seconden in een uur
+        $minutes = floor(($totalSeconds % 3600) / 60); // 60 seconden in een minuut
+        $seconds = $totalSeconds % 60;
+
+        // Formatteer de tijd
+        $formattedTime = ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+
+        return $formattedTime;
+    }
+
+    // accessor voor totale ranked duur
+    public function getTotalRankedDurationAttribute()
+    {
+        $totalMilliseconds = $this->games->where('ranked', true)->sum('duration');
+        $totalSeconds = $totalMilliseconds / 1000; // Converteer milliseconden naar seconden
+
+        $days = floor($totalSeconds / 86400); // 86400 seconden in een dag
+        $hours = floor(($totalSeconds % 86400) / 3600); // 3600 seconden in een uur
+        $minutes = floor(($totalSeconds % 3600) / 60); // 60 seconden in een minuut
+        $seconds = $totalSeconds % 60;
+
+        // Formatteer de tijd
+        $formattedTime = ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+
+        return $formattedTime;
     }
 
     //accessor for Frequently Played With Players. Limit to 5 players and count how many times they played together and give the total count

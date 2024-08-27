@@ -24,16 +24,33 @@
             </div>
             <div class="card blue mb-3">
                 <div class="card-body text-white">
+                    <h4 class="card-title">{{ __('Ranked Statistics') }}</h4>
+                    <table class="table table-borderless">
+                        <tbody>
+                        <tr>
+                            <td>{{ __('Total ranked games') }}</td>
+                            <td>{{ $totalRankedGames }}</td>
+                        </tr>
+                        <tr>
+                            <td>{{ __('Total ranked score') }}</td>
+                            <td>{{ $totalRankedScore }}</td>
+                        </tr>
+                        <tr>
+                            <td>{{ __('Play time') }}</td>
+                            <td>{{ $totalRankedDuration }}</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card blue mb-3">
+                <div class="card-body text-white">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
                     <table class="table table-borderless">
                         <tbody>
                             <tr>
                                 <td>{{ __('Total games') }}</td>
-                                <td>{{ $player->games->count() }}</td>
-                            </tr>
-                            <tr>
-                                <td>{{ __('Total ranked score') }}</td>
-                                <td>{{ $totalRankedScore }}</td>
+                                <td>{{ $totalGames }}</td>
                             </tr>
                             <tr>
                                 <td>{{ __('Total score') }}</td>
@@ -41,8 +58,8 @@
                             </tr>
                             <tr>
                                 <td>{{ __('Play time') }}</td>
-                                <td>{{ \Carbon\Carbon::createFromTimestampMs($totalDuration)->format('H:i:s') }}</td>
-                            </tr>
+                                <td>{{ $totalDuration }}</td>
+                            </tr>K
                         </tbody>
                     </table>
                 </div>
