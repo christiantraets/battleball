@@ -59,7 +59,7 @@
                             <tr>
                                 <td>{{ __('Play time') }}</td>
                                 <td>{{ $totalDuration }}</td>
-                            </tr>K
+                            </tr>
                         </tbody>
                     </table>
                 </div>
