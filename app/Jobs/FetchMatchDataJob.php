@@ -49,7 +49,7 @@ class FetchMatchDataJob implements ShouldQueue
 
             if ($response->successful()) {
                 $matchIds = $response->json();
-                if ($matchIds) {
+                if (!empty($matchIds)) {
                     DB::transaction(function () use ($matchIds) {
                         foreach ($matchIds as $matchId) {
                             if (!Game::where('matchid', $matchId)->exists()) {
