@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class Player extends Model
 {
@@ -125,6 +126,26 @@ class Player extends Model
         }
 
         return $topPlayers;
+    }
+
+    // Haal de rank van de speler op uit ranked games (ranked = true) en geef deze weer via een accessors
+    public function getRankAttribute()
+    {
+        // Retrieve all participants for ranked games, ordered by their total score
+        $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->groupBy('player_id')
+            ->orderBy('total_score', 'desc')
+            ->get();
+
+        // Find the rank of the current player
+        $rank = $rankedParticipants->search(function ($participant) {
+            return $participant->player_id == $this->id;
+        });
+
+        return $rank !== false ? $rank + 1 : null;
     }
 
 

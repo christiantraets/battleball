@@ -93,8 +93,9 @@ class PlayerController extends Controller
         $totalDuration = $player->total_duration;
         $totalRankedDuration = $player->total_ranked_duration;
         $totalRankedGames = $player->total_ranked_games;
+        $totalRank = $player->rank;
 
-        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalGames','totalScore', 'totalRankedScore' ,'totalDuration', 'totalRankedDuration', 'totalRankedGames'));
+        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalGames','totalScore', 'totalRankedScore' ,'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank'));
     }
 
     /**

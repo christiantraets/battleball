@@ -28,6 +28,10 @@
                     <table class="table table-borderless">
                         <tbody>
                         <tr>
+                            <td>{{ __('Rank') }}</td>
+                            <td>{{ $totalRank }}</td>
+                        </tr>
+                        <tr>
                             <td>{{ __('Total ranked games') }}</td>
                             <td>{{ $totalRankedGames }}</td>
                         </tr>
