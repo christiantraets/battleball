@@ -10,9 +10,9 @@
                     <div class="row">
                         <div class="col-md-12">
                             @if($player->figureString)
-                                <img src="https://www.habbo.com/habbo-imaging/avatarimage?figure={{ $player->figureString }}&size=l&direction=2&head_direction=2&crr=0&gesture=sml&frame=1&action=wav">
+                                <img src="https://www.habbo.com/habbo-imaging/avatarimage?figure={{ $player->figureString }}&size=l&direction=2&head_direction=2&crr=0&gesture=sml&frame=1&action=wav" alt="Habbo image">
                             @else
-                                <img src="assets/images/bb-avatar.png">
+                                <img src="assets/images/bb-avatar.png" alt="Habbo image">
                             @endif
                             <h4 class="card-title mt-3">
                                 {{ $player->name }}
