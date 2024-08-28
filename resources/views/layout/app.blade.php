@@ -43,13 +43,13 @@
 @include('layout.menu')
 
     <div class="row pt-3">
-{{--        <div class="col-md-12 mb-3">--}}
-{{--            <div class="card red">--}}
-{{--                <div class="card-body text-center">--}}
-{{--                    <p class="card-text">We're still working on the website, and data collection is ongoing. Some information may be incomplete.</p>--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
+        <div class="col-md-12 mb-3">
+            <div class="card red">
+                <div class="card-body text-center">
+                    <p class="card-text">We're still working on the website, and data collection is ongoing. Some information may be incomplete.</p>
+                </div>
+            </div>
+        </div>
         <div class="col-md-12">
             <div class="card yellow">
                 <div class="card-body">
