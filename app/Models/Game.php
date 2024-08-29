@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Http;
 
 class Game extends Model
 {
@@ -33,13 +32,13 @@ class Game extends Model
     }
 
     // Een game heeft een map
-    public function map()
+    public function map(): BelongsTo
     {
         return $this->belongsTo(Map::class);
     }
 
     // Een game heeft meerder teams
-    public function teams()
+    public function teams(): HasMany
     {
         return $this->hasMany(Team::class);
     }

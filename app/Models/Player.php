@@ -25,128 +25,94 @@ class Player extends Model
         return $this->hasMany(Participant::class);
     }
 
-    // Een player kan aan meerdere games deelnemen
     public function games(): BelongsToMany
     {
         return $this->belongsToMany(Game::class, 'participants');
     }
 
-    // accessor voor totale games
-    public function getTotalGamesAttribute()
+    public function getTotalGamesAttribute(): int
     {
-        return $this->participants->count();
+        return $this->participants()->count();
     }
 
-    // accessor voor totale ranked games
-    public function getTotalRankedGamesAttribute()
+    public function getTotalRankedGamesAttribute(): int
     {
-        return $this->participants->where('game.ranked', true)->count();
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->count();
     }
 
-    // Accessor voor totale score
-    public function getTotalScoreAttribute()
+    public function getTotalScoreAttribute(): int
     {
-        return $this->participants->sum('gamescore');
+        return $this->participants()->sum('gamescore');
     }
 
-    // Accesor voor totale ranked score (score van games met ranked)
-    public function getTotalRankedScoreAttribute()
+    public function getTotalRankedScoreAttribute(): int
     {
-        return $this->participants->where('game.ranked', true)->sum('gamescore');
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->sum('gamescore');
     }
 
-    // accessor voor totale duur
-    public function getTotalDurationAttribute()
+    public function getTotalDurationAttribute(): string
     {
-        $totalMilliseconds = $this->games->sum('duration');
+        $totalMilliseconds = $this->games()->sum('duration');
+        return $this->formatDuration($totalMilliseconds);
+    }
 
-        $totalSeconds = $totalMilliseconds / 1000; // Converteer milliseconden naar seconden
+    public function getTotalRankedDurationAttribute(): string
+    {
+        $totalMilliseconds = $this->games()->where('ranked', true)->sum('duration');
+        return $this->formatDuration($totalMilliseconds);
+    }
 
-        $days = floor($totalSeconds / 86400); // 86400 seconden in een dag
-        $hours = floor(($totalSeconds % 86400) / 3600); // 3600 seconden in een uur
-        $minutes = floor(($totalSeconds % 3600) / 60); // 60 seconden in een minuut
+    private function formatDuration($totalMilliseconds): string
+    {
+        $totalSeconds = $totalMilliseconds / 1000;
+
+        $days = floor($totalSeconds / 86400);
+        $hours = floor(($totalSeconds % 86400) / 3600);
+        $minutes = floor(($totalSeconds % 3600) / 60);
         $seconds = $totalSeconds % 60;
 
-        // Formatteer de tijd
-        $formattedTime = ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
-
-        return $formattedTime;
+        return ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
     }
 
-    // accessor voor totale ranked duur
-    public function getTotalRankedDurationAttribute()
-    {
-        $totalMilliseconds = $this->games->where('ranked', true)->sum('duration');
-        $totalSeconds = $totalMilliseconds / 1000; // Converteer milliseconden naar seconden
-
-        $days = floor($totalSeconds / 86400); // 86400 seconden in een dag
-        $hours = floor(($totalSeconds % 86400) / 3600); // 3600 seconden in een uur
-        $minutes = floor(($totalSeconds % 3600) / 60); // 60 seconden in een minuut
-        $seconds = $totalSeconds % 60;
-
-        // Formatteer de tijd
-        $formattedTime = ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
-
-        return $formattedTime;
-    }
-
-    //accessor for Frequently Played With Players. Limit to 5 players and count how many times they played together and give the total count
     public function getFrequentlyPlayedWithPlayersAttribute()
     {
-        $playerCounts = [];
+        $playerCounts = Participant::query()
+            ->select('player_id', DB::raw('COUNT(*) as count'))
+            ->whereIn('game_id', $this->participants()->pluck('game_id'))
+            ->where('player_id', '!=', $this->id)
+            ->groupBy('player_id')
+            ->orderBy('count', 'desc')
+            ->limit(5)
+            ->get();
 
-        // Loop through the player's participants to get the games they participated in
-        foreach ($this->participants as $participant) {
-            $game = $participant->game;
+        $playerIds = $playerCounts->pluck('player_id');
 
-            // Loop through the participants of each game
-            foreach ($game->participants as $gameParticipant) {
-                if ($gameParticipant->player_id != $this->id) {
-                    // Increment the count for the player ID
-                    if (!isset($playerCounts[$gameParticipant->player_id])) {
-                        $playerCounts[$gameParticipant->player_id] = 0;
-                    }
-                    $playerCounts[$gameParticipant->player_id]++;
-                }
-            }
-        }
+        $topPlayers = Player::whereIn('id', $playerIds)->get();
 
-        // Sort the array by count in descending order
-        arsort($playerCounts);
-
-        // Limit the results to the top 5 players
-        $topPlayerIds = array_slice(array_keys($playerCounts), 0, 5, true);
-
-        // Get the collection of player models for the top 5 players
-        $topPlayers = Player::whereIn('id', $topPlayerIds)->get();
-
-        // Add the count of matches they played together
         foreach ($topPlayers as $player) {
-            $player->matches_played_together = $playerCounts[$player->id];
+            $player->matches_played_together = $playerCounts->firstWhere('player_id', $player->id)->count;
         }
 
         return $topPlayers;
     }
 
-    // Haal de rank van de speler op uit ranked games (ranked = true) en geef deze weer via een accessors
-    public function getRankAttribute()
+    public function getRankAttribute(): ?int
     {
-        // Retrieve all participants for ranked games, ordered by their total score
         $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
             ->whereHas('game', function ($query) {
                 $query->where('ranked', true);
             })
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
-            ->get();
+            ->pluck('player_id')
+            ->toArray();
 
-        // Find the rank of the current player
-        $rank = $rankedParticipants->search(function ($participant) {
-            return $participant->player_id == $this->id;
-        });
+        $rank = array_search($this->id, $rankedParticipants);
 
         return $rank !== false ? $rank + 1 : null;
     }
-
-
 }
