@@ -31,6 +31,9 @@ class FetchMatchDataJob implements ShouldQueue
         $limit = 50;
         $hasMoreData = true;
 
+        $maxAttempts = 3;
+        $attemptCount = 0;
+
         $threehoursAgo = Carbon::now()->subHours(3)->toDateTimeString();
         $sixhoursAgo = Carbon::now()->subHours(6)->toDateTimeString();
         $eighthoursAgo = Carbon::now()->subHours(8)->toDateTimeString();
@@ -38,7 +41,7 @@ class FetchMatchDataJob implements ShouldQueue
         $yesterday = Carbon::yesterday()->toDateTimeString();
         $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
 
-        while ($hasMoreData) {
+        while ($hasMoreData && $attemptCount < $maxAttempts) {
             $url = "https://origins.habbo.com/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$sixhoursAgo}";
 
             try {
@@ -62,13 +65,19 @@ class FetchMatchDataJob implements ShouldQueue
                     });
                     $offset += $limit;
                     $hasMoreData = count($matchIds) === $limit;
+                    $attemptCount = 0; // Reset pogingstellers wanneer er succesvolle resultaten zijn
                 } else {
                     $hasMoreData = false;
+                    Log::info("Fetch: No more match IDs found.");
                     $this->delete();
                 }
             } else {
                 Log::warning("Fetch: Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
-                return;
+                $attemptCount++;
+                if ($attemptCount >= $maxAttempts) {
+                    Log::error("Fetch: Maximum attempts reached, stopping job.");
+                    return;
+                }
             }
         }
     }
