@@ -29,6 +29,18 @@ class StoreMatchDataJob implements ShouldQueue
         $this->matchId = $matchId;
     }
 
+    /**
+     * Middleware to prevent overlapping jobs.
+     *
+     * @return array
+     */
+    public function middleware()
+    {
+        return [
+            new WithoutOverlapping($this->matchId),
+        ];
+    }
+
     public function handle()
     {
         $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$this->matchId}";
