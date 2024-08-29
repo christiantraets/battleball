@@ -83,9 +83,9 @@ class PlayerController extends Controller
             }
         }
 
-//        if ($player && $player->bouncerPlayerId) {
-//            FetchMatchDataJob::dispatch($player);
-//        }
+        if ($player && $player->bouncerPlayerId) {
+            FetchMatchDataJob::dispatch($player);
+        }
 
         $totalGames = $player->total_games;
         $totalScore = $player->total_score;
