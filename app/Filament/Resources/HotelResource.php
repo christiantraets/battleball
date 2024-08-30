@@ -23,7 +23,12 @@ class HotelResource extends Resource
     {
         return $form
             ->schema([
-                //
+                Forms\Components\TextInput::make('name')
+                    ->required()
+                    ->maxLength('10')
+                    ->placeholder('ex. .com'),
+                Forms\Components\TextInput::make('domain')
+                    ->required(),
             ]);
     }
 
@@ -31,7 +36,10 @@ class HotelResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('name')
+                    ->searchable()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('domain')
             ])
             ->filters([
                 //
