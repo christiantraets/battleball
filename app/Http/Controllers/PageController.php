@@ -11,6 +11,6 @@ class PageController extends Controller
     {
         $page = Page::where('slug', $slug)->firstOrFail();
 
-        return view('pages.show', compact('page'));
+        return view('page', compact('page'));
     }
 }

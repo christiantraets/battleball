@@ -40,6 +40,26 @@ body {
     background-color: #ffb31b;
 }
 
+.dropdown-menu {
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+    margin: 10px;
+    padding: 20px;
+}
+
+.dropdown-item {
+    background-color: #e69e0e;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
+    padding: 10px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
 footer {
     background-color: white;
     border-radius: 15px;

@@ -27,9 +27,13 @@ class PageResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('title')->required(),
-                Forms\Components\TextInput::make('slug')->required()->unique(Page::class, 'slug'),
-                Forms\Components\Textarea::make('content')->required(),
+                Forms\Components\Select::make('category')->options([
+                    'battleball' => 'Battleball',
+                    'website' => 'Website',
+                ])->required(),
+                Forms\Components\RichEditor::make('content')->required()->columnSpan('full'),
                 Forms\Components\Toggle::make('is_published'),
+
             ]);
     }
 

@@ -18,12 +18,21 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/leaderboard">{{ __('Leaderboard') }}</a>
                 </li>
-{{--                <li class="nav-item">--}}
-{{--                    <a class="nav-link" href="#">Information</a>--}}
-{{--                </li>--}}
-{{--                <li class="nav-item">--}}
-{{--                    <a class="nav-link" href="#">Updates</a>--}}
-{{--                </li>--}}
+                @php
+                    $categories = \App\Models\Page::select('category')->distinct()->get();
+                @endphp
+                @foreach($categories as $category)
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {{ ucwords($category->category) }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            @foreach(\App\Models\Page::published()->category($category->category)->get() as $page)
+                                <li><a class="dropdown-item" href="/{{ $page->slug }}">{{ $page->title }}</a></li>
+                            @endforeach
+                        </ul>
+                    </li>
+                @endforeach
             </ul>
         </div>
     </div>

@@ -1,5 +1,7 @@
 @extends('layout.app')
 
+@section('title', $page->title)
+
 @section('content')
     <div class="row pt-3">
         <div class="col-md-12">
