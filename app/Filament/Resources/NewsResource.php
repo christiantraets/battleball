@@ -7,6 +7,7 @@ use App\Filament\Resources\NewsResource\RelationManagers;
 use App\Models\News;
 use Filament\Forms;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -35,7 +36,11 @@ class NewsResource extends Resource
                     'website' => 'Website',
                 ])->required(),
                 RichEditor::make('content')->required()->columnSpan('full'),
-                DatePicker::make('published_at')->label('Published At'),
+                FileUpload::make('image')
+                    ->disk('uploads') // Gebruik de uploads disk die we zojuist hebben gedefinieerd
+                    ->visibility('public') // Zorg ervoor dat de bestanden publiek toegankelijk zijn
+                    ->rules('file|max:10240')
+                    ->required(),
             ]);
     }
 

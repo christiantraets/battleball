@@ -56,6 +56,13 @@ return [
             'throw' => false,
         ],
 
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('assets/uploads'),
+            'url' => env('APP_URL') . '/assets/uploads',
+            'visibility' => 'public',
+        ],
+
     ],
 
     /*
