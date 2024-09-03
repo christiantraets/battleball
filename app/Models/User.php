@@ -49,6 +49,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return str_ends_with($this->email, '@webroom.com') && $this->hasVerifiedEmail();
+        // Controleer of de applicatie in productie draait
+        if (env('APP_ENV') === 'production') {
+            return str_ends_with($this->email, '@webroom.com') && $this->hasVerifiedEmail();
+        }
+
+        // In alle andere omgevingen (bijvoorbeeld lokaal) sta alles toe
+        return true;
     }
 }

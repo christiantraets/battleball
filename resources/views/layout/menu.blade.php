@@ -16,7 +16,10 @@
                     <a class="nav-link" href="/matches">{{ __('Recent Matches') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/leaderboard">{{ __('Leaderboard') }}</a>
+                    <a class="nav-link" href="/leaderboard">{{ __('Leaderboards') }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/news">{{ __('News') }}</a>
                 </li>
                 @php
                     $categories = \App\Models\Page::select('category')->distinct()->get();
