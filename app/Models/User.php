@@ -51,7 +51,7 @@ class User extends Authenticatable implements FilamentUser
     {
         // Controleer of de applicatie in productie draait
         if (env('APP_ENV') === 'production') {
-            return str_ends_with($this->email, '@webroom.com') && $this->hasVerifiedEmail();
+            return str_ends_with($this->email, '@webroom.nl') && $this->hasVerifiedEmail();
         }
 
         // In alle andere omgevingen (bijvoorbeeld lokaal) sta alles toe
