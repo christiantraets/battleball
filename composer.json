@@ -11,6 +11,7 @@
         "laravel/framework": "^11.9",
         "laravel/tinker": "^2.9",
         "livewire/livewire": "^3.5",
+        "mohamedsabil83/filament-forms-tinyeditor": "^2.3",
         "plesk/ext-laravel-integration": "*",
         "yajra/laravel-datatables": "^11.0"
     },

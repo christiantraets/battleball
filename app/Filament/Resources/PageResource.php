@@ -15,6 +15,7 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Mohamedsabil83\FilamentFormsTinyeditor\Components\TinyEditor;
 
 class PageResource extends Resource
 {
@@ -31,7 +32,7 @@ class PageResource extends Resource
                     'battleball' => 'Battleball',
                     'website' => 'Website',
                 ])->required(),
-                Forms\Components\RichEditor::make('content')->required()->columnSpan('full'),
+                TinyEditor::make('content')->required()->columnSpan('full'),
                 Forms\Components\Toggle::make('is_published'),
 
             ]);
