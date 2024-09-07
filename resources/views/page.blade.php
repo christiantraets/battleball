@@ -8,7 +8,7 @@
             <div class="card yellow">
                 <div class="card-body">
                     <h3 class="card-title">{{ $page->title }}</h3>
-                    <p class="card-text">{{ $page->content }}</p>
+                    <p class="card-text">{!! $page->content  !!}</p>
                 </div>
             </div>
         </div>
