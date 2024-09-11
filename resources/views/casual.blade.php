@@ -74,13 +74,6 @@
                                                 {{ $participant->player->name }} (Score {{ $participant->total_score }})
                                             </div>
                                             <div class="ms-2 d-flex align-items-center">
-                                                <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
-                                                @if($participant->player->disqualifications->isNotEmpty())
-                                                    <img src="{{ asset('assets/images/mod_2.gif') }}" alt="Disqualified"
-                                                         data-toggle="tooltip"
-                                                         title="This player has been disqualified from the official leaderboard."
-                                                         style="height: 40px; margin-right: 10px;">
-                                                @endif
                                                 <!-- Rank Icon -->
                                                 <img src="{{ $img_src }}" alt="Rank Icon" style="height: 40px;">
                                             </div>
