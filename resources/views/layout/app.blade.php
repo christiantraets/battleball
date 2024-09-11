@@ -35,6 +35,8 @@
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
     <link href="css/datatables.min.css" rel="stylesheet" type="text/css">
     <link href="css/custom.css" rel="stylesheet"  type="text/css">
+
+    @livewireStyles
 </head>
 <body>
 
@@ -88,6 +90,7 @@
 <script src="//code.jquery.com/jquery-3.7.1.js"></script>
 <script src="js/bootstrap.bundle.min.js"></script>
 <script src="js/datatables.min.js"></script>
+@livewireScripts
 @stack('scripts')
 </body>
 </html>

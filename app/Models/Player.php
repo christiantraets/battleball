@@ -30,6 +30,11 @@ class Player extends Model
         return $this->belongsToMany(Game::class, 'participants');
     }
 
+    public function disqualifications(): HasMany
+    {
+        return $this->hasMany(Disqualification::class);
+    }
+
     public function getTotalGamesAttribute(): int
     {
         return $this->participants()->count();

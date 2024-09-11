@@ -16,7 +16,7 @@
                     <a class="nav-link" href="/matches">{{ __('Recent Matches') }}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/leaderboard">{{ __('Leaderboards') }}</a>
+                    <a class="nav-link" href="/leaderboards">{{ __('Leaderboards') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/news">{{ __('News') }}</a>

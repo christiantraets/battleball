@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ParticipantController;
@@ -9,7 +10,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ParticipantController::class, 'top5']);
 
-Route::get('/leaderboard', [ParticipantController::class, 'top40']);
+// Route voor specifieke toernooien
+Route::get('/leaderboard/casual', [LeaderboardController::class, 'top40Casual'])->name('leaderboard.casual');
+Route::get('/leaderboard/{tournamentId}', [LeaderboardController::class, 'top40'])->name('leaderboard.top40');
+Route::get('/leaderboard', [LeaderboardController::class, 'top40'])->name('leaderboard.latest');
+Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('leaderboard.index');
+
+
 
 Route::resource('matches', GameController::class)->only(['index', 'show']);
 
