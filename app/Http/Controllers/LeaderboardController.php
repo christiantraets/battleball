@@ -14,20 +14,17 @@ class LeaderboardController extends Controller
 
     public function index()
     {
-        // Haal alle toernooien op
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
-        // Voor elk toernooi halen we de bijbehorende games en deelnemers op via de periode van het toernooi
         $tournaments->each(function($tournament) {
-            // Zet start_date en end_date om naar Carbon objecten
             $startDate = Carbon::parse($tournament->start_date);
             $endDate = $tournament->end_date ? Carbon::parse($tournament->end_date) : now();
 
-            // Gebruik timestamps in milliseconden
-            $tournament->games = Game::whereBetween('creation', [
-                $startDate->timestamp * 1000,  // Startdatum in milliseconden
-                $endDate->timestamp * 1000  // Einddatum in milliseconden of huidige tijd
-            ])->with('participants.player')->get();
+            // Telling direct in de query, zonder alle games op te halen
+            $tournament->games_count = Game::whereBetween('creation', [
+                $startDate->timestamp * 1000,
+                $endDate->timestamp * 1000
+            ])->count();
         });
 
         return view('leaderboards', compact('tournaments'));
@@ -106,9 +103,11 @@ class LeaderboardController extends Controller
     // Een count van alle casual games vanaf het begin van de tijd
     public function casualCount()
     {
-        $casualCount = Game::where('ranked', false)->count();
+        $casualGamesCount = Cache::remember('casual_games_count', 60, function () {
+            return \App\Models\Game::where('ranked', false)->count();
+        });
 
-        return view('casual_count', compact('casualCount'));
+        return view('casual_count', compact('casualGamesCount'));
     }
 
 

@@ -53,7 +53,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <strong>{{ __('Games Played') }}:</strong> {{ $tournament->games->count() }}
+                                    <strong>{{ __('Games Played') }}:</strong> {{ $tournament->games_count }}
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
                                     <strong>{{ __('Status') }}:</strong> {{ $tournament->end_date ? 'Ended' : 'Active' }}
