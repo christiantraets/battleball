@@ -24,6 +24,10 @@ class StoreMatchDataJob implements ShouldQueue
 
     protected $matchId;
 
+    public $tries = 5; // Aantal pogingen verhogen
+
+    public $timeout = 120; // Timeout verhogen naar 2 minuten (120 seconden)
+
     public function __construct($matchId)
     {
         $this->matchId = $matchId;
@@ -37,9 +41,10 @@ class StoreMatchDataJob implements ShouldQueue
     public function middleware()
     {
         return [
-            new WithoutOverlapping($this->matchId),
+            (new WithoutOverlapping($this->matchId))->releaseAfter(30), // Lock na 30 seconden vrijgeven
         ];
     }
+
 
     public function handle()
     {

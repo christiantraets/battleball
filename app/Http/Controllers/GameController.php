@@ -42,6 +42,7 @@ class GameController extends Controller
         $game = Game::with(['map', 'teams.participants.player'])->findOrFail($id);
 
         foreach ($game->teams as $team) {
+            $team->participants = $team->participants->sortByDesc('gamescore');
             $team->total_tiles_locked = $team->participants->sum('totaltileslocked');
             $team->total_tiles_stolen = $team->participants->sum('totaltilesstolen');
             $team->total_tiles_cleaned = $team->participants->sum('totaltitelcleaned');
