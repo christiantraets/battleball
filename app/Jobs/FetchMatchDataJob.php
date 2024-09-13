@@ -18,9 +18,9 @@ class FetchMatchDataJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $player;
+    protected Player $player;
 
-    public function __construct(Player $player)
+    public function __construct($player)
     {
         $this->player = $player;
     }
