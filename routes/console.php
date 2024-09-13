@@ -9,4 +9,4 @@ use Illuminate\Support\Facades\Schedule;
 //})->purpose('Fetch match data for all players')->everyThirtyMinutes();
 
 
-Schedule::command('app:fetch-data') ->everyThirtyMinutes();
+Schedule::command('app:fetch-data') ->everyFifteenMinutes();
