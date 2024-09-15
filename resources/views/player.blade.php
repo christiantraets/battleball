@@ -125,7 +125,7 @@
                 complete: function() {
                     setTimeout(function() {
                         $button.prop('disabled', false);
-                    }, 10000);
+                    }, 5000);
                 }
             });
         });
