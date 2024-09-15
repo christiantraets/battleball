@@ -114,8 +114,10 @@
                     player_id: '{{ $player->id }}'
                 },
                 success: function(response) {
-                    console.log('Data refreshed successfully', response);
-                    window.LaravelDataTables["games-table"].ajax.reload();
+                    setTimeout(function() {
+                        window.LaravelDataTables["games-table"].ajax.reload();
+                    }, 5000);
+
                 },
                 error: function(xhr) {
                     console.log('Error refreshing data', xhr);
