@@ -336,5 +336,16 @@ class PlayerController extends Controller
         throw new \Exception("Failed to fetch player data for player ID {$gamePlayerId}");
     }
 
+    public function refreshData(Request $request)
+    {
+        $playerId = $request->input('player_id');
+        $player = Player::find($playerId);
+
+        Log::info("Dispatching FetchMatchDataJob for player {$player->id}");
+        FetchMatchDataJob::dispatchSync($player);
+
+        return response()->json(['success' => 'Data refreshed']);
+    }
+
 
 }
