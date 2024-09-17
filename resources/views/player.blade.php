@@ -10,7 +10,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             @if($player->figureString)
-                                <img src="https://habboden.com/habbo-imaging/{{ $player->name }}?size=b&action=wav&crr=0&gesture=sml" alt="Habbo image">
+                                <img src="https://habboden.com/habbo-imaging/{{ $player->name }}?action=wav&crr=0&gesture=sml" alt="Habbo image" style="height: 220px; width: auto">
                             @else
                                 <img src="assets/images/bb-avatar.png" alt="Habbo image">
                             @endif
