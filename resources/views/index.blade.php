@@ -39,7 +39,7 @@
             </div>
             <div class="card blue">
                 <div class="card-body">
-                    <h3 class="card-title text-white">Top 5</h3>
+                    <h3 class="card-title text-white">Top 5 (total score)</h3>
                     @if($participants->isEmpty())
                         <div class="col-md-12">
                             <div class="card red">
