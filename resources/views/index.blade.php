@@ -24,6 +24,14 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
+                        <h5 class="card-title">Games Yesterdag:</h5>
+                        <p class="h5 mb-0">{{ $gamesYesterday }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card blue mb-2">
+                <div class="card-body text-white">
+                    <div class="d-flex justify-content-between">
                         <h5 class="card-title">Total Games</h5>
                         <p class="h5 mb-0">{{ $totalGames }}</p>
                     </div>
