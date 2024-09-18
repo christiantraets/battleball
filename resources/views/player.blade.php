@@ -74,14 +74,14 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <h3 class="card-title">{{ __('Recent Matches') }}</h3>
-                        <button id="refreshTable" class="btn btn-outline-dark mb-2">Refresh</button>
+                        <button id="refreshTable" class="btn btn-outline-dark mb-2">{{ __('Refresh') }}</button>
                     </div>
 
                     @if($player->games->isEmpty())
                         <div class="col-md-12">
                             <div class="card red">
                                 <div class="card-body">
-                                    <p class="card-text">No results (yet)</p>
+                                    <p class="card-text">{{ __('No results (yet)') }}</p>
                                 </div>
                             </div>
                         </div>
