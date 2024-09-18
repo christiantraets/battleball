@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Game;
 use App\Models\Participant;
+use App\Models\Player;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -69,15 +72,21 @@ class ParticipantController extends Controller
         // Bereken de totale gamescore per speler uit ranked games (ranked = true)
         $top5Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
-            })
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
             ->limit(5)
             ->get();
 
-        return view('index', ['participants' => $top5Participants]);
+        $totalGames = Game::count();
+        $totalPlayers = Player::count();
+        $gamesToday = Game::whereDate('created_at', Carbon::today())->count();
+
+        return view('index', [
+            'participants' => $top5Participants,
+            'totalGames' => $totalGames,
+            'totalPlayers' => $totalPlayers,
+            'gamesToday' => $gamesToday,
+        ]);
     }
 
 
