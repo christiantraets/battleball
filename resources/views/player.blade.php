@@ -10,11 +10,11 @@
                     <div class="row">
                         <div class="col-md-12">
                             @if($player->figureString)
-                                <img src="https://habboden.com/habbo-imaging/{{ $player->name }}?action=wav&crr=0&gesture=sml" alt="Habbo image" style="height: 220px; width: auto">
+                                <img src="https://habboden.com/habbo-imaging/{{ $player->name }}?action=wav&crr=0&gesture=sml" alt="Image of {{ $player->name }}" style="height: 220px; width: auto">
                             @else
-                                <img src="assets/images/bb-avatar.png" alt="Habbo image">
+                                <img src="assets/images/bb-avatar.png" alt="Battleball player">
                             @endif
-                            <h4 class="card-title mt-3">
+                            <h4 class="card-title mt-2">
                                 {{ $player->name }}
                             </h4>
                         </div>
