@@ -16,8 +16,6 @@ Route::get('/leaderboard/{tournamentId}', [LeaderboardController::class, 'top40'
 Route::get('/leaderboard', [LeaderboardController::class, 'top40'])->name('leaderboard.latest');
 Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 
-
-
 Route::resource('matches', GameController::class)->only(['index', 'show']);
 
 Route::post('/player', [PlayerController::class, 'store'])->name('player.store');

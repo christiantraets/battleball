@@ -25,7 +25,7 @@
                             <div class="col-md-12 mb-3">
                                 <div class="card">
                                     <div class="card-body">
-                                        <p class="card-text">{{ __('This is an unofficial/experimental leaderboard and may be incomplete. Check out the official leaderboard on Habbo Origins') }}</p>
+                                        <p class="card-text">{{ __('This is an unofficial/experimental leaderboard and may be incomplete. This leaderboard is based on own fetched data.') }}</p>
                                     </div>
                                 </div>
                             </div>
