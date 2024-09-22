@@ -22,9 +22,9 @@
                                 </div>
                             </div>
                         </div>
-{{--                        <div class="d-grid mt-2">--}}
-{{--                            <a href="#" class="btn btn-success btn-sm" type="button">View matches in this arena</a>--}}
-{{--                        </div>--}}
+                        <div class="d-grid mt-2">
+                            <a href="#" class="btn btn-success btn-sm" type="button">View matches in this arena</a>
+                        </div>
                     </div>
                 </div>
             </div>
