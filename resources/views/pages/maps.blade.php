@@ -10,6 +10,7 @@
                 <div class="card blue d-flex flex-column h-100">
                     <img src="{{ $map->image }}" class="maps card-img-top" alt="{{ $map->name }}">
                     <div class="card-body text-white d-flex flex-column">
+                        <h3 class="card-title">{{ $map->name }}</h3>
                         <div class="row mb-2">
                             <div class="col-md-6">
                                 <div class="d-flex justify-content-between">
