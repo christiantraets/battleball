@@ -33,6 +33,9 @@
                             @foreach(\App\Models\Page::published()->category($category->category)->get() as $page)
                                 <li><a class="dropdown-item" href="/{{ $page->slug }}">{{ $page->title }}</a></li>
                             @endforeach
+                            @if($category->category == 'battleball')
+                                <li><a class="dropdown-item" href="/arenas">{{ __('View All Arenas') }}</a></li>
+                            @endif
                         </ul>
                     </li>
                 @endforeach

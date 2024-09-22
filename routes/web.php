@@ -26,5 +26,7 @@ Route::get('/player/{name}', [PlayerController::class, 'show'])->name('player.sh
 Route::get('/news', [NewsController::class, 'index']);
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
+Route::get('/arenas', [PageController::class, 'maps']);
 
 Route::get('/{slug}', [PageController::class, 'show']);
+

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Map;
 use App\Models\Page;
 use Illuminate\Http\Request;
 
@@ -13,4 +14,13 @@ class PageController extends Controller
 
         return view('page', compact('page'));
     }
+
+    public function maps()
+    {
+
+        $maps = Map::withCount('games')->get();
+
+        return view('pages.maps', compact('maps'));
+    }
+
 }

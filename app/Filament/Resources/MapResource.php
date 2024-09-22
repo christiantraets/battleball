@@ -29,10 +29,12 @@ class MapResource extends Resource
                     ->integer()
                     ->required()
                     ->maxLength('2'),
-                Forms\Components\FileUpload::make('image')
-                    ->image()
+                Forms\Components\TextInput::make('total_tiles')
+                    ->integer()
                     ->required()
-                    ->directory('public/images/maps'),
+                    ->maxLength('4'),
+                Forms\Components\TextInput::make('note')
+                    ->nullable(),
             ]);
     }
 
