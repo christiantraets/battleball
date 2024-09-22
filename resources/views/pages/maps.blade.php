@@ -12,12 +12,12 @@
                     <div class="card-body text-white d-flex flex-column">
                         <h3 class="card-title">{{ $map->name }}</h3>
                         <div class="row mb-2">
-                            <div class="col-md-6">
+                            <div class="col-md-8">
                                 <div class="d-flex justify-content-between">
                                     Used in {{ $map->games_count }} games
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="d-flex justify-content-between">
                                     Total Tiles: {{ $map->total_tiles }}
                                 </div>
