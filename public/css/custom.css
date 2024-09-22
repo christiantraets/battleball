@@ -40,6 +40,53 @@ body {
     background-color: #ffb31b;
 }
 
+/* Voor pagenation */
+
+.pagination {
+    margin-bottom: 0px;
+}
+
+.page-item {
+    background-color: white;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
+    color: #330;
+    padding: 5px;
+    margin: 5px;
+}
+
+.page-item.active {
+    background-color: #335e7a;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
+    color: white;
+    padding: 5px;
+    margin: 5px;
+}
+
+.page-link {
+    border: none;
+    color: #050a0e;
+}
+
+.page-link:hover {
+    color: #335e7a;
+    background-color: white;
+}
+
+.active > .page-link {
+    color: white;
+    background-color: #335e7a;
+}
+
+.disabled > .page-link {
+    background-color: white;
+}
+
+/************/
+
 .dropdown-menu {
     border-radius: 15px;
     border: 1px solid #050a0e;

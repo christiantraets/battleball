@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\Map;
 use Illuminate\Http\Request;
 
 class GameController extends Controller
@@ -10,12 +11,26 @@ class GameController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Verzameling van alle recente games ophalen met limiet van 10 en sorteren op datum, inclusief de map relatie
-        $games = Game::with('map')->orderBy('creation', 'desc')->limit(16)->get();
+        // Verzameling van recente games, met filtermogelijkheden
+        $query = Game::with('map');
 
-        return view('matches', ['games' => $games]);
+        // Filter op basis van de gekozen map (optioneel)
+        if ($request->has('map_id')) {
+            $query->where('map_id', $request->input('map_id'));
+        }
+
+        // Sorteren en pagineren
+        $games = $query->orderBy('creation', 'desc')->paginate(10);
+
+        // Haal alle maps op voor de filter dropdown
+        $maps = Map::all();
+
+        return view('matches', [
+            'games' => $games,
+            'maps' => $maps, // voor de filteroptie
+        ]);
     }
 
     /**
