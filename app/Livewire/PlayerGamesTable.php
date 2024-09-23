@@ -11,7 +11,7 @@ class PlayerGamesTable extends Component
 {
     use WithPagination, WithoutUrlPagination;
 
-    protected $paginationTheme = 'bootstrap';
+    protected $paginationTheme = 'simple-bootstrap';
 
     public $playerId; // Ontvangt de player_id van de controller
 
