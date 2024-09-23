@@ -43,7 +43,7 @@
                     </tbody>
                 </table>
 
-                {{ $games->links() }} <!-- Paginering -->
+                {{ $games->links(data: ['scrollTo' => '#recent-matches']) }} <!-- Paginering -->
             @endif
         </div>
     </div>
