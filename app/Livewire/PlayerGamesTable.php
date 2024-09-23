@@ -13,7 +13,7 @@ class PlayerGamesTable extends Component
 
     protected $paginationTheme = 'simple-bootstrap';
 
-    public $playerId; // Ontvangt de player_id van de controller
+    public $playerId;
 
     public function refreshData()
     {
