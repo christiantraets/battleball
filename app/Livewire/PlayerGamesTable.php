@@ -15,6 +15,15 @@ class PlayerGamesTable extends Component
 
     public $playerId;
 
+    public function placeholder()
+    {
+        return <<<'HTML'
+        <div class="loading-overlay-active">
+            <img src="assets/images/progress_habbos.gif" alt="Loading" style="width: 100px;">
+        </div>
+        HTML;
+    }
+
     public function refreshData()
     {
         $this->resetPage(); // Reset de paginering wanneer de data wordt vernieuwd
