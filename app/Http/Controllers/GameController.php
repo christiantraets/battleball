@@ -95,6 +95,15 @@ class GameController extends Controller
         //
     }
 
-    //
+    public function show_by_map(string $map)
+    {
+        $map = Map::where('name', $map)->firstOrFail();
+        $games = Game::where('map_id', $map->id)->orderBy('creation', 'desc')->paginate(10);
+
+        return view('matches', [
+            'games' => $games,
+            'maps' => Map::all(),
+        ]);
+    }
 
 }

@@ -58,7 +58,7 @@ class GamesDataTable extends DataTable
             ->searching(false)
             ->ordering(false)
             ->info(false)
-            ->pageLength(15)
+            ->pageLength(10)
             ->lengthChange(false)
             ->setTableAttribute('class', 'table table-responsive table-borderless table-striped');
     }
