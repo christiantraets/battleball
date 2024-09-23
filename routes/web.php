@@ -18,7 +18,6 @@ Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('lead
 
 //Route::resource('matches', GameController::class)->only(['index', 'show']);
 Route::get('/matches', [GameController::class, 'index'])->name('matches.index');
-Route::get('/matches/{map}', [GameController::class, 'show_by_map'])->name('matches.map');
 Route::get('/match/{match}', [GameController::class, 'show'])->name('matches.show');
 
 Route::post('/player', [PlayerController::class, 'store'])->name('player.store');
@@ -30,6 +29,7 @@ Route::get('/news', [NewsController::class, 'index']);
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 Route::get('/arenas', [PageController::class, 'maps']);
+Route::get('/arena/{map}', [GameController::class, 'show_by_map'])->name('matches.map');
 
 Route::get('/{slug}', [PageController::class, 'show']);
 

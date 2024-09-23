@@ -24,7 +24,7 @@
                             </div>
                         </div>
                         <div class="d-grid mt-2">
-                            <a href="{{ route('matches.map', $map->name) }}" class="btn btn-success btn-sm" type="button">View matches in this arena</a>
+                            <a href="{{ route('matches.map', $map->id) }}" class="btn btn-success btn-sm" type="button">View matches in this arena</a>
                         </div>
                     </div>
                 </div>

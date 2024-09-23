@@ -11,26 +11,9 @@ class GameController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index()
     {
-        // Verzameling van recente games, met filtermogelijkheden
-        $query = Game::with('map');
-
-        // Filter op basis van de gekozen map (optioneel)
-        if ($request->has('map_id')) {
-            $query->where('map_id', $request->input('map_id'));
-        }
-
-        // Sorteren en pagineren
-        $games = $query->orderBy('creation', 'desc')->paginate(10);
-
-        // Haal alle maps op voor de filter dropdown
-        $maps = Map::all();
-
-        return view('matches', [
-            'games' => $games,
-            'maps' => $maps, // voor de filteroptie
-        ]);
+        return view('matches');
     }
 
     /**
@@ -95,15 +78,9 @@ class GameController extends Controller
         //
     }
 
-    public function show_by_map(string $map)
+    public function show_by_map(string $id)
     {
-        $map = Map::where('name', $map)->firstOrFail();
-        $games = Game::where('map_id', $map->id)->orderBy('creation', 'desc')->paginate(10);
-
-        return view('matches', [
-            'games' => $games,
-            'maps' => Map::all(),
-        ]);
+        return view('arena', ['id' => $id]);
     }
 
 }
