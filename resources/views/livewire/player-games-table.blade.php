@@ -1,5 +1,5 @@
 <div>
-    <div class="d-flex justify-content-between align-items-center">
+    <div id="recent-matches" class="d-flex justify-content-between align-items-center">
         <h3 class="card-title">{{ __('Recent Matches') }}</h3>
         <button wire:click="refreshData" class="btn btn-outline-dark mb-2">
             {{ __('Refresh') }}

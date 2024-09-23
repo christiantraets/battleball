@@ -90,3 +90,17 @@
         </div>
     </div>
 @endsection
+
+@section('scripts')
+    <script>
+        document.addEventListener("livewire:load", function () {
+            Livewire.hook('message.processed', (message, component) => {
+                // Scroll naar het element met id 'recent-matches' na elke actie
+                var element = document.getElementById('recent-matches');
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+@endsection
