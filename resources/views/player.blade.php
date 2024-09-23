@@ -72,11 +72,6 @@
         <div class="col-md-9">
             <div class="card white">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h3 class="card-title">{{ __('Recent Matches') }}</h3>
-                        <button id="refreshTable" class="btn btn-outline-dark mb-2">{{ __('Refresh') }}</button>
-                    </div>
-
                     @if($player->games->isEmpty())
                         <div class="col-md-12">
                             <div class="card red">
@@ -87,7 +82,7 @@
                         </div>
                     @else
                         <div class="table-responsive">
-                            {{ $dataTable->table() }}
+                            @livewire('player-games-table', ['playerId' => $player->id])
                         </div>
                     @endif
                 </div>
@@ -95,39 +90,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-    {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
-
-    <script>
-        $('#refreshTable').on('click', function() {
-            const $button = $(this);
-
-            // Disable de knop direct na klikken
-            $button.prop('disabled', true);
-
-            $.ajax({
-                url: '{{ route('player.refresh') }}',
-                type: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    player_id: '{{ $player->id }}'
-                },
-                success: function(response) {
-                    setTimeout(function() {
-                        window.LaravelDataTables["games-table"].ajax.reload();
-                    }, 5000);
-
-                },
-                error: function(xhr) {
-                    console.log('Error refreshing data', xhr);
-                },
-                complete: function() {
-                    setTimeout(function() {
-                        $button.prop('disabled', false);
-                    }, 5000);
-                }
-            });
-        });
-    </script>
-@endpush

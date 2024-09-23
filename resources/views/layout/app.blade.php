@@ -31,9 +31,7 @@
 
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
-    <link href="css/datatables.min.css" rel="stylesheet" type="text/css">
     <link href="css/custom.css" rel="stylesheet"  type="text/css">
 
     @livewireStyles
@@ -87,9 +85,7 @@
         <p>&copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</p>
     </footer>
 </div>
-<script src="//code.jquery.com/jquery-3.7.1.js"></script>
 <script src="js/bootstrap.bundle.min.js"></script>
-<script src="js/datatables.min.js"></script>
 @livewireScripts
 @stack('scripts')
 </body>

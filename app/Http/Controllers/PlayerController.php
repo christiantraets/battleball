@@ -63,8 +63,9 @@ class PlayerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(GamesDataTable $dataTable, string $name)
+    public function show(string $name)
     {
+
         $player = Player::where('name', $name)->first();
 
         if ($player) {
@@ -96,7 +97,7 @@ class PlayerController extends Controller
         $totalRankedGames = $player->total_ranked_games;
         $totalRank = $player->rank;
 
-        return $dataTable->with('player_id', $player->id)->render('player', compact('player', 'totalGames','totalScore', 'totalRankedScore' ,'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank'));
+        return view('player', compact('player', 'totalGames', 'totalScore', 'totalRankedScore', 'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank'));
     }
 
     /**
