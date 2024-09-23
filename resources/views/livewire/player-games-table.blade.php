@@ -37,7 +37,7 @@
                             <td>{{ $participant ? $participant->gamescore : 'N/A' }}</td>
                             <td>{{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</td>
                             <td>{!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No' !!}</td>
-                            <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success">View</a></td>
+                            <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success">{{ __('View') }}</a></td>
                         </tr>
                     @endforeach
                     </tbody>
