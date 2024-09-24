@@ -31,5 +31,7 @@ Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/arenas', [PageController::class, 'maps']);
 Route::get('/arena/{map}', [GameController::class, 'show_by_map'])->name('matches.map');
 
+Route::get('/servertime', [PageController::class, 'serverTime'])->name('servertime');
+
 Route::get('/{slug}', [PageController::class, 'show']);
 

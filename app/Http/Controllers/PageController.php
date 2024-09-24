@@ -23,4 +23,9 @@ class PageController extends Controller
         return view('pages.maps', compact('maps'));
     }
 
+    public function serverTime()
+    {
+        return view('servertime');
+    }
+
 }
