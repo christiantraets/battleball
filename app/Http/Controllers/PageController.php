@@ -23,6 +23,11 @@ class PageController extends Controller
         return view('pages.maps', compact('maps'));
     }
 
+    public function howToPlay()
+    {
+        return view('pages.howtoplay');
+    }
+
     public function serverTime()
     {
         return view('servertime');

@@ -30,11 +30,9 @@
                             {{ ucwords($category->category) }}
                         </a>
                         <ul class="dropdown-menu">
-                            @foreach(\App\Models\Page::published()->category($category->category)->get() as $page)
-                                <li><a class="dropdown-item" href="/{{ $page->slug }}">{{ $page->title }}</a></li>
-                            @endforeach
                             @if($category->category == 'battleball')
-                                <li><a class="dropdown-item" href="/arenas">{{ __('View All Arenas') }}</a></li>
+                                <li><a class="dropdown-item" href="/how-to-play">{{ __('How To Play') }}</a></li>
+                                <li><a class="dropdown-item" href="/arenas">{{ __('Arenas') }}</a></li>
                             @endif
                         </ul>
                     </li>
