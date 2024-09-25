@@ -18,54 +18,55 @@
                                 {{ $player->name }}
                             </h4>
                         </div>
-
                     </div>
                 </div>
             </div>
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
+{{--            <div class="card yellow mb-3">--}}
+{{--                <div class="card-body">--}}
+{{--                    <h4 class="card-title">{{ __('Ranked history') }}</h4>--}}
+
+{{--                </div>--}}
+{{--            </div>--}}
+            <div class="card yellow mb-3">
+                <div class="card-body">
                     <h4 class="card-title">{{ __('Ranked Statistics') }}</h4>
-                    <table class="table table-borderless">
-                        <tbody>
-                        <tr>
-                            <td>{{ __('Rank') }}</td>
-                            <td>{{ $totalRank }}</td>
-                        </tr>
-                        <tr>
-                            <td>{{ __('Total ranked games') }}</td>
-                            <td>{{ $totalRankedGames }}</td>
-                        </tr>
-                        <tr>
-                            <td>{{ __('Total ranked score') }}</td>
-                            <td>{{ $totalRankedScore }}</td>
-                        </tr>
-                        <tr>
-                            <td>{{ __('Play time') }}</td>
-                            <td>{{ $totalRankedDuration }}</td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Rank') }}</span>
+                            <span>{{ $totalRank }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Total ranked games') }}</span>
+                            <span>{{ $totalRankedGames }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Total ranked score') }}</span>
+                            <span>{{ $totalRankedScore }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Play time') }}</span>
+                            <span>{{ $totalRankedDuration }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
+            <div class="card yellow mb-3">
+                <div class="card-body">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
-                    <table class="table table-borderless">
-                        <tbody>
-                            <tr>
-                                <td>{{ __('Total games') }}</td>
-                                <td>{{ $totalGames }}</td>
-                            </tr>
-                            <tr>
-                                <td>{{ __('Total score') }}</td>
-                                <td>{{ $totalScore }}</td>
-                            </tr>
-                            <tr>
-                                <td>{{ __('Play time') }}</td>
-                                <td>{{ $totalDuration }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Total games') }}</span>
+                            <span>{{ $totalGames }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Total score') }}</span>
+                            <span>{{ $totalScore }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Play time') }}</span>
+                            <span>{{ $totalDuration }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
