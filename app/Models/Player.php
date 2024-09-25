@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -120,4 +121,44 @@ class Player extends Model
 
         return $rank !== false ? $rank + 1 : null;
     }
+
+    public function getTournamentRanksAttribute(): array
+    {
+        $tournamentRanks = [];
+
+        // Haal alle toernooien op waarin de speler heeft deelgenomen, gebaseerd op de games die binnen de toernooi datums vallen
+        $tournaments = Tournament::orderBy('start_date', 'desc')->get();
+
+        foreach ($tournaments as $tournament) {
+            // Zet de toernooi start- en einddatums om naar milliseconden (voor vergelijking met games' creation-timestamp)
+            $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
+            $tournamentEndMs = $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000;
+
+            // Haal de gerankte deelnemers op voor games die gespeeld zijn tijdens het toernooi
+            $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween(DB::raw('creation / 1000'), [$tournamentStartMs / 1000, $tournamentEndMs / 1000]); // Vergelijking in seconden
+                })
+                ->groupBy('player_id')
+                ->orderBy('total_score', 'desc')
+                ->pluck('player_id')
+                ->toArray();
+
+            // Zoek de rang van de speler binnen de deelnemers van dit toernooi
+            $rank = array_search($this->id, $rankedParticipants);
+
+            // Voeg de rang en het toernooi toe aan de array
+            $tournamentRanks[$tournament->name] = $rank !== false ? $rank + 1 : null;
+        }
+
+        return $tournamentRanks;
+    }
+
+
+
+
+
+
+
 }
