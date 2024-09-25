@@ -126,7 +126,7 @@ class Player extends Model
     {
         $tournamentRanks = [];
 
-        // Haal alle toernooien op waarin de speler heeft deelgenomen, gebaseerd op de games die binnen de toernooi datums vallen
+        // Haal alle toernooien op waarin de speler heeft deelgenomen, gebaseerd op toernooi start- en einddatums
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
         foreach ($tournaments as $tournament) {
@@ -134,11 +134,14 @@ class Player extends Model
             $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
             $tournamentEndMs = $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000;
 
-            // Haal de gerankte deelnemers op voor games die gespeeld zijn tijdens het toernooi
+            // Haal de gerankte deelnemers op voor games die tijdens het toernooi zijn gespeeld
             $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                     $query->where('ranked', true)
                         ->whereBetween(DB::raw('creation / 1000'), [$tournamentStartMs / 1000, $tournamentEndMs / 1000]); // Vergelijking in seconden
+                })
+                ->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
+                    $query->where('tournament_id', $tournament->id); // Sluit spelers uit die gediskwalificeerd zijn in dit toernooi
                 })
                 ->groupBy('player_id')
                 ->orderBy('total_score', 'desc')
