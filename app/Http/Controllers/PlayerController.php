@@ -97,8 +97,10 @@ class PlayerController extends Controller
         $totalRankedGames = $player->total_ranked_games;
         $totalRank = $player->rank;
         $totalRankPerTournament = $player->rank_per_tournament;
+        $highestScore = $player->highest_score;
+        $lowestScore = $player->lowest_score;
 
-        return view('player', compact('player', 'totalGames', 'totalScore', 'totalRankedScore', 'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank','totalRankPerTournament'));
+        return view('player', compact('player', 'totalGames', 'totalScore', 'totalRankedScore', 'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank','totalRankPerTournament', 'highestScore', 'lowestScore'));
     }
 
     /**

@@ -39,10 +39,6 @@
                     <h4 class="card-title">{{ __('Ranked Statistics') }}</h4>
                     <div class="d-flex flex-column">
                         <div class="d-flex justify-content-between mb-2">
-                            <span>{{ __('Rank') }}</span>
-                            <span>{{ $totalRank }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
                             <span>{{ __('Total ranked games') }}</span>
                             <span>{{ $totalRankedGames }}</span>
                         </div>
@@ -68,6 +64,14 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span>{{ __('Total score') }}</span>
                             <span>{{ $totalScore }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Highest score') }}</span>
+                            <span>{{ $highestScore }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Lowest score') }}</span>
+                            <span>{{ $lowestScore }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span>{{ __('Play time') }}</span>

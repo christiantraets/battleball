@@ -158,6 +158,20 @@ class Player extends Model
         return $tournamentRanks;
     }
 
+    // Accessor voor de hoogste score
+    public function getHighestScoreAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->max('gamescore');
+    }
+
+    // Accessor voor de laagste score
+    public function getLowestScoreAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->min('gamescore');
+    }
+
 
 
 
