@@ -66,6 +66,10 @@
                             <span>{{ $totalScore }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
+                            <span>{{ __('Average score') }}</span>
+                            <span>{{ $averageScore }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
                             <span>{{ __('Highest score') }}</span>
                             <span>{{ $highestScore }}</span>
                         </div>

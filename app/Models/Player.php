@@ -172,6 +172,13 @@ class Player extends Model
             ->min('gamescore');
     }
 
+    // Accessor voor de gemiddelde score
+    public function getAverageScoreAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->avg('gamescore');
+    }
+
 
 
 
