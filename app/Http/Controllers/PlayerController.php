@@ -42,7 +42,10 @@ class PlayerController extends Controller
         $player = Player::where('name', $name)->first();
 
         if ($player) {
-            $this->updateBouncerPlayerId($player, $name);
+            //Check if player had BouncerPlayerId
+            if (!$player->bouncerPlayerId) {
+                $this->updateBouncerPlayerId($player, $name);
+            }
         } else {
             $playerData = $this->fetchPlayerDataByName($name);
             if ($playerData) {
