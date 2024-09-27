@@ -33,7 +33,7 @@ class FetchData extends Command
      */
     public function handle()
     {
-        Player::whereNotNull('bouncerPlayerId')->chunk(200, function ($players) {
+        Player::whereNotNull('bouncerPlayerId')->chunk(100, function ($players) {
             foreach ($players as $player) {
                 try {
                     $this->fetchMatchData($player);
