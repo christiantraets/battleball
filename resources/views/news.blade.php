@@ -7,8 +7,10 @@
     <div class="row pt-3">
         @if($news->isEmpty())
             <div class="col-md-12">
-                <div class="alert alert-danger" role="alert">
-                    {{ __('No news available') }}
+                <div class="card red">
+                    <div class="card-body">
+                        <p class="card-text">{{ __('No news yet') }}</p>
+                    </div>
                 </div>
             </div>
         @endif
