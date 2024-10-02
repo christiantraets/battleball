@@ -48,7 +48,7 @@ class FetchData extends Command
     {
 
         $offset = 0;
-        $limit = 50;
+        $limit = 100;
         $hasMoreData = true;
 
         $maxAttempts = 3;
@@ -98,7 +98,7 @@ class FetchData extends Command
                     return;
                 }
             }
-            usleep(500000); // 500 ms pauze
+            usleep(500000); // 0.5 second delay
         }
 
     }
