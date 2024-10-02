@@ -98,6 +98,7 @@ class FetchData extends Command
                     return;
                 }
             }
+            usleep(500000); // 500 ms pauze
         }
 
     }
