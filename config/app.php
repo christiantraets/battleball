@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'hotel_url' => env('HOTEL_URL', 'https://origins.habbo.com'),
+
 ];

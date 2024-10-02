@@ -133,7 +133,7 @@ class PlayerController extends Controller
 
     private function fetchPlayerDataByName($name)
     {
-        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $url = config('app.hotel_url')."/api/public/users?name={$name}";
         $response = Http::get($url);
 
         if ($response->successful() && $response->json()) {
@@ -153,7 +153,7 @@ class PlayerController extends Controller
 
     private function createPlayer($name)
     {
-        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $url = config('app.hotel_url')."/api/public/users?name={$name}";
         $response = Http::get($url);
 
         if ($response->successful() && $response->json()) {
@@ -173,7 +173,7 @@ class PlayerController extends Controller
 
     private function updateBouncerPlayerId(Player $player, string $name)
     {
-        $url = "https://origins.habbo.com/api/public/users?name={$name}";
+        $url = config('app.hotel_url')."/api/public/users?name={$name}";
         $response = Http::get($url);
 
         if ($response->successful() && $response->json()) {
@@ -194,7 +194,7 @@ class PlayerController extends Controller
         $hasMoreData = true;
 
         while ($hasMoreData) {
-            $url = "https://origins.habbo.com/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
+            $url = config('app.hotel_url')."/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}";
 
             try {
                 $response = Http::get($url);
@@ -228,7 +228,7 @@ class PlayerController extends Controller
 
     private function storeMatchData($matchId)
     {
-        $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$matchId}";
+        $matchDataUrl = config('app.hotel_url')."/api/public/matches/v1/{$matchId}";
 
         try {
             $matchDataResponse = Http::get($matchDataUrl);
@@ -313,11 +313,11 @@ class PlayerController extends Controller
 
     private function fetchPlayerDataById($gamePlayerId)
     {
-        $playerIdUrl = "https://origins.habbo.com/api/public/users/by-playerId/{$gamePlayerId}";
+        $playerIdUrl = config('app.hotel_url')."/api/public/users/by-playerId/{$gamePlayerId}";
         $playerIdResponse = Http::get($playerIdUrl);
 
         if ($playerIdResponse->successful()) {
-            $playerDataUrl = "https://origins.habbo.com/api/public/users/{$playerIdResponse->body()}";
+            $playerDataUrl = config('app.hotel_url')."/api/public/users/{$playerIdResponse->body()}";
             $playerDataResponse = Http::get($playerDataUrl);
 
             if ($playerDataResponse->successful() && $playerDataResponse->json()) {

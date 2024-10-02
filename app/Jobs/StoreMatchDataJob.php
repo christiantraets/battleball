@@ -48,7 +48,7 @@ class StoreMatchDataJob implements ShouldQueue
 
     public function handle()
     {
-        $matchDataUrl = "https://origins.habbo.com/api/public/matches/v1/{$this->matchId}";
+        $matchDataUrl = config('app.hotel_url')."/api/public/matches/v1/{$this->matchId}";
 
         try {
             $matchDataResponse = Http::get($matchDataUrl);
@@ -133,11 +133,11 @@ class StoreMatchDataJob implements ShouldQueue
 
     private function fetchPlayerDataById($gamePlayerId)
     {
-        $playerIdUrl = "https://origins.habbo.com/api/public/users/by-playerId/{$gamePlayerId}";
+        $playerIdUrl = config('app.hotel_url')."/api/public/users/by-playerId/{$gamePlayerId}";
         $playerIdResponse = Http::get($playerIdUrl);
 
         if ($playerIdResponse->successful()) {
-            $playerDataUrl = "https://origins.habbo.com/api/public/users/{$playerIdResponse->body()}";
+            $playerDataUrl = config('app.hotel_url')."/api/public/users/{$playerIdResponse->body()}";
             $playerDataResponse = Http::get($playerDataUrl);
 
             if ($playerDataResponse->successful() && $playerDataResponse->json()) {
