@@ -38,11 +38,12 @@ class FetchMatchDataJob implements ShouldQueue
         $sixhoursAgo = Carbon::now()->subHours(6)->toDateTimeString();
         $eighthoursAgo = Carbon::now()->subHours(8)->toDateTimeString();
         $twelvehoursAgo = Carbon::now()->subHours(12)->toDateTimeString();
+        $twetyfourhoursAgo = Carbon::now()->subHours(24)->toDateTimeString();
         $yesterday = Carbon::yesterday()->toDateTimeString();
         $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
 
         while ($hasMoreData && $attemptCount < $maxAttempts) {
-            $url = config('app.hotel_url')."/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$sixhoursAgo}";
+            $url = config('app.hotel_url')."/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twetyfourhoursAgo}";
 
             try {
                 $response = Http::get($url);
