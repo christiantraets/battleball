@@ -4,8 +4,8 @@ use App\Jobs\FetchAllPlayersMatchDataJob;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('fetch:all-players-match-data', function () {
-    FetchAllPlayersMatchDataJob::dispatch();
-})->purpose('Fetch match data for all players')->everyThirtyMinutes();
+//Artisan::command('fetch:all-players-match-data', function () {
+//    FetchAllPlayersMatchDataJob::dispatch();
+//})->purpose('Fetch match data for all players')->everyThirtyMinutes();
 
-//Schedule::command('app:fetch-data')->everyThirtyMinutes();
+Schedule::command('app:fetch-data')->everyThirtyMinutes();
