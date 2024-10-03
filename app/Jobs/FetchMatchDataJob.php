@@ -80,6 +80,7 @@ class FetchMatchDataJob implements ShouldQueue
                     return;
                 }
             }
+            usleep(500000); // 0.5 second delay
         }
     }
 }
