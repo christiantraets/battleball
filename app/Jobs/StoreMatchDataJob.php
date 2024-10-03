@@ -106,7 +106,7 @@ class StoreMatchDataJob implements ShouldQueue
                         $this->fetchPlayerDataById($participantData['gamePlayerId'])
                     );
 
-                    $player->update(['lastAccessTime' => Carbon::parse($participantData['lastAccessTime'])->format('Y-m-d H:i:s')]);
+                    $player->update(['lastAccessTime' => Carbon::now()->format('Y-m-d H:i:s')]);
 
                     Participant::firstOrCreate(
                         [
