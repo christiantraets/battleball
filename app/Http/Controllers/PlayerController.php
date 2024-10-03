@@ -10,6 +10,7 @@ use App\Models\Map;
 use App\Models\Participant;
 use App\Models\Player;
 use App\Models\Team;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -92,6 +93,10 @@ class PlayerController extends Controller
             FetchMatchDataJob::dispatchSync($player);
         }
 
+        if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
+            $this->updateLastAccessTime($player);
+        }
+
         $totalGames = $player->total_games;
         $totalScore = $player->total_score;
         $totalRankedScore = $player->total_ranked_score;
@@ -145,6 +150,7 @@ class PlayerController extends Controller
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
             ];
         }
 
@@ -165,6 +171,7 @@ class PlayerController extends Controller
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
             ]);
         }
 
@@ -183,8 +190,27 @@ class PlayerController extends Controller
                 'habboId' => $playerData['uniqueId'],
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
+                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
             ]);
         }
+    }
+
+
+    private function updateLastAccessTime(Player $player)
+    {
+        $url = config('app.hotel_url')."/api/public/users?name={$player->name}";
+        $response = Http::get($url);
+
+        if ($response->successful() && $response->json()) {
+            $playerData = $response->json();
+
+            Log::info("Updating last access time for player {$player->id}");
+
+            $player->update([
+                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') // Converteer naar MySQL formaat
+            ]);
+        }
+
     }
 
     public function fetchAndStoreMatchData(Player $player)

@@ -8,6 +8,7 @@ use App\Models\Map;
 use App\Models\Participant;
 use App\Models\Player;
 use App\Models\Team;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -53,6 +54,11 @@ class StoreMatchDataJob implements ShouldQueue
         try {
             $matchDataResponse = Http::get($matchDataUrl);
         } catch (\Exception $e) {
+            if ($e->response->status() === 429) {
+                Log::error("Rate limit reached. Stopping command.");
+                return false; // Stop de chunk loop
+            }
+
             Log::error("Store: HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
             return;
         }
@@ -99,6 +105,8 @@ class StoreMatchDataJob implements ShouldQueue
                         ['bouncerPlayerId' => $participantData['gamePlayerId']],
                         $this->fetchPlayerDataById($participantData['gamePlayerId'])
                     );
+
+                    $player->update(['lastAccessTime' => Carbon::parse($participantData['lastAccessTime'])->format('Y-m-d H:i:s')]);
 
                     Participant::firstOrCreate(
                         [
@@ -149,6 +157,7 @@ class StoreMatchDataJob implements ShouldQueue
                     'figureString' => $playerData['figureString'] ?? null,
                     'bouncerPlayerId' => $gamePlayerId,
                     'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                    'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
                 ];
             } else {
                 return [
@@ -157,6 +166,7 @@ class StoreMatchDataJob implements ShouldQueue
                     'figureString' => null,
                     'bouncerPlayerId' => $gamePlayerId,
                     'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                    'lastAccessTime' => null,
                 ];
             }
         }

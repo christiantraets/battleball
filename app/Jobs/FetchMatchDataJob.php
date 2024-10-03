@@ -48,6 +48,11 @@ class FetchMatchDataJob implements ShouldQueue
             try {
                 $response = Http::get($url);
             } catch (\Exception $e) {
+                if ($e->response->status() === 429) {
+                    Log::error("Rate limit reached. Stopping command.");
+                    return false; // Stop de chunk loop
+                }
+
                 Log::error("Fetch: HTTP request failed for URL {$url}: {$e->getMessage()}");
                 return;
             }

@@ -38,6 +38,10 @@ class FetchData extends Command
                 try {
                     $this->fetchMatchData($player);
                 } catch (\Exception $e) {
+                    if ($e->response->status() === 429) {
+                        Log::error("Rate limit reached. Stopping command.");
+                        return false; // Stop de chunk loop
+                    }
                     Log::error("Failed to dispatch FetchMatchDataJob for player {$player->id}: {$e->getMessage()}");
                 }
             }
@@ -58,15 +62,21 @@ class FetchData extends Command
         $sixhoursAgo = Carbon::now()->subHours(6)->toDateTimeString();
         $eighthoursAgo = Carbon::now()->subHours(8)->toDateTimeString();
         $twelvehoursAgo = Carbon::now()->subHours(12)->toDateTimeString();
+        $twetyfourhoursAgo = Carbon::now()->subHours(24)->toDateTimeString();
         $yesterday = Carbon::yesterday()->toDateTimeString();
         $twoDaysAgo = Carbon::now()->subDays(2)->toDateTimeString();
 
         while ($hasMoreData && $attemptCount < $maxAttempts) {
-            $url = config('app.hotel_url') . "/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twelvehoursAgo}";
+            $url = config('app.hotel_url') . "/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twetyfourhoursAgo}";
 
             try {
                 $response = Http::get($url);
             } catch (\Exception $e) {
+                if ($e->response->status() === 429) {
+                    Log::error("Rate limit reached for player {$player->bouncerPlayerId}. Stopping job.");
+                    throw $e; // Gooit een uitzondering om het proces te stoppen
+                }
+
                 Log::error("Fetch: HTTP request failed for URL {$url}: {$e->getMessage()}");
                 return;
             }
