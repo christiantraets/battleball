@@ -194,7 +194,7 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col">
-                                    <span class="h2 font-weight-bold mb-0">{{ $highestRankedscore }}</span>
+                                    <span class="h2 font-weight-bold mb-0">{{ ($highestRankedscore) ? $highestRankedscore : '-' }}</span>
                                     <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Highest score') }}</h5>
                                 </div>
                             </div>
