@@ -34,7 +34,7 @@ class FetchData extends Command
     public function handle()
     {
 
-        Player::whereNotNull('bouncerPlayerId')->where('lastAccess', '<', Carbon::now()->subDays(30))->chunk(100, function ($players) {
+        Player::whereNotNull('bouncerPlayerId')->where('lastAccessTime', '<', Carbon::now()->subDays(30))->chunk(100, function ($players) {
             foreach ($players as $player) {
                 try {
                     $this->fetchMatchData($player);
