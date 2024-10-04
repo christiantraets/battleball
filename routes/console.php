@@ -9,5 +9,5 @@ use Illuminate\Support\Facades\Schedule;
 //})->purpose('Fetch match data for all players')->everyThirtyMinutes();
 
 Schedule::command('app:fetch-data')->everyFifteenMinutes();
-
-Schedule::command('players:check-inactive')->everyFifteenMinutes();
+//
+//Schedule::command('players:check-inactive')->everyFifteenMinutes();
