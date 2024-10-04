@@ -381,5 +381,43 @@ class PlayerController extends Controller
         return response()->json(['success' => 'Data refreshed']);
     }
 
+    public function statistics(string $name)
+    {
+
+        $player = Player::where('name', $name)->first();
+
+        if($player == null) {
+            return redirect()->back()->with('error', 'Speler niet gevonden.');
+        }
+
+        $totalGames = $player->total_games;
+        $totalScore = $player->total_score;
+        $totalRankedScore = $player->total_ranked_score;
+        $totalDuration = $player->total_duration;
+        $totalRankedDuration = $player->total_ranked_duration;
+        $totalRankedGames = $player->total_ranked_games;
+        $totalRank = $player->rank;
+        $totalRankPerTournament = $player->rank_per_tournament;
+        $highestScore = $player->highest_score;
+        $lowestScore = $player->lowest_score;
+        $averageScore = $player->average_score;
+
+        return view('player-stats', compact('player',
+            'totalGames',
+            'totalScore',
+            'totalRankedScore',
+            'totalDuration',
+            'totalRankedDuration',
+            'totalRankedGames',
+            'totalRank',
+            'totalRankPerTournament',
+            'highestScore',
+            'lowestScore',
+            'averageScore'
+        ));
+
+
+    }
+
 
 }

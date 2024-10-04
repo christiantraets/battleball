@@ -21,6 +21,9 @@
                     </div>
                 </div>
             </div>
+            <div class="d-grid mt-2">
+                <a href="{{ route('player.stats', $player->name) }}" class="btn btn-outline-dark btn-lg mb-3" type="button">{{ __('View more statistics') }}</a>
+            </div>
             <div class="card yellow mb-3">
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Ranked history') }}</h4>

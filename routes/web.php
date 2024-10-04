@@ -23,7 +23,7 @@ Route::get('/match/{match}', [GameController::class, 'show'])->name('matches.sho
 Route::post('/player', [PlayerController::class, 'store'])->name('player.store');
 Route::post('/player/refresh', [PlayerController::class, 'refreshData'])->name('player.refresh');
 Route::get('/player/{name}', [PlayerController::class, 'show'])->name('player.show');
-
+Route::get('/player/{name}/stats', [PlayerController::class, 'statistics'])->name('player.stats');
 
 Route::get('/news', [NewsController::class, 'index']);
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
