@@ -179,6 +179,36 @@ class Player extends Model
             ->avg('gamescore'), 2);
     }
 
+    // Accessor voor de hoogste score in een gerankte game
+    public function getHighestRankedScoreAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->max('gamescore');
+    }
+
+    // Accessor voor de laagste score in een gerankte game
+    public function getLowestRankedScoreAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->min('gamescore');
+    }
+
+    // Accessor voor de gemiddelde score in een gerankte game
+    public function getAverageRankedScoreAttribute()
+    {
+        return round(Participant::where('player_id', $this->id)
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->avg('gamescore'), 2);
+    }
+
 
 
 

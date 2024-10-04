@@ -22,7 +22,20 @@
                 </div>
             </div>
             <div class="d-grid mt-2">
-                <a href="{{ route('player.show', $player->name) }}" class="btn btn-outline-dark btn-lg" type="button">{{ __('Back to profile') }}</a>
+                <a href="{{ route('player.show', $player->name) }}" class="btn btn-outline-dark btn-lg mb-3" type="button">{{ __('Back to profile') }}</a>
+            </div>
+            <div class="card yellow mb-3">
+                <div class="card-body">
+                    <h4 class="card-title">{{ __('Ranked history') }}</h4>
+                    <div class="d-flex flex-column">
+                        @foreach($player->tournamentRanks as $tournament => $rank)
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ $tournament }}</span>
+                                <span>#{{ $rank ? $rank : __('No ranking') }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-md-9">
@@ -116,22 +129,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-6 mb-3">
-                    <div class="card white">
-                        <div class="card-body">
-                            <h4 class="card-title">{{ __('Ranked history') }}</h4>
-                            <div class="d-flex flex-column">
-                                @foreach($player->tournamentRanks as $tournament => $rank)
-                                    <div class="d-flex justify-content-between">
-                                        <span>{{ $tournament }}</span>
-                                        <span>#{{ $rank ? $rank : __('No ranking') }}</span>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 mb-3">
+                <div class="col-md-4 mb-3">
                     <div class="card white text-center">
                         <div class="card-body">
                             <div class="row">
@@ -143,7 +141,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-3 mb-3">
+                <div class="col-md-4 mb-3">
                     <div class="card white text-center">
                         <div class="card-body">
                             <div class="row">
@@ -160,8 +158,44 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col">
+                                    <span class="h2 font-weight-bold mb-0">{{ $averageRankedscore }}</span>
+                                    <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Average score') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card white text-center">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
                                     <span class="h2 font-weight-bold mb-0">{{ $totalRankedDuration }}</span>
                                     <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Play time') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card white text-center">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <span class="h2 font-weight-bold mb-0">{{ $highestRankedscore }}</span>
+                                    <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Highest score') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card white text-center">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <span class="h2 font-weight-bold mb-0">{{ $lowestRankedscore }}</span>
+                                    <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Lowest score') }}</h5>
                                 </div>
                             </div>
                         </div>
