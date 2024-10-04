@@ -404,6 +404,8 @@ class PlayerController extends Controller
         $highestRankedscore = $player->highest_ranked_score;
         $lowestRankedscore = $player->lowest_ranked_score;
         $averageRankedscore = $player->average_ranked_score;
+        $totalWins = $player->wins;
+        $totalRankedWins = $player->ranked_wins;
 
         return view('player-stats', compact('player',
             'totalGames',
@@ -419,7 +421,9 @@ class PlayerController extends Controller
             'averageScore',
             'highestRankedscore',
             'lowestRankedscore',
-            'averageRankedscore'
+            'averageRankedscore',
+            'totalWins',
+            'totalRankedWins'
         ));
 
 

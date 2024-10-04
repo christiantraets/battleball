@@ -120,6 +120,18 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card white text-center">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <span class="h2 font-weight-bold mb-0">{{ $totalWins }}</span>
+                                    <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Total wins') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="card blue mb-3">
                 <div class="card-body text-white">
@@ -196,6 +208,18 @@
                                 <div class="col">
                                     <span class="h2 font-weight-bold mb-0">{{ $lowestRankedscore }}</span>
                                     <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Lowest score') }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card white text-center">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col">
+                                    <span class="h2 font-weight-bold mb-0">{{ $totalRankedWins }}</span>
+                                    <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Total wins') }}</h5>
                                 </div>
                             </div>
                         </div>

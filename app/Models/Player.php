@@ -209,6 +209,25 @@ class Player extends Model
             ->avg('gamescore'), 2);
     }
 
+    // Accessor voor totaal aantal gewonnen games
+    public function getWinsAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->where('playerplacement', 1)
+            ->count();
+    }
+
+    // Accessor voor totaal aantal gewonnen gerankte games
+    public function getRankedWinsAttribute()
+    {
+        return Participant::where('player_id', $this->id)
+            ->where('playerplacement', 1)
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->count();
+    }
+
 
 
 
