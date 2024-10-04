@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Player;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
@@ -15,29 +16,38 @@ class CheckInactivePlayers extends Command
 
     public function handle()
     {
-        Player::where('lastAccessTime', '<', Carbon::now()->subDays(30))
+        $players = Player::where('lastAccessTime', '<', Carbon::now()->subDays(30))
             ->orWhereNull('lastAccessTime')
             ->inRandomOrder()
-            ->take(10) // Check a limited number of players each run
-            ->chunk(10, function ($players) {
-                foreach ($players as $player) {
-                    try {
-                        $url = config('app.hotel_url')."/api/public/users?name={$player->name}";
-                        $response = Http::get($url);
+            ->take(10) // Selecteer een beperkt aantal spelers
+            ->get();
 
-                        if ($response->successful()) {
-                            $data = $response->json();
-                            $player->update([
-                                'lastAccessTime' => Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') // Converteer naar MySQL formaat
-                            ]);
-                            Log::info("Player {$player->id} lastAccessTime updated.");
-                        }
-                    } catch (\Exception $e) {
-                        Log::error("Failed to update lastAccessTime for player {$player->id}: {$e->getMessage()}");
-                    }
+        foreach ($players as $player) {
+            try {
+                $url = config('app.hotel_url') . "/api/public/users?name={$player->name}";
+                $response = Http::get($url);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $player->update([
+                        'lastAccessTime' => Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') // Converteer naar MySQL-formaat
+                    ]);
+                    Log::info("Player {$player->id} lastAccessTime updated.");
                 }
-            });
+            } catch (RequestException $e) {
+                // Afvangen van specifieke HTTP-fouten
+                if ($e->response && $e->response->status() === 429) {
+                    Log::error("Rate limit reached for player {$player->id}. Stopping further processing.");
+                    break; // Stop de loop bij rate limiting
+                }
 
-        return 0;
+                Log::error("HTTP request failed for player {$player->id}: {$e->getMessage()}");
+            } catch (\Exception $e) {
+                // Andere onverwachte fouten loggen
+                Log::error("Unexpected error for player {$player->id}: {$e->getMessage()}");
+            }
+
+            usleep(500000); // Wacht 0,5 seconde tussen elke request
+        }
     }
 }
