@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Jobs\FetchMatchDataJob;
+use App\Jobs\RefreshMatchDataJob;
 use App\Models\Game;
 use App\Models\Player;
 use Illuminate\Support\Facades\Log;
@@ -34,7 +34,7 @@ class PlayerGamesTable extends Component
         if ($player) {
             // Roep de FetchMatchDataJob aan voor het ophalen van nieuwe gegevens
             Log::info("Dispatching FetchMatchDataJob for player {$player->id}");
-            FetchMatchDataJob::dispatchSync($player);
+            RefreshMatchDataJob::dispatchSync($player);
 
             // Reset de paginering en laadt de nieuwe data
             $this->resetPage();
