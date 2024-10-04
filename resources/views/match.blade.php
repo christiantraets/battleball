@@ -6,7 +6,7 @@
     <div class="row pt-3">
         <div class="col-md-12">
             <div class="card blue">
-                <img src="{{ $game->map->image }}" class="single card-img-top" alt="Battleball Map">
+                <img src="{{ $game->map->image }}" class="single card-img-top" alt="{{ $game->map->name }}">
                 <div class="card-body text-white">
                     <div class="d-flex match-info justify-content-between">
                         <div><strong>Match ID:</strong> #{{ substr($game->id, 0, 8) }}</div>

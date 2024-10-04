@@ -79,8 +79,8 @@ class ParticipantController extends Controller
 
         $totalGames = Game::count();
         $totalPlayers = Player::count();
-        $gamesToday = Game::whereDate('created_at', Carbon::today())->count();
-        $gamesYesterday = Game::whereDate('created_at', Carbon::yesterday())->count();
+        $gamesToday = Game::whereRaw("DATE(FROM_UNIXTIME(creation / 1000)) = ?", [Carbon::today()->toDateString()])->count();
+        $gamesYesterday = Game::whereRaw("DATE(FROM_UNIXTIME(creation / 1000)) = ?", [Carbon::yesterday()->toDateString()])->count();
 
         return view('index', [
             'participants' => $top5Participants,
