@@ -27,7 +27,9 @@ class CheckInactivePlayers extends Command
 
                         if ($response->successful()) {
                             $data = $response->json();
-                            $player->update(['lastAccessTime' => $data['lastAccessTime']]);
+                            $player->update([
+                                'lastAccessTime' => Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') // Converteer naar MySQL formaat
+                            ]);
                             Log::info("Player {$player->id} lastAccessTime updated.");
                         }
                     } catch (\Exception $e) {
