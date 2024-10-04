@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Game;
+use App\Models\Player;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Log;
 class RefreshMatchDataJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, \Illuminate\Bus\Queueable, SerializesModels;
+
+    protected Player $player;
 
     /**
      * Create a new job instance.
