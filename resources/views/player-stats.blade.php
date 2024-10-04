@@ -49,7 +49,7 @@
                 </div>
                 <div class="col-md-3 mb-3">
                     <div class="card white text-center">
-                        <div class="card-body">
+                        <div class="card-body h-100">
                             <div class="row">
                                 <div class="col">
                                     <span class="h2 font-weight-bold mb-0">{{ $totalScore }}</span>
@@ -109,7 +109,6 @@
                 </div>
             </div>
             <div class="card blue mb-3">
-                <img src="assets/images/promo_battle.gif" class="single card-img-top">
                 <div class="card-body text-white">
                     <div class="d-flex match-info justify-content-between">
                         <div><h4>Ranked Statistics</h4></div>
@@ -117,6 +116,21 @@
                 </div>
             </div>
             <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card white">
+                        <div class="card-body">
+                            <h4 class="card-title">{{ __('Ranked history') }}</h4>
+                            <div class="d-flex flex-column">
+                                @foreach($player->tournamentRanks as $tournament => $rank)
+                                    <div class="d-flex justify-content-between">
+                                        <span>{{ $tournament }}</span>
+                                        <span>#{{ $rank ? $rank : __('No ranking') }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-md-3 mb-3">
                     <div class="card white text-center">
                         <div class="card-body">
