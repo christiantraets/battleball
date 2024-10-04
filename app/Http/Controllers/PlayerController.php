@@ -88,10 +88,10 @@ class PlayerController extends Controller
             }
         }
 
-        if ($player && $player->bouncerPlayerId) {
-            Log::info("Dispatching FetchMatchDataJob for player {$player->id}");
-            FetchMatchDataJob::dispatchSync($player);
-        }
+//        if ($player && $player->bouncerPlayerId) {
+//            Log::info("Dispatching FetchMatchDataJob for player {$player->id}");
+//            FetchMatchDataJob::dispatchSync($player);
+//        }
 
         if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
             $this->updateLastAccessTime($player);
