@@ -219,5 +219,30 @@ class Player extends Model
             ->count();
     }
 
+    public function getTotalTilesLockedAttribute()
+    {
+        return $this->participants()->sum('totaltileslocked');
+    }
+
+    public function getTotalTilesStolenAttribute()
+    {
+        return $this->participants()->sum('totaltilesstolen');
+    }
+
+    public function getTotalTilesColouredAttribute()
+    {
+        return $this->participants()->sum('totaltitlescoloured');
+    }
+
+    public function getWinratioAttribute()
+    {
+        return round($this->wins / $this->total_games * 100, 2);
+    }
+
+    public function getRankedWinratioAttribute()
+    {
+        return round($this->ranked_wins / $this->total_ranked_games * 100, 2);
+    }
+
 
 }

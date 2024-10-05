@@ -406,6 +406,11 @@ class PlayerController extends Controller
         $averageRankedscore = $player->average_ranked_score;
         $totalWins = $player->wins;
         $totalRankedWins = $player->ranked_wins;
+        $totalTilesLocked = $player->total_tiles_locked;
+        $totalTilesStolen = $player->total_tiles_stolen;
+        $totalTilesColoured = $player->total_tiles_coloured;
+        $totalWinratio = $player->winratio;
+        $totalRankedWinratio = $player->ranked_winratio;
 
         return view('player-stats', compact('player',
             'totalGames',
@@ -424,6 +429,11 @@ class PlayerController extends Controller
             'averageRankedscore',
             'totalWins',
             'totalRankedWins',
+            'totalTilesLocked',
+            'totalTilesStolen',
+            'totalTilesColoured',
+            'totalWinratio',
+            'totalRankedWinratio'
         ));
 
 
