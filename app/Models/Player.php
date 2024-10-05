@@ -236,12 +236,12 @@ class Player extends Model
 
     public function getWinratioAttribute()
     {
-        return round($this->wins / $this->total_games * 100, 2);
+        return $this->total_games > 0 ? round($this->wins / $this->total_games * 100, 2) : 0;
     }
 
     public function getRankedWinratioAttribute()
     {
-        return round($this->ranked_wins / $this->total_ranked_games * 100, 2);
+        return $this->total_ranked_games > 0 ? round($this->ranked_wins / $this->total_ranked_games * 100, 2) : 0;
     }
 
 

@@ -50,13 +50,6 @@
 {{--                </div>--}}
 {{--            </div>--}}
 {{--        </div>--}}
-        <div class="col-md-12 mb-3">
-            <div class="card red">
-                <div class="card-body text-center">
-                    <p class="card-text">For the website and like-minded battleballers I have set up a Discord: <a class="text-white" target="_blank" href="https://discord.gg/fKvMmDmd">click here</a></p>
-                </div>
-            </div>
-        </div>
         <div class="col-md-12">
             <div class="card yellow">
                 <div class="card-body">
