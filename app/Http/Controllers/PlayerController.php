@@ -423,7 +423,7 @@ class PlayerController extends Controller
             'lowestRankedscore',
             'averageRankedscore',
             'totalWins',
-            'totalRankedWins'
+            'totalRankedWins',
         ));
 
 

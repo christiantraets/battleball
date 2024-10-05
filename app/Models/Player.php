@@ -43,9 +43,10 @@ class Player extends Model
 
     public function getTotalRankedGamesAttribute(): int
     {
-        return $this->participants()->whereHas('game', function ($query) {
-            $query->where('ranked', true);
-        })->count();
+        return $this->participants()
+            ->join('games', 'games.id', '=', 'participants.game_id')
+            ->where('games.ranked', true)
+            ->count();
     }
 
     public function getTotalScoreAttribute(): int
@@ -55,9 +56,10 @@ class Player extends Model
 
     public function getTotalRankedScoreAttribute(): int
     {
-        return $this->participants()->whereHas('game', function ($query) {
-            $query->where('ranked', true);
-        })->sum('gamescore');
+        return $this->participants()
+            ->join('games', 'games.id', '=', 'participants.game_id')
+            ->where('games.ranked', true)
+            ->sum('participants.gamescore');
     }
 
     public function getTotalDurationAttribute(): string
@@ -86,18 +88,16 @@ class Player extends Model
 
     public function getFrequentlyPlayedWithPlayersAttribute()
     {
-        $playerCounts = Participant::query()
-            ->select('player_id', DB::raw('COUNT(*) as count'))
-            ->whereIn('game_id', $this->participants()->pluck('game_id'))
-            ->where('player_id', '!=', $this->id)
-            ->groupBy('player_id')
+        $playerCounts = $this->participants()
+            ->join('participants as other_participants', 'participants.game_id', '=', 'other_participants.game_id')
+            ->where('other_participants.player_id', '!=', $this->id)
+            ->select('other_participants.player_id', DB::raw('COUNT(*) as count'))
+            ->groupBy('other_participants.player_id')
             ->orderBy('count', 'desc')
             ->limit(5)
             ->get();
 
-        $playerIds = $playerCounts->pluck('player_id');
-
-        $topPlayers = Player::whereIn('id', $playerIds)->get();
+        $topPlayers = Player::whereIn('id', $playerCounts->pluck('player_id'))->get();
 
         foreach ($topPlayers as $player) {
             $player->matches_played_together = $playerCounts->firstWhere('player_id', $player->id)->count;
@@ -126,50 +126,41 @@ class Player extends Model
     {
         $tournamentRanks = [];
 
-        // Haal alle toernooien op waarin de speler heeft deelgenomen, gebaseerd op toernooi start- en einddatums
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
         foreach ($tournaments as $tournament) {
-            // Zet de toernooi start- en einddatums om naar milliseconden (voor vergelijking met games' creation-timestamp)
-            $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
-            $tournamentEndMs = $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000;
-
-            // Haal de gerankte deelnemers op voor games die tijdens het toernooi zijn gespeeld
             $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
-                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                ->whereHas('game', function ($query) use ($tournament) {
                     $query->where('ranked', true)
-                        ->whereBetween(DB::raw('creation / 1000'), [$tournamentStartMs / 1000, $tournamentEndMs / 1000]); // Vergelijking in seconden
+                        ->whereBetween('creation', [
+                            Carbon::parse($tournament->start_date)->timestamp * 1000,
+                            $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000,
+                        ]);
                 })
                 ->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
-                    $query->where('tournament_id', $tournament->id); // Sluit spelers uit die gediskwalificeerd zijn in dit toernooi
+                    $query->where('tournament_id', $tournament->id);
                 })
                 ->groupBy('player_id')
                 ->orderBy('total_score', 'desc')
                 ->pluck('player_id')
                 ->toArray();
 
-            // Zoek de rang van de speler binnen de deelnemers van dit toernooi
             $rank = array_search($this->id, $rankedParticipants);
 
-            // Voeg de rang en het toernooi toe aan de array
             $tournamentRanks[$tournament->name] = $rank !== false ? $rank + 1 : null;
         }
 
         return $tournamentRanks;
     }
 
-    // Accessor voor de hoogste score
     public function getHighestScoreAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->max('gamescore');
+        return $this->participants()->max('gamescore');
     }
 
-    // Accessor voor de laagste score
     public function getLowestScoreAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->min('gamescore');
+        return $this->participants()->min('gamescore');
     }
 
     // Accessor voor de gemiddelde score
@@ -227,11 +218,6 @@ class Player extends Model
             })
             ->count();
     }
-
-
-
-
-
 
 
 }
