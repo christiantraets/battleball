@@ -72,7 +72,7 @@ class ParticipantController extends Controller
     {
 
         // Get last 3 games
-        $lastGames = Game::orderBy('creation', 'desc')->limit(4)->get();
+        $lastGames = Game::orderBy('creation', 'desc')->limit(10)->get();
         $lastNews = News::orderBy('created_at', 'desc')->limit(2)->get();
 
         // Bereken de totale gamescore per speler uit ranked games (ranked = true)
