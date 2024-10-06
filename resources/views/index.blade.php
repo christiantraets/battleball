@@ -146,15 +146,17 @@
                     </div>
                 @else
                     @foreach($lastNews as $article)
-                        <div class="card blue">
-                            <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
-                            <div class="card-body text-white">
-                                <h5 class="card-title">{{ $article->title }}</h5>
-                                <p class="card-text">
-                                    {{ substr(strip_tags($article->content), 0, 100) . '...' }}
-                                </p>
-                                <div class="d-grid mt-2">
-                                    <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
+                        <div class="col-md-12 mb-3">
+                            <div class="card blue">
+                                <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
+                                <div class="card-body text-white">
+                                    <h5 class="card-title">{{ $article->title }}</h5>
+                                    <p class="card-text">
+                                        {{ substr(strip_tags($article->content), 0, 100) . '...' }}
+                                    </p>
+                                    <div class="d-grid mt-2">
+                                        <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
