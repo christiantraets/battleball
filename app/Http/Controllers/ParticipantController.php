@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\News;
 use App\Models\Participant;
 use App\Models\Player;
 use Carbon\Carbon;
@@ -69,6 +70,11 @@ class ParticipantController extends Controller
 
     public function top5()
     {
+
+        // Get last 3 games
+        $lastGames = Game::orderBy('creation', 'desc')->limit(4)->get();
+        $lastNews = News::orderBy('created_at', 'desc')->limit(3)->get();
+
         // Bereken de totale gamescore per speler uit ranked games (ranked = true)
         $top5Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
@@ -83,11 +89,12 @@ class ParticipantController extends Controller
         $gamesYesterday = Game::whereRaw("DATE(FROM_UNIXTIME(creation / 1000)) = ?", [Carbon::yesterday()->toDateString()])->count();
 
         return view('index', [
-            'participants' => $top5Participants,
+            'lastGames' => $lastGames,
             'totalGames' => $totalGames,
             'totalPlayers' => $totalPlayers,
             'gamesToday' => $gamesToday,
-            'gamesYesterday' => $gamesYesterday
+            'gamesYesterday' => $gamesYesterday,
+            'lastNews' => $lastNews,
         ]);
     }
 
