@@ -77,35 +77,8 @@
         </div>
     </div>
     <div class="row">
-        <div class="col-md-12">
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
-                    <div class="d-flex match-info justify-content-between">
-                        <div><h4>Latest News</h4></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @foreach($lastNews as $article)
-            <div class="col-lg-6 col-md-6 col-sm-12 mb-3">
-                <div class="card blue">
-                    <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
-                    <div class="card-body text-white">
-                        <h5 class="card-title">{{ $article->title }}</h5>
-                        <p class="card-text">
-                            {{ substr(strip_tags($article->content), 0, 100) . '...' }}
-                        </p>
-                        <div class="d-grid mt-2">
-                            <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        @endforeach
-    </div>
-    <div class="row">
-        <div class="col-md-12">
+        <!-- Left Side: Latest Matches Section -->
+        <div class="col-md-6">
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <div class="d-flex match-info justify-content-between">
@@ -113,17 +86,15 @@
                     </div>
                 </div>
             </div>
-        </div>
-        @foreach($lastGames as $game)
-            @php
-                $participants = $game->teams->map(function($team) {
-                    return $team->participants;
-                })->map(function($participants) {
-                    return $participants->count();
-                })->implode(' vs ')
-            @endphp
-            <div class="col-md-6 mb-3">
-                <div class="card blue">
+            @foreach($lastGames as $game)
+                @php
+                    $participants = $game->teams->map(function($team) {
+                        return $team->participants;
+                    })->map(function($participants) {
+                        return $participants->count();
+                    })->implode(' vs ')
+                @endphp
+                <div class="card blue mb-3">
                     <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
                     <div class="card-body text-white">
                         <div class="row">
@@ -151,9 +122,77 @@
                     <div class="card-footer text-center">
                         <small class="text-white"><em>{{ __('Played at') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->diffForHumans() }}</em></small>
                     </div>
-
+                </div>
+            @endforeach
+        </div>
+        <!-- Right Side: Latest News and Latest Event -->
+        <div class="col-md-6">
+            <!-- Latest News Section (half hoogte) -->
+            <div class="card blue mb-3">
+                <div class="card-body text-white">
+                    <div class="d-flex match-info justify-content-between">
+                        <div><h4>Latest News</h4></div>
+                    </div>
                 </div>
             </div>
-        @endforeach
+            <div class="row">
+                @if($lastNews->isEmpty())
+                    <div class="col-md-12">
+                        <div class="card red mb-3 ">
+                            <div class="card-body">
+                                <p class="card-text">{{ __('No news yet') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    @foreach($lastNews as $article)
+                        <div class="col-md-6 mb-3">
+                            <div class="card blue">
+                                <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
+                                <div class="card-body text-white">
+                                    <h5 class="card-title">{{ $article->title }}</h5>
+                                    <p class="card-text">
+                                        {{ substr(strip_tags($article->content), 0, 100) . '...' }}
+                                    </p>
+                                    <div class="d-grid mt-2">
+                                        <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+
+            <!-- Latest Event Section (volle breedte onder de nieuwsberichten) -->
+            <div class="card blue mb-3">
+                <div class="card-body text-white">
+                    <div class="d-flex match-info justify-content-between">
+                        <div><h4>Latest Event</h4></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <div class="card red">
+                        <div class="card-body">
+                            <p class="card-text">{{ __('No events yet') }}</p>
+                        </div>
+                    </div>
+{{--                    <div class="card blue">--}}
+{{--                        <img src="" class="card-img-top" alt="">--}}
+{{--                        <div class="card-body text-white">--}}
+{{--                            <h5 class="card-title">Test</h5>--}}
+{{--                            <p class="card-text">--}}
+{{--                                Test--}}
+{{--                            </p>--}}
+{{--                            <div class="d-grid mt-2">--}}
+{{--                                <a href="#" class="btn btn-success btn-sm" type="button">{{ __('Read More') }}</a>--}}
+{{--                            </div>--}}
+{{--                        </div>--}}
+{{--                    </div>--}}
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
