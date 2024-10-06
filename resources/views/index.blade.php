@@ -89,7 +89,7 @@
         @foreach($lastNews as $article)
             <div class="col-lg-6 col-md-6 col-sm-12 mb-3">
                 <div class="card blue">
-                    <img src="assets/uploads/{{ $article->image }}" class="news card-img-top" alt="News image">
+                    <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
                     <div class="card-body text-white">
                         <h5 class="card-title">{{ $article->title }}</h5>
                         <p class="card-text">
