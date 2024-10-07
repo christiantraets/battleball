@@ -73,7 +73,7 @@ class ParticipantController extends Controller
     {
 
         // Get last 3 games
-        $lastGames = Game::orderBy('creation', 'desc')->limit(10)->get();
+        $lastGames = Game::orderBy('creation', 'desc')->limit(12)->get();
         $lastNews = News::orderBy('created_at', 'desc')->limit(2)->get();
         $lastEvents = Event::orderBy('start_date', 'desc')->limit(2)->get();
 
