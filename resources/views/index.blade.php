@@ -95,7 +95,9 @@
                 <img src="assets/images/promo_battle.gif" class="home card-img-top" alt="Battleball:rebound promo">
                 <div class="card-body">
                     <h2 class="card-title">Ready, set, bounce!</h2>
-                    <p class="card-text">Welcome to the unofficial Battleball:Rebound fansite! Here you can find your own matches and view those of other players. The website is still under construction and will be continuously expanded. Please note that some data may be incomplete, but we’re working to improve this. Stay tuned for updates. </p>
+                    <p class="card-text">BattleballRebound.com is a community project for fans of the iconic Habbo Hotel Battleball game. Our mission is to recreate the nostalgic experience for both old fans and new players. On our site, you can view match scores, explore tournament leaderboards, and track your progress on the casual leaderboard.</p>
+                    <p class="card-text"><strong>Join Us!</strong>
+                    <p class="card-text">Become part of our growing community, relive the excitement, and connect with other fans. Follow us on <a href="https://discord.gg/fKvMmDmd" target="_blank">Discord</a> for the latest updates and events!</p>
                     <p>"Ready, set, bounce!" -  ICE..Skater</p>
                 </div>
             </div>

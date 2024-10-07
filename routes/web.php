@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\NewsController;
@@ -28,10 +29,13 @@ Route::get('/player/{name}/stats', [PlayerController::class, 'statistics'])->nam
 Route::get('/news', [NewsController::class, 'index']);
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
+Route::resource('events', EventController::class)->only(['index', 'show']);
+
 Route::get('/arenas', [PageController::class, 'maps']);
 Route::get('/arena/{map}', [GameController::class, 'show_by_map'])->name('matches.map');
 
 Route::get('/how-to-play', [PageController::class, 'howToPlay']);
+Route::get('/about', [PageController::class, 'about']);
 
 Route::get('/servertime', [PageController::class, 'serverTime'])->name('servertime');
 

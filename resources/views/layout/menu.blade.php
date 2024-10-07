@@ -21,6 +21,9 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/news">{{ __('News') }}</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/events">{{ __('Events') }}</a>
+                </li>
                 @php
                     $categories = \App\Models\Page::select('category')->distinct()->get();
                 @endphp

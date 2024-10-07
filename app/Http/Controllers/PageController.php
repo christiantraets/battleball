@@ -28,6 +28,11 @@ class PageController extends Controller
         return view('pages.howtoplay');
     }
 
+    public function about()
+    {
+        return view('pages.about');
+    }
+
     public function serverTime()
     {
         return view('servertime');
