@@ -6,7 +6,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title">Games Today:</h5>
+                        <h5 class="card-title mb-0">Games Today:</h5>
                         <p class="h5 mb-0">{{ $gamesToday }}</p>
                     </div>
                 </div>
@@ -16,7 +16,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title">Games Yesterday:</h5>
+                        <h5 class="card-title mb-0">Games Yesterday:</h5>
                         <p class="h5 mb-0">{{ $gamesYesterday }}</p>
                     </div>
                 </div>
@@ -26,7 +26,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title">Total Games</h5>
+                        <h5 class="card-title mb-0">Total Games</h5>
                         <p class="h5 mb-0">{{ $totalGames }}</p>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title">Total Players</h5>
+                        <h5 class="card-title mb-0">Total Players</h5>
                         <p class="h5 mb-0">{{ $totalPlayers }}</p>
                     </div>
                 </div>
@@ -46,61 +46,44 @@
     <div class="row">
         <!-- Left Side: Latest Matches Section -->
         <div class="col-md-8">
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
-                    <div class="d-flex match-info justify-content-between">
-                        <div><h4>Latest Matches</h4></div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                @foreach($lastGames as $index => $game)
-                    @php
-                        $participants = $game->teams->map(function($team) {
-                            return $team->participants;
-                        })->map(function($participants) {
-                            return $participants->count();
-                        })->implode(' vs ')
-                    @endphp
-
-                    <div class="col-md-6 mb-3">
-                        <div class="card blue">
-                            <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
-                            <div class="card-body text-white">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="d-flex justify-content-between mb-2">
-                                            {{ __('Duration') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
-                                        </div>
-                                        <div class="d-flex justify-content-between mb-2">
-                                            {{ __('Teams') }}: {{ $game->teams->count() }}
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-flex justify-content-between mb-2">
-                                            {{ __('Ranked') }}: {{ $game->ranked ? 'Yes' : 'No' }}
-                                        </div>
-                                        <div class="d-flex justify-content-between mb-1">
-                                            {{ __('Team Comp') }}: {{ $participants }}
-                                        </div>
-                                    </div>
+            @foreach($lastGames as $game)
+                @php
+                    $participants = $game->teams->map(function($team) {
+                        return $team->participants;
+                    })->map(function($participants) {
+                        return $participants->count();
+                    })->implode(' vs ')
+                @endphp
+                <div class="card blue mb-3">
+                    <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
+                    <div class="card-body text-white">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between mb-2">
+                                    {{ __('Duration') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
                                 </div>
-                                <div class="d-grid mt-2">
-                                    <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm" type="button">View match</a>
+                                <div class="d-flex justify-content-between mb-2">
+                                    {{ __('Teams') }}: {{ $game->teams->count() }}
                                 </div>
                             </div>
-                            <div class="card-footer text-center">
-                                <small class="text-white"><em>{{ __('Played at') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->diffForHumans() }}</em></small>
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between mb-2">
+                                    {{ __('Ranked') }}: {{ $game->ranked ? 'Yes' : 'No' }}
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    {{ __('Team Comp') }}: {{ $participants }}
+                                </div>
                             </div>
                         </div>
+                        <div class="d-grid mt-2">
+                            <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm" type="button">View match</a>
+                        </div>
                     </div>
-
-                    <!-- Sluit de rij na twee kaarten en begin een nieuwe -->
-                    @if(($index + 1) % 2 == 0)
-            </div><div class="row">
-                @endif
-                @endforeach
-            </div>
+                    <div class="card-footer text-center">
+                        <small class="text-white"><em>{{ __('Played at') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->diffForHumans() }}</em></small>
+                    </div>
+                </div>
+            @endforeach
         </div>
         <!-- Right Side: Latest News and Latest Event -->
         <div class="col-md-4">
@@ -113,10 +96,10 @@
                 </div>
             </div>
             <!-- Latest News Section (half hoogte) -->
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
+            <div class="card white mb-3">
+                <div class="card-body">
                     <div class="d-flex match-info justify-content-between">
-                        <div><h4>Latest News</h4></div>
+                        <h4 class="mb-0">Latest News</h4>
                     </div>
                 </div>
             </div>
@@ -150,10 +133,10 @@
             </div>
 
             <!-- Latest Event Section (volle breedte onder de nieuwsberichten) -->
-            <div class="card blue mb-3">
-                <div class="card-body text-white">
+            <div class="card white mb-3">
+                <div class="card-body">
                     <div class="d-flex match-info justify-content-between">
-                        <div><h4>Latest Events</h4></div>
+                        <h4 class="mb-0">Latest Event</h4>
                     </div>
                 </div>
             </div>

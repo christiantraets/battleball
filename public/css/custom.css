@@ -122,6 +122,14 @@ footer {
     border: 1px solid #050a0e;
     box-shadow: 0 2px 3px rgba(6,19,25,.7);
     color: #330;
+}
+
+.white-matches {
+    background-color: white;
+    border-radius: 15px;
+    border: 1px solid #050a0e;
+    box-shadow: 0 2px 3px rgba(6,19,25,.7);
+    color: #330;
     padding: 5px;
 }
 

@@ -45,7 +45,7 @@
                 }
             @endphp
             <div class="col-md-12 mt-3">
-                <div class="card white">
+                <div class="card white-matches">
                     <!-- Card-header met teaminformatie -->
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center">
