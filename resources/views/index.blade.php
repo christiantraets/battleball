@@ -142,30 +142,47 @@
             <div class="card white mb-3">
                 <div class="card-body">
                     <div class="d-flex match-info justify-content-between">
-                        <h4 class="mb-0">Latest Event</h4>
+                        <h4 class="mb-0">Upcoming event</h4>
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-md-12 mb-3">
-                    <div class="card red">
-                        <div class="card-body">
-                            <p class="card-text">{{ __('No events yet') }}</p>
+                @if($lastEvents->isEmpty())
+                    <div class="col-md-12">
+                        <div class="card red mb-3 ">
+                            <div class="card-body">
+                                <p class="card-text">{{ __('No events yet') }}</p>
+                            </div>
                         </div>
                     </div>
-{{--                    <div class="card blue">--}}
-{{--                        <img src="" class="card-img-top" alt="">--}}
-{{--                        <div class="card-body text-white">--}}
-{{--                            <h5 class="card-title">Test</h5>--}}
-{{--                            <p class="card-text">--}}
-{{--                                Test--}}
-{{--                            </p>--}}
-{{--                            <div class="d-grid mt-2">--}}
-{{--                                <a href="#" class="btn btn-success btn-sm" type="button">{{ __('Read More') }}</a>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-                </div>
+                @else
+                    @foreach($lastEvents as $event)
+                        <div class="col-md-12 mb-3">
+                            <div class="card blue">
+                                <img src="assets/uploads/{{ $event->image }}" class="card-img-top" alt="{{ $event->title }}">
+                                <div class="card-body text-white">
+                                    <h5 class="card-title">{{ $event->title }}</h5>
+                                    <p class="card-text">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                {{ __('Start Date') }}: {{ $event->start_date }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                {{ __('End Date') }}: {{ $event->end_date }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    </p>
+                                    <div class="d-grid mt-2">
+                                        <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
+                                    </div>
+                                </div>
+                        </div>
+                    @endforeach
+                @endif
             </div>
         </div>
     </div>

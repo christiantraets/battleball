@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Game;
 use App\Models\News;
 use App\Models\Participant;
@@ -74,14 +75,15 @@ class ParticipantController extends Controller
         // Get last 3 games
         $lastGames = Game::orderBy('creation', 'desc')->limit(10)->get();
         $lastNews = News::orderBy('created_at', 'desc')->limit(2)->get();
+        $lastEvents = Event::orderBy('start_date', 'desc')->limit(2)->get();
 
-        // Bereken de totale gamescore per speler uit ranked games (ranked = true)
-        $top5Participants = Participant::with('player')
-            ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
-            ->groupBy('player_id')
-            ->orderBy('total_score', 'desc')
-            ->limit(5)
-            ->get();
+//        // Bereken de totale gamescore per speler uit ranked games (ranked = true)
+//        $top5Participants = Participant::with('player')
+//            ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
+//            ->groupBy('player_id')
+//            ->orderBy('total_score', 'desc')
+//            ->limit(5)
+//            ->get();
 
         $totalGames = Game::count();
         $totalPlayers = Player::count();
@@ -95,6 +97,7 @@ class ParticipantController extends Controller
             'gamesToday' => $gamesToday,
             'gamesYesterday' => $gamesYesterday,
             'lastNews' => $lastNews,
+            'lastEvents' => $lastEvents
         ]);
     }
 

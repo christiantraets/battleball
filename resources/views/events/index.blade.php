@@ -38,7 +38,6 @@
                             <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
                         </div>
                     </div>
-
                 </div>
             </div>
         @endforeach
