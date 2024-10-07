@@ -53,7 +53,7 @@
                 <div class="card-body">
                     <h3>Contribute</h3>
                     <p>Battleball Rebound is a community-driven project, and we appreciate all the help we can get! If you would like to contribute, you can contact ICE..Skater via Habbo or Discord.</p>
-                    <h3 class="mt-5">Special Thanks</h3>
+                    <h3 class="mt-3">Special Thanks</h3>
                     <p>We'd like to thank everyone who has contributed to this project, including developers, community members, and resource providers. Many assets have been sourced from open communities and talented individuals who share our passion for Habbo (Battleball).</p>
                     <p>Thanks to: <a href="https://origins.habbo.com">Habbo Hotel Origins (API)</a> - <a href="https://originswiki.com">Originswiki.com</a></p>
                 </div>
