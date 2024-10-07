@@ -46,44 +46,48 @@
     <div class="row">
         <!-- Left Side: Latest Matches Section -->
         <div class="col-md-8">
-            @foreach($lastGames as $game)
-                @php
-                    $participants = $game->teams->map(function($team) {
-                        return $team->participants;
-                    })->map(function($participants) {
-                        return $participants->count();
-                    })->implode(' vs ')
-                @endphp
-                <div class="card blue mb-3">
-                    <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
-                    <div class="card-body text-white">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="d-flex justify-content-between mb-2">
-                                    {{ __('Duration') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
+            <div class="row">
+                @foreach($lastGames as $index => $game)
+                    @php
+                        $participants = $game->teams->map(function($team) {
+                            return $team->participants;
+                        })->map(function($participants) {
+                            return $participants->count();
+                        })->implode(' vs ')
+                    @endphp
+
+                    <div class="col-md-6 mb-3">
+                        <div class="card blue">
+                            <img src="{{ $game->map->image }}" class="card-img-top" alt="Battleball Map">
+                            <div class="card-body text-white">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            {{ __('Ranked') }}: {{ $game->ranked ? 'Yes' : 'No' }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            {{ __('Team Comp') }}: {{ $participants }}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="d-flex justify-content-between mb-2">
-                                    {{ __('Teams') }}: {{ $game->teams->count() }}
+                                <div class="d-grid mt-2">
+                                    <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm" type="button">View match</a>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="d-flex justify-content-between mb-2">
-                                    {{ __('Ranked') }}: {{ $game->ranked ? 'Yes' : 'No' }}
-                                </div>
-                                <div class="d-flex justify-content-between mb-1">
-                                    {{ __('Team Comp') }}: {{ $participants }}
-                                </div>
+                            <div class="card-footer text-center">
+                                <small class="text-white"><em>{{ __('Played at') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->diffForHumans() }}</em></small>
                             </div>
                         </div>
-                        <div class="d-grid mt-2">
-                            <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm" type="button">View match</a>
-                        </div>
                     </div>
-                    <div class="card-footer text-center">
-                        <small class="text-white"><em>{{ __('Played at') }}: {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->diffForHumans() }}</em></small>
-                    </div>
-                </div>
-            @endforeach
+
+                    <!-- Sluit de rij na twee kaarten en begin een nieuwe -->
+                    @if(($index + 1) % 2 == 0)
+            </div><div class="row">
+                @endif
+                @endforeach
+            </div>
         </div>
         <!-- Right Side: Latest News and Latest Event -->
         <div class="col-md-4">
