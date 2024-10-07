@@ -37,6 +37,10 @@
                                 <li><a class="dropdown-item" href="/how-to-play">{{ __('How To Play') }}</a></li>
                                 <li><a class="dropdown-item" href="/arenas">{{ __('Arenas') }}</a></li>
                             @endif
+                            @if($category->category == 'website')
+                                <li><a class="dropdown-item" href="/about">{{ __('About & Team') }}</a></li>
+                                <li><a class="dropdown-item" href="https://discord.gg/fKvMmDmd" target="_blank">{{ __('Join Discord') }}</a></li>
+                            @endif
                         </ul>
                     </li>
                 @endforeach
