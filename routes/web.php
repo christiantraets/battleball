@@ -26,8 +26,9 @@ Route::post('/player/refresh', [PlayerController::class, 'refreshData'])->name('
 Route::get('/player/{name}', [PlayerController::class, 'show'])->name('player.show');
 Route::get('/player/{name}/stats', [PlayerController::class, 'statistics'])->name('player.stats');
 
-Route::get('/news', [NewsController::class, 'index']);
+Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
+Route::get('/news/category/{category}', [NewsController::class, 'category'])->name('news.category');
 
 Route::resource('events', EventController::class)->only(['index', 'show']);
 
