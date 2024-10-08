@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Events\NewGameAdded;
 use App\Models\Game;
 use App\Models\Hotel;
 use App\Models\Map;
@@ -131,6 +132,8 @@ class StoreMatchDataJob implements ShouldQueue
                         ]
                     );
                 }
+
+                event(new NewGameAdded($game));
 
                 Log::info("Store: Stored match data for match ID {$matchData['metadata']['matchId']}");
             });
