@@ -104,85 +104,79 @@
             <!-- Latest News Section (half hoogte) -->
             <div class="card white mb-3">
                 <div class="card-body">
-                    <div class="d-flex match-info justify-content-between">
-                        <h4 class="mb-0">Latest News</h4>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                @if($lastNews->isEmpty())
-                    <div class="col-md-12">
-                        <div class="card red mb-3 ">
-                            <div class="card-body">
-                                <p class="card-text">{{ __('No news yet') }}</p>
-                            </div>
-                        </div>
-                    </div>
-                @else
-                    @foreach($lastNews as $article)
-                        <div class="col-md-12 mb-3">
-                            <div class="card blue">
-                                <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
-                                <div class="card-body text-white">
-                                    <h5 class="card-title">{{ $article->title }}</h5>
-                                    <p class="card-text">
-                                        {{ substr(strip_tags($article->content), 0, 100) . '...' }}
-                                    </p>
-                                    <div class="d-grid mt-2">
-                                        <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
-                                    </div>
+                    <h4 class="card-title">{{ __('Latest News') }}</h4>
+                    @if($lastNews->isEmpty())
+                        <div class="col-md-12">
+                            <div class="card red mb-3 ">
+                                <div class="card-body">
+                                    <p class="card-text">{{ __('No news yet') }}</p>
                                 </div>
                             </div>
                         </div>
-                    @endforeach
-                @endif
+                    @else
+                        @foreach($lastNews as $article)
+                            <div class="col-md-12 {{ !$loop->last ? 'mb-3' : '' }}">
+                                <div class="card blue">
+                                    <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
+                                    <div class="card-body text-white">
+                                        <h5 class="card-title">{{ $article->title }}</h5>
+                                        <p class="card-text">
+                                            {{ substr(strip_tags($article->content), 0, 100) . '...' }}
+                                        </p>
+                                        <div class="d-grid mt-2">
+                                            <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
             </div>
 
-            <!-- Latest Event Section (volle breedte onder de nieuwsberichten) -->
             <div class="card white mb-3">
                 <div class="card-body">
-                    <div class="d-flex match-info justify-content-between">
-                        <h4 class="mb-0">Upcoming event</h4>
-                    </div>
+                    <h4 class="card-title">{{ __('Upcoming event') }}</h4>
+                    @if($lastEvents->isEmpty())
+                        <div class="col-md-12">
+                            <div class="card red mb-3 ">
+                                <div class="card-body">
+                                    <p class="card-text">{{ __('No events yet') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        @foreach($lastEvents as $event)
+                            <div class="col-md-12">
+                                <div class="card blue">
+                                    <img src="assets/uploads/{{ $event->image }}" class="card-img-top" alt="{{ $event->title }}">
+                                    <div class="card-body text-white">
+                                        <h5 class="card-title">{{ $event->title }}</h5>
+                                        <p class="card-text">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    {{ __('Start Date') }}: {{ $event->start_date }}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="d-flex justify-content-between mb-2">
+                                                    {{ __('End Date') }}: {{ $event->end_date }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </p>
+                                        <div class="d-grid mt-2">
+                                            <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                @endforeach
+                                @endif
                 </div>
             </div>
             <div class="row">
-                @if($lastEvents->isEmpty())
-                    <div class="col-md-12">
-                        <div class="card red mb-3 ">
-                            <div class="card-body">
-                                <p class="card-text">{{ __('No events yet') }}</p>
-                            </div>
-                        </div>
-                    </div>
-                @else
-                    @foreach($lastEvents as $event)
-                        <div class="col-md-12 mb-3">
-                            <div class="card blue">
-                                <img src="assets/uploads/{{ $event->image }}" class="card-img-top" alt="{{ $event->title }}">
-                                <div class="card-body text-white">
-                                    <h5 class="card-title">{{ $event->title }}</h5>
-                                    <p class="card-text">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="d-flex justify-content-between mb-2">
-                                                {{ __('Start Date') }}: {{ $event->start_date }}
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="d-flex justify-content-between mb-2">
-                                                {{ __('End Date') }}: {{ $event->end_date }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    </p>
-                                    <div class="d-grid mt-2">
-                                        <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
-                                    </div>
-                                </div>
-                        </div>
-                    @endforeach
-                @endif
+
             </div>
         </div>
     </div>
