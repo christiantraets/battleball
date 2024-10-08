@@ -26,7 +26,7 @@
                                     {{ substr(strip_tags($article->content), 0, 100) . '...' }}
                                 </p>
                                 <div class="d-grid mt-2">
-                                    <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read') }}</a>
+                                    <a href="{{ route('news.show', ['slug' => $article->slug]) }}" class="btn btn-success btn-sm" type="button">{{ __('Read article') }}</a>
                                 </div>
                             </div>
                         </div>
