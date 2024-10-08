@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Events\NewGameAdded;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -24,6 +25,11 @@ class PostNewGameToDiscord
     public function handle(NewGameAdded $event)
     {
         $game = $event->game;
+
+        // Check if the game has already been posted to Discord
+        if (Cache::has("discord_posted_{$game->id}")) {
+            return; // Don't post again if already posted
+        }
 
         $gameId = substr($game->id, 0, 8);
         $participants = $game->teams->map(function($team) {
@@ -85,6 +91,10 @@ class PostNewGameToDiscord
             Http::post($webhookUrl, [
                 'embeds' => [$embed]
             ]);
+
+            // Store in cache that the game has been posted to Discord
+            Cache::put("discord_posted_{$game->id}", true, now()->addHours(1)); // Adjust the cache duration as needed
+
         } catch (\Exception $e) {
             Log::error('Failed to send message to Discord: ' . $e->getMessage());
         }
