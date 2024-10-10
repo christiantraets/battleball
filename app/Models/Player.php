@@ -103,7 +103,15 @@ class Player extends Model
             $player->matches_played_together = $playerCounts->firstWhere('player_id', $player->id)->count;
         }
 
-        return $topPlayers;
+        // Convert the collection to an array of objects
+        $topPlayersArray = $topPlayers->all();
+
+        // Sort the $topPlayers array based on matches_played_together in descending order
+        usort($topPlayersArray, function($a, $b) {
+            return $b->matches_played_together <=> $a->matches_played_together;
+        });
+
+        return $topPlayersArray;
     }
 
     public function getRankAttribute(): ?int

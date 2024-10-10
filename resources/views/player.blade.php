@@ -39,25 +39,6 @@
             </div>
             <div class="card yellow mb-3">
                 <div class="card-body">
-                    <h4 class="card-title">{{ __('Ranked Statistics') }}</h4>
-                    <div class="d-flex flex-column">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>{{ __('Total ranked games') }}</span>
-                            <span>{{ $totalRankedGames }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>{{ __('Total ranked score') }}</span>
-                            <span>{{ $totalRankedScore }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>{{ __('Play time') }}</span>
-                            <span>{{ $totalRankedDuration }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card yellow mb-3">
-                <div class="card-body">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
                     <div class="d-flex flex-column">
                         <div class="d-flex justify-content-between mb-2">
@@ -72,6 +53,19 @@
                             <span>{{ __('Play time') }}</span>
                             <span>{{ $totalDuration }}</span>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card yellow mb-3">
+                <div class="card-body">
+                    <h4 class="card-title">{{ __('Frequently Played With') }}</h4>
+                    <div class="d-flex flex-column">
+                        @foreach($frequentlyPlayedWithPlayers as $player)
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ $player->name }}</span>
+                                <span>{{ $player->matches_played_together }} games</span>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
