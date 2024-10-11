@@ -11,6 +11,15 @@ class CasualLeaderboard extends Component
 {
     public $filterPeriod = 'all-time'; // Standaardwaarde is "All-Time"
 
+    public function placeholder()
+    {
+        return <<<'HTML'
+        <div class="loading-overlay-active">
+            <img src="assets/images/progress_habbos.gif" alt="Loading" style="width: 100px;">
+        </div>
+        HTML;
+    }
+
     public function render()
     {
         // Start met het bouwen van de query

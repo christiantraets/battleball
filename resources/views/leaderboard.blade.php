@@ -11,7 +11,7 @@
                 </div>
 
                 <div class="card-body">
-                    @livewire('player-leaderboard')
+                    <livewire:player-leaderboard :lazy="true" />
                 </div>
             </div>
         </div>

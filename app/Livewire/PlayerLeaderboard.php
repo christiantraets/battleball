@@ -22,6 +22,15 @@ class PlayerLeaderboard extends Component
         }
     }
 
+    public function placeholder()
+    {
+        return <<<'HTML'
+        <div class="loading-overlay-active">
+            <img src="assets/images/progress_habbos.gif" alt="Loading" style="width: 100px;">
+        </div>
+        HTML;
+    }
+
     public function toggleFilter()
     {
         $this->filterDisqualified = !$this->filterDisqualified;
@@ -29,25 +38,21 @@ class PlayerLeaderboard extends Component
 
     public function render()
     {
-        // Bouw de basis query om deelnemers op te halen
+        // Haal de spelers op voor het geselecteerde toernooi
         $participantsQuery = Participant::with('player')
-            ->select('participants.player_id', \DB::raw('SUM(gamescore) as total_score'))
-            ->leftJoin('disqualifications', function ($join) {
-                $join->on('participants.player_id', '=', 'disqualifications.player_id')
-                    ->where('disqualifications.tournament_id', $this->tournamentId);
-            })
+            ->select('player_id', \DB::raw('SUM(gamescore) as total_score'))
             ->whereHas('game', function ($query) {
                 $query->where('ranked', true);
             });
 
-        // Filter gediskwalificeerde spelers uit als de filter actief is
+        // Als het filter voor gediskwalificeerde spelers is ingeschakeld
         if ($this->filterDisqualified) {
-            $participantsQuery->whereNull('disqualifications.player_id');
+            $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
+                $query->where('tournament_id', $this->tournamentId);
+            });
         }
 
-        // Haal de top 40 deelnemers op
-        $participants = $participantsQuery
-            ->groupBy('participants.player_id')
+        $participants = $participantsQuery->groupBy('player_id')
             ->orderBy('total_score', 'desc')
             ->limit(40)
             ->get();
@@ -56,6 +61,5 @@ class PlayerLeaderboard extends Component
             'participants' => $participants,
         ]);
     }
-
 }
 
