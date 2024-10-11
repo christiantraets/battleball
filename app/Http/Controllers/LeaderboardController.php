@@ -51,10 +51,7 @@ class LeaderboardController extends Controller
         // Check of de filter voor gediskwalificeerde spelers actief is
         $filterDisqualified = $request->input('filter_disqualified', false);
 
-        // Bereken de totale gamescore per speler voor het geselecteerde toernooi
-        $top40Participants = Participant::with(['player', 'player.disqualifications' => function ($query) use ($tournament) {
-            $query->where('tournament_id', $tournament->id);
-        }])
+        $top40Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
             ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                 $query->where('ranked', true)
@@ -73,6 +70,7 @@ class LeaderboardController extends Controller
             ->orderBy('total_score', 'desc')
             ->limit(40)
             ->get();
+
 
         return view('leaderboard', [
             'participants' => $top40Participants,
