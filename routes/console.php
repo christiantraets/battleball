@@ -11,3 +11,5 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('app:fetch-data')->everyFifteenMinutes();
 
 Schedule::command('players:check-inactive')->everyFifteenMinutes();
+
+Schedule::command('pulse:check')->everyMinute();
