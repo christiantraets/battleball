@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\DataTables\GamesDataTable;
 use App\Jobs\FetchMatchDataJob;
 use App\Models\Game;
 use App\Models\Hotel;
@@ -385,7 +384,7 @@ class PlayerController extends Controller
     public function statistics(string $name)
     {
 
-        $player = Player::where('name', $name)->firstOrFail();
+        $player = Player::where('name', $name)->first();
 
         $player->load(['participants', 'games.teams']);
 
