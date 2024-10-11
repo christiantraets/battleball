@@ -385,7 +385,9 @@ class PlayerController extends Controller
     public function statistics(string $name)
     {
 
-        $player = Player::where('name', $name)->first();
+        $player = Player::where('name', $name)->firstOrFail();
+
+        $player->load(['participants', 'games.teams']);
 
         if($player == null) {
             return redirect()->back()->with('error', 'Speler niet gevonden.');
