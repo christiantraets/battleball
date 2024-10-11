@@ -60,10 +60,10 @@
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Frequently Played With') }}</h4>
                     <div class="d-flex flex-column">
-                        @foreach($frequentlyPlayedWithPlayers as $player)
+                        @foreach($frequentlyPlayedWithPlayers as $Favoplayer)
                             <div class="d-flex justify-content-between mb-2">
-                                <span>{{ $player->name }}</span>
-                                <span>{{ $player->matches_played_together }} games</span>
+                                <span>{{ $Favoplayer->name }}</span>
+                                <span>{{ $Favoplayer->matches_played_together }} games</span>
                             </div>
                         @endforeach
                     </div>
