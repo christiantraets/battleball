@@ -51,25 +51,24 @@ class LeaderboardController extends Controller
         // Check of de filter voor gediskwalificeerde spelers actief is
         $filterDisqualified = $request->input('filter_disqualified', false);
 
+        // Haal alle deelnemers op en bereken hun totale gamescore
         $top40Participants = Participant::with('player')
             ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
             ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                 $query->where('ranked', true)
-                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]); // Filter op creation in milliseconden
-            });
-
-        // Als de filter actief is, sluit gediskwalificeerde spelers uit
-        if ($filterDisqualified) {
-            $top40Participants->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
-                $query->where('tournament_id', $tournament->id);
-            });
-        }
-
-        $top40Participants = $top40Participants
+                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+            })
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
             ->limit(40)
             ->get();
+
+// Als de filter actief is, filter gediskwalificeerde spelers uit
+        if ($filterDisqualified) {
+            $top40Participants = $top40Participants->filter(function($participant) use ($tournament) {
+                return !$participant->player->disqualifications()->where('tournament_id', $tournament->id)->exists();
+            });
+        }
 
 
         return view('leaderboard', [
