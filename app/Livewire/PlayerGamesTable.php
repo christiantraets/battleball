@@ -43,9 +43,10 @@ class PlayerGamesTable extends Component
 
     public function render()
     {
-        $games = Game::with(['participants', 'participants.player'])
+        // Haal alle games op voor de speler met $playerId
+        $games = Game::with('participants')
             ->whereHas('participants', function($q) {
-                $q->where('player_id', $this->playerId);
+                $q->where('player_id', $this->playerId); // Gebruik de juiste playerId
             })
             ->orderBy('creation', 'desc')
             ->paginate(15);
