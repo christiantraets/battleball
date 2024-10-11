@@ -30,7 +30,7 @@
                     <tbody>
                     @foreach($games as $game)
                         @php
-                            $participant = $game->participants->where('player_id', $playerId)->first();
+                            $participant = $game->participants->first(); // Dit geeft direct de juiste participant
                         @endphp
                         <tr>
                             <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</td>
