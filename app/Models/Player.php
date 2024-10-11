@@ -132,16 +132,20 @@ class Player extends Model
     {
         $tournamentRanks = [];
 
+        // Assuming tournaments are indexed by timestamp and eager-loaded
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
         foreach ($tournaments as $tournament) {
+            // Use Carbon to ensure start_date and end_date are correctly handled
+            $startDateTimestamp = Carbon::parse($tournament->start_date)->timestamp * 1000;
+            $endDateTimestamp = $tournament->end_date
+                ? Carbon::parse($tournament->end_date)->timestamp * 1000
+                : now()->timestamp * 1000;
+
             $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
-                ->whereHas('game', function ($query) use ($tournament) {
+                ->whereHas('game', function ($query) use ($startDateTimestamp, $endDateTimestamp) {
                     $query->where('ranked', true)
-                        ->whereBetween('creation', [
-                            Carbon::parse($tournament->start_date)->timestamp * 1000,
-                            $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000,
-                        ]);
+                        ->whereBetween('creation', [$startDateTimestamp, $endDateTimestamp]);
                 })
                 ->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
                     $query->where('tournament_id', $tournament->id);
