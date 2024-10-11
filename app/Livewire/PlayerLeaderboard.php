@@ -29,21 +29,25 @@ class PlayerLeaderboard extends Component
 
     public function render()
     {
-        // Haal de spelers op voor het geselecteerde toernooi
+        // Bouw de basis query om deelnemers op te halen
         $participantsQuery = Participant::with('player')
-            ->select('player_id', \DB::raw('SUM(gamescore) as total_score'))
+            ->select('participants.player_id', \DB::raw('SUM(gamescore) as total_score'))
+            ->leftJoin('disqualifications', function ($join) {
+                $join->on('participants.player_id', '=', 'disqualifications.player_id')
+                    ->where('disqualifications.tournament_id', $this->tournamentId);
+            })
             ->whereHas('game', function ($query) {
                 $query->where('ranked', true);
             });
 
-        // Als het filter voor gediskwalificeerde spelers is ingeschakeld
+        // Filter gediskwalificeerde spelers uit als de filter actief is
         if ($this->filterDisqualified) {
-            $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
-                $query->where('tournament_id', $this->tournamentId);
-            });
+            $participantsQuery->whereNull('disqualifications.player_id');
         }
 
-        $participants = $participantsQuery->groupBy('player_id')
+        // Haal de top 40 deelnemers op
+        $participants = $participantsQuery
+            ->groupBy('participants.player_id')
             ->orderBy('total_score', 'desc')
             ->limit(40)
             ->get();
@@ -52,5 +56,6 @@ class PlayerLeaderboard extends Component
             'participants' => $participants,
         ]);
     }
+
 }
 
