@@ -36,6 +36,14 @@ class Player extends Model
         return $this->hasMany(Disqualification::class);
     }
 
+    // Scope for filtering ranked games
+    public function scopeRankedParticipants($query)
+    {
+        return $query->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        });
+    }
+
     public function getTotalGamesAttribute(): int
     {
         return $this->participants()->count();
@@ -43,10 +51,9 @@ class Player extends Model
 
     public function getTotalRankedGamesAttribute(): int
     {
-        return $this->participants()
-            ->join('games', 'games.id', '=', 'participants.game_id')
-            ->where('games.ranked', true)
-            ->count();
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->count();
     }
 
     public function getTotalScoreAttribute(): int
@@ -56,10 +63,9 @@ class Player extends Model
 
     public function getTotalRankedScoreAttribute(): int
     {
-        return $this->participants()
-            ->join('games', 'games.id', '=', 'participants.game_id')
-            ->where('games.ranked', true)
-            ->sum('participants.gamescore');
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->sum('gamescore');
     }
 
     public function getTotalDurationAttribute(): string
@@ -99,19 +105,11 @@ class Player extends Model
 
         $topPlayers = Player::whereIn('id', $playerCounts->pluck('player_id'))->get();
 
-        foreach ($topPlayers as $player) {
+        $topPlayers->each(function ($player) use ($playerCounts) {
             $player->matches_played_together = $playerCounts->firstWhere('player_id', $player->id)->count;
-        }
-
-        // Convert the collection to an array of objects
-        $topPlayersArray = $topPlayers->all();
-
-        // Sort the $topPlayers array based on matches_played_together in descending order
-        usort($topPlayersArray, function($a, $b) {
-            return $b->matches_played_together <=> $a->matches_played_together;
         });
 
-        return $topPlayersArray;
+        return $topPlayers->sortByDesc('matches_played_together')->values();
     }
 
     public function getRankAttribute(): ?int
@@ -171,60 +169,42 @@ class Player extends Model
         return $this->participants()->min('gamescore');
     }
 
-    // Accessor voor de gemiddelde score
     public function getAverageScoreAttribute()
     {
-        return round(Participant::where('player_id', $this->id)
-            ->avg('gamescore'), 2);
+        return round($this->participants()->avg('gamescore'), 2);
     }
 
-    // Accessor voor de hoogste score in een gerankte game
     public function getHighestRankedScoreAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
-            })
-            ->max('gamescore');
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->max('gamescore');
     }
 
-    // Accessor voor de laagste score in een gerankte game
     public function getLowestRankedScoreAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
-            })
-            ->min('gamescore');
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->min('gamescore');
     }
 
-    // Accessor voor de gemiddelde score in een gerankte game
     public function getAverageRankedScoreAttribute()
     {
-        return round(Participant::where('player_id', $this->id)
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
-            })
-            ->avg('gamescore'), 2);
+        return round($this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->avg('gamescore'), 2);
     }
 
-    // Accessor voor totaal aantal gewonnen games
     public function getWinsAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->where('playerplacement', 1)
-            ->count();
+        return $this->participants()->where('playerplacement', 1)->count();
     }
 
-    // Accessor voor totaal aantal gewonnen gerankte games
     public function getRankedWinsAttribute()
     {
-        return Participant::where('player_id', $this->id)
-            ->where('playerplacement', 1)
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
-            })
-            ->count();
+        return $this->participants()->whereHas('game', function ($query) {
+            $query->where('ranked', true);
+        })->where('playerplacement', 1)->count();
     }
 
     public function getTotalTilesLockedAttribute()
@@ -251,6 +231,4 @@ class Player extends Model
     {
         return $this->total_ranked_games > 0 ? round($this->ranked_wins / $this->total_ranked_games * 100, 2) : 0;
     }
-
-
 }
