@@ -7,6 +7,7 @@ use App\Models\Participant;
 use App\Models\Tournament;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class LeaderboardController extends Controller
@@ -101,7 +102,7 @@ class LeaderboardController extends Controller
     public function casualCount()
     {
         $casualGamesCount = Cache::remember('casual_games_count', 60, function () {
-            return \App\Models\Game::where('ranked', false)->count();
+            return Game::where('ranked', false)->count();
         });
 
         return view('casual_count', compact('casualGamesCount'));
