@@ -18,7 +18,7 @@
                 <div class="card-body">
                     <h4 class="card-title">Other news</h4>
                     @foreach($otherNews as $article)
-                        <div class="card blue">
+                        <div class="card blue mb-3">
                             <img src="assets/uploads/{{ $article->image }}" class="card-img-top" alt="{{ $article->title }}">
                             <div class="card-body text-white">
                                 <h5 class="card-title">{{ $article->title }}</h5>
