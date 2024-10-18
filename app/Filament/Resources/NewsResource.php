@@ -18,6 +18,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Mohamedsabil83\FilamentFormsTinyeditor\Components\TinyEditor;
 
 class NewsResource extends Resource
 {
@@ -35,7 +36,7 @@ class NewsResource extends Resource
                     'battleball' => 'Battleball',
                     'website' => 'Website',
                 ])->required(),
-                RichEditor::make('content')->required()->columnSpan('full'),
+                TinyEditor::make('content')->required()->columnSpan('full'),
                 FileUpload::make('image')
                     ->disk('uploads') // Gebruik de uploads disk die we zojuist hebben gedefinieerd
                     ->visibility('public') // Zorg ervoor dat de bestanden publiek toegankelijk zijn
