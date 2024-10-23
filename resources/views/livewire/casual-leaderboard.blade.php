@@ -4,6 +4,8 @@
         <div class="col-md-12 mb-3 text-end">
             <select id="filterPeriod" wire:change="setFilter($event.target.value)" class="form-select">
                 <option value="all-time">All-Time</option>
+                <option value="today">{{ __('Today') }}</option>
+                <option value="this-week">{{ __('This week') }}</option>
                 <option value="this-month">{{ __('This month') }}</option>
                 <option value="last-month">{{ __('Last month') }}</option>
             </select>

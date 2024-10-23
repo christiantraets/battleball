@@ -37,6 +37,12 @@ class CasualLeaderboard extends Component
             $participantsQuery->whereBetween('games.created_at', [
                 Carbon::now()->subMonth()->startOfMonth(), Carbon::now()->subMonth()->endOfMonth()
             ]);
+        } elseif ($this->filterPeriod == 'this-week') {
+            $participantsQuery->whereBetween('games.created_at', [
+                Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()
+            ]);
+        } elseif ($this->filterPeriod == 'today') {
+            $participantsQuery->whereDate('games.created_at', Carbon::today());
         }
 
         // Voer de query uit om de deelnemers op te halen

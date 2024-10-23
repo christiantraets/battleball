@@ -52,7 +52,7 @@ class NewsResource extends Resource
                 TextColumn::make('title')->sortable(),
                 TextColumn::make('author')->sortable(),
                 TextColumn::make('published_at')->sortable(),
-                TextColumn::make('created_at')->dateTime(),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->filters([
                 //
