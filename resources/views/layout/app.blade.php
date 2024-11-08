@@ -88,14 +88,5 @@
 <script src="js/bootstrap.bundle.min.js"></script>
 @livewireScripts
 @stack('scripts')
-<script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-<script>
-    kofiWidgetOverlay.draw('battleballrebound', {
-        'type': 'floating-chat',
-        'floating-chat.donateButton.text': 'Support me',
-        'floating-chat.donateButton.background-color': '#fcbf47',
-        'floating-chat.donateButton.text-color': '#323842'
-    });
-</script>
 </body>
 </html>
