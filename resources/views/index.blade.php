@@ -146,32 +146,49 @@
                             </div>
                         </div>
                     @else
-                        @foreach($lastEvents as $event)
+                        @php
+                            $futureEvents = $lastEvents->filter(function($event) {
+                                return \Carbon\Carbon::parse($event->end_date)->isFuture();
+                            });
+                        @endphp
+
+                        @if($futureEvents->isEmpty())
                             <div class="col-md-12">
-                                <div class="card blue">
-                                    <img src="assets/uploads/{{ $event->image }}" class="card-img-top" alt="{{ $event->title }}">
-                                    <div class="card-body text-white">
-                                        <h5 class="card-title">{{ $event->title }}</h5>
-                                        <p class="card-text">
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="d-flex justify-content-between mb-2">
-                                                    {{ __('Start Date') }}: {{ \Carbon\Carbon::parse($event->start_date)->format('Y-m-d') }}
+                                <div class="card red mb-3 ">
+                                    <div class="card-body">
+                                        <p class="card-text">{{ __('No upcoming events') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            @foreach($futureEvents as $event)
+                                <div class="col-md-12">
+                                    <div class="card blue">
+                                        <img src="assets/uploads/{{ $event->image }}" class="card-img-top" alt="{{ $event->title }}">
+                                        <div class="card-body text-white">
+                                            <h5 class="card-title">{{ $event->title }}</h5>
+                                            <p class="card-text">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        {{ __('Start Date') }}: {{ \Carbon\Carbon::parse($event->start_date)->format('Y-m-d') }}
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="d-flex justify-content-between mb-2">
+                                                        {{ __('End Date') }}: {{ \Carbon\Carbon::parse($event->end_date)->format('Y-m-d') }}
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="d-flex justify-content-between mb-2">
-                                                    {{ __('End Date') }}: {{ \Carbon\Carbon::parse($event->end_date)->format('Y-m-d') }}
-                                                </div>
+                                            </p>
+                                            <div class="d-grid mt-2">
+                                                <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
                                             </div>
-                                        </div>
-                                        </p>
-                                        <div class="d-grid mt-2">
-                                            <a href="{{ route('events.show', $event) }}" class="btn btn-success btn-sm" type="button">{{ __('View event') }}</a>
                                         </div>
                                     </div>
                                 </div>
-                        @endforeach
+                            @endforeach
+                        @endif
                     @endif
                 </div>
             </div>
