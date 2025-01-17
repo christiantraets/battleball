@@ -52,8 +52,6 @@ class StoreMatchDataJob implements ShouldQueue
     {
         $matchDataUrl = config('app.hotel_url')."/api/public/matches/v1/{$this->matchId}";
 
-        var_dump($matchDataUrl);
-
         try {
             $matchDataResponse = Http::get($matchDataUrl);
         } catch (\Exception $e) {
@@ -120,7 +118,6 @@ class StoreMatchDataJob implements ShouldQueue
                         [
                             'gamescore' => $participantData['gameScore'],
                             'playerplacement' => $participantData['playerPlacement'],
-                            'teamplacement' => $participantData['teamPlacement'],
                             'totaltimestunned' => $participantData['timesStunned'],
                             'totalpoweruppickups' => $participantData['powerUpPickups'],
                             'totalpowerupactivations' => $participantData['powerUpActivations'],
