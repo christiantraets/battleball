@@ -118,6 +118,7 @@ class StoreMatchDataJob implements ShouldQueue
                         [
                             'gamescore' => $participantData['gameScore'],
                             'playerplacement' => $participantData['playerPlacement'],
+                            'teamplacement' => $participantData['teamPlacement'] ?? null,
                             'totaltimestunned' => $participantData['timesStunned'],
                             'totalpoweruppickups' => $participantData['powerUpPickups'],
                             'totalpowerupactivations' => $participantData['powerUpActivations'],
