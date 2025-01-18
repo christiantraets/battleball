@@ -55,7 +55,7 @@ class EventController extends Controller
             'is_approved' => false,
         ]);
 
-        return redirect()->route('events.index')->with('success', 'Event submitted for approval.');
+        return redirect()->route('events.index')->with('success', 'Thank you! Event submitted for approval.');
 
     }
 
