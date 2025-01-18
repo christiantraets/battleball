@@ -44,7 +44,7 @@ class FetchMatchDataJob implements ShouldQueue
         $fiveDaysAgo = Carbon::now()->subDays(5)->toDateTimeString();
 
         while ($hasMoreData && $attemptCount < $maxAttempts) {
-            $url = config('app.hotel_url')."/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$fiveDaysAgo}";
+            $url = config('app.hotel_url')."/api/public/matches/v1/{$this->player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twetyfourhoursAgo}";
 
             try {
                 $response = Http::get($url);
