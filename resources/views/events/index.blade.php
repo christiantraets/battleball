@@ -5,9 +5,21 @@
 @section('content')
 
     <div class="row pt-3">
+        <div class="col-md-12">
+            <div class="card yellow">
+                <div class="card-body d-flex align-items-center">
+                    <h5 class="card-title mb-0">Are you organizing a Battleball event? </h5>
+                    <div class="ms-auto">
+                        <a href="{{ route('events.create') }}" class="btn btn-lg btn-success">{{ __('Create event') }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row pt-3">
         @php
             $futureEvents = $events->filter(function($event) {
-                return \Carbon\Carbon::parse($event->end_date)->isFuture();
+                return \Carbon\Carbon::parse($event->end_date)->isFuture() && $event->is_approved === 1;
             });
         @endphp
 
@@ -30,12 +42,12 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="d-flex justify-content-between mb-2">
-                                        {{ __('Start Date') }}: {{ $event->start_date }}
+                                        {{ __('Start Date') }}: {{ \Carbon\Carbon::parse($event->start_date)->format('Y-m-d') }}
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="d-flex justify-content-between mb-2">
-                                        {{ __('End Date') }}: {{ $event->end_date }}
+                                        {{ __('End Date') }}: {{ \Carbon\Carbon::parse($event->end_date)->format('Y-m-d') }}
                                     </div>
                                 </div>
                             </div>

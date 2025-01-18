@@ -30,7 +30,7 @@ Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('/news/category/{category}', [NewsController::class, 'category'])->name('news.category');
 
-Route::resource('events', EventController::class)->only(['index', 'show']);
+Route::resource('events', EventController::class)->only(['index', 'show', 'create', 'store']);
 
 Route::get('/arenas', [PageController::class, 'maps']);
 Route::get('/arena/{map}', [GameController::class, 'show_by_map'])->name('matches.map');

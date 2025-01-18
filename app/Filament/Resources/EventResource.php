@@ -41,6 +41,7 @@ class EventResource extends Resource
                     ->visibility('public') // Zorg ervoor dat de bestanden publiek toegankelijk zijn
                     ->rules('file|max:10240')
                     ->required(),
+
             ]);
     }
 
@@ -61,6 +62,8 @@ class EventResource extends Resource
                     ->dateTime(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime(),
+                Tables\Columns\ToggleColumn::make('is_approved')
+                    ->sortable(),
             ])
             ->filters([
                 //
