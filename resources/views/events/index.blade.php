@@ -48,12 +48,12 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="d-flex justify-content-between mb-2">
-                                        {{ __('Start Date') }}: {{ \Carbon\Carbon::parse($event->start_date)->format('Y-m-d') }}
+                                        {{ __('Start Date') }}: {{ \Carbon\Carbon::parse($event->start_date)->format('d-m-Y H:i') }}
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="d-flex justify-content-between mb-2">
-                                        {{ __('End Date') }}: {{ \Carbon\Carbon::parse($event->end_date)->format('Y-m-d') }}
+                                        {{ __('End Date') }}: {{ \Carbon\Carbon::parse($event->end_date)->format('d-m-Y H:i') }}
                                     </div>
                                 </div>
                             </div>

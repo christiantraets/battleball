@@ -33,12 +33,12 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="start_date" class="form-label">{{ __('Start Date') }}</label>
-                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                                <label for="start_date" class="form-label">{{ __('Start Date & Time (UTC)') }}</label>
+                                <input type="datetime-local" class="form-control" id="start_date" name="start_date" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="end_date" class="form-label">{{ __('End Date') }}</label>
-                                <input type="date" class="form-control" id="end_date" name="end_date" required>
+                                <label for="end_date" class="form-label">{{ __('End Date & Time (UTC)') }}</label>
+                                <input type="datetime-local" class="form-control" id="end_date" name="end_date" required>
                             </div>
                         </div>
                         <div class="mb-3">
