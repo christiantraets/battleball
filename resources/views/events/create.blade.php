@@ -20,7 +20,7 @@
                     <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
-                            <label for="title" class="form-label">{{ __('Your Habbo Name') }}</label>
+                            <label for="title" class="form-label">{{ __('Event Host / Creator') }}</label>
                             <input type="text" class="form-control" id="creator" name="creator" required>
                         </div>
                         <div class="mb-3">
@@ -28,7 +28,7 @@
                             <input type="text" class="form-control" id="title" name="title" required>
                         </div>
                         <div class="mb-3">
-                            <label for="description" class="form-label">{{ __('Description') }}</label>
+                            <label for="description" class="form-label">{{ __('Event Details') }}</label>
                             <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
                         </div>
                         <div class="row mb-3">
@@ -42,7 +42,7 @@
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label for="image" class="form-label">{{ __('Image') }}</label>
+                            <label for="image" class="form-label">{{ __('Event image') }}</label>
                             <input type="file" class="form-control" id="image" name="image" required>
                         </div>
                         <div style="display:none;">
