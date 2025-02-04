@@ -43,6 +43,8 @@ class LeaderboardController extends Controller
             }
         } else {
             $tournament = Tournament::findOrFail($tournamentId);
+
+            dd($tournament);
         }
 
         // Zet start_date en end_date om naar milliseconden
