@@ -14,6 +14,15 @@ class PlayerLeaderboard extends Component
     public $filterDisqualified = false;
     public $tournament; // Extra variabele om het toernooi object bij te houden
 
+    public function placeholder()
+    {
+        return <<<'HTML'
+        <div class="loading-overlay-active">
+            <img src="assets/images/progress_habbos.gif" alt="Loading" style="width: 100px;">
+        </div>
+        HTML;
+    }
+
     public function mount($tournamentId = null)
     {
         // Stap 1: Check of een specifiek toernooi is opgegeven via de URL
@@ -74,3 +83,4 @@ class PlayerLeaderboard extends Component
         ]);
     }
 }
+
