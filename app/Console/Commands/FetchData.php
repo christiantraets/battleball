@@ -84,7 +84,7 @@ class FetchData extends Command
         $tenDaysAgo = Carbon::now()->subDays(10)->toDateTimeString();
 
         while ($hasMoreData && $attemptCount < $maxAttempts) {
-            $url = config('app.hotel_url') . "/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$tenDaysAgo}";
+            $url = config('app.hotel_url') . "/api/public/matches/v1/{$player->bouncerPlayerId}/ids?limit={$limit}&offset={$offset}&start_time={$twetyfourhoursAgo}";
 
             try {
                 $response = Http::get($url);
