@@ -160,6 +160,8 @@ class Player extends Model
             // Haal de lijst van spelers met hun score op
             $rankedParticipants = $participantsQuery->pluck('player_id')->toArray();
 
+            dd($rankedParticipants);
+
             // Zoek de positie van deze speler in de ranking
             $rank = array_search($this->id, $rankedParticipants);
 
