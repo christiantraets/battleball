@@ -11,7 +11,7 @@
                 </div>
 
                 <div class="card-body">
-                    <livewire:player-leaderboard :tournamentId="$tournamentId" />
+                    <livewire:player-leaderboard :tournamentId="$tournamentId" lazy />
                 </div>
             </div>
         </div>
