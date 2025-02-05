@@ -92,7 +92,7 @@ class PlayerController extends Controller
 //            FetchMatchDataJob::dispatchSync($player);
 //        }
 
-        if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
+        if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(30)) {
             $this->updateLastAccessTime($player);
         }
 
