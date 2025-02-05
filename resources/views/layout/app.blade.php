@@ -12,22 +12,22 @@
         @endif
         - Battleball:Rebound
     </title>
-    <meta name="description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
+    <meta name="description" content="@yield('description', 'Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.')">
 
-    <meta property="og:title" content="Battleball:Rebound">
-    <meta property="og:description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
-    <meta property="og:image" content="https://battleballrebound.com/assets/images/battleballrebound.png">
-    <meta property="og:url" content="https://battleballrebound.com">
+    <!-- Open Graph (Facebook) -->
+    <meta property="og:title" content="@yield('title', 'Battleball:Rebound')">
+    <meta property="og:description" content="@yield('description', 'Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.')">
+    <meta property="og:image" content="@yield('meta_image', asset('assets/images/battleballrebound.png'))">
+    <meta property="og:url" content="@yield('meta_url', url('/'))">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Battleball:Rebound">
+    <meta property="og:site_name" content="Battleball:Rebound'">
 
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@battleballrebound">
-    <meta name="twitter:creator" content="@battleballrebound">
-    <meta name="twitter:title" content="Battleball:Rebound">
-    <meta name="twitter:description" content="Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.">
-    <meta name="twitter:image" content="https://battleballrebound.com/assets/images/battleballrebound.png">
-    <meta name="twitter:url" content="https://battleballrebound.com">
+    <meta name="twitter:title" content="@yield('meta_title', 'Battleball:Rebound')">
+    <meta name="twitter:description" content="@yield('meta_description', 'Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.')">
+    <meta name="twitter:image" content="@yield('meta_image', asset('assets/images/battleballrebound.png'))">
+    <meta name="twitter:url" content="@yield('meta_url', url('/'))">
 
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 

@@ -1,6 +1,9 @@
 @extends('layout.app')
 
 @section('title', $news->title)
+@section('description', substr(strip_tags($news->content), 0, 100) . '...')
+@section('meta_image', asset('assets/uploads/'.$news->image) ?? asset('assets/images/default.png'))
+@section('meta_url', url()->current())
 
 @section('content')
     <div class="row pt-3">
