@@ -132,37 +132,31 @@ class Player extends Model
     {
         $tournamentRanks = [];
 
+        // Assuming tournaments are indexed by timestamp and eager-loaded
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
         foreach ($tournaments as $tournament) {
-            // Zet de start- en eindtijd correct om naar timestamps in milliseconden
-            $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
-            $tournamentEndMs = $tournament->end_date
-                ? Carbon::parse($tournament->end_date)->timestamp * 1000
+            // Convert date to timestamp using strtotime since it's a 'date' type field
+            $startDateTimestamp = strtotime($tournament->start_date) * 1000;
+            $endDateTimestamp = $tournament->end_date
+                ? strtotime($tournament->end_date) * 1000
                 : now()->timestamp * 1000;
 
-            // Haal de juiste spelers op die hebben deelgenomen en hun totale score
             $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
-                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                ->whereHas('game', function ($query) use ($startDateTimestamp, $endDateTimestamp) {
                     $query->where('ranked', true)
-                        ->whereBetween(DB::raw('creation'), [$tournamentStartMs, $tournamentEndMs]);
+                        ->whereBetween('creation', [$startDateTimestamp, $endDateTimestamp]);
                 })
-                ->whereHas('player', function ($query) use ($tournament) {
-                    $query->whereDoesntHave('disqualifications', function ($query) use ($tournament) {
-                        $query->where('tournament_id', $tournament->id);
-                    });
+                ->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
+                    $query->where('tournament_id', $tournament->id);
                 })
                 ->groupBy('player_id')
-                ->orderByDesc('total_score', 'desc')
-                ->get();
+                ->orderBy('total_score', 'desc')
+                ->pluck('player_id')
+                ->toArray();
 
-            // Zet de spelers in een gesorteerde array met correcte ranking
-            $rankedList = $rankedParticipants->pluck('player_id')->toArray();
+            $rank = array_search($this->id, $rankedParticipants);
 
-            // Zoek de positie van de speler in de ranking lijst
-            $rank = array_search($this->id, $rankedList);
-
-            // Sla de juiste ranking op voor het toernooi
             $tournamentRanks[$tournament->name] = $rank !== false ? $rank + 1 : null;
         }
 
