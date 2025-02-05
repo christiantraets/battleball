@@ -127,6 +127,7 @@ class StoreMatchDataJob implements ShouldQueue
                             'totaltilesstolen' => $participantData['tilesStolen'],
                             'totaltileslocked' => $participantData['tilesLocked'],
                             'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
+                            'ratingadjustment' => $participantData['ratingAdjustment'] ?? 0,
                             'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
                             'hotel_id' => Hotel::where('name', '.com')->first()->id,
                         ]
