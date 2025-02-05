@@ -69,7 +69,7 @@
                 <a href="{{ route('player.show', $participant->player->name) }}" class="text-decoration-none">
                     <div class="d-flex align-items-center mb-2 p-2 rounded  {{ $bg_color }}">
                         <div class="me-2 p-2 d-flex align-items-center justify-content-center" style="background-color: {{ $number_bg_color }}; width: 50px; height: 50px; border-radius: 5px;">
-                            <span class="text-dark fw-bold">{{ $index + 21 }}</span> <!-- Let op dat we hier 21 gebruiken -->
+                            <span class="text-dark fw-bold">{{ $index + 1 }}</span> <!-- Let op dat we hier 21 gebruiken -->
                         </div>
                         <div class="flex-grow-1 text-dark fw-bold">
                             {{ $participant->player->name }} (Score {{ $participant->total_score }})
