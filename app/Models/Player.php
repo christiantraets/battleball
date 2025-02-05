@@ -153,7 +153,7 @@ class Player extends Model
                     });
                 })
                 ->groupBy('player_id')
-                ->orderByDesc('total_score')
+                ->orderByDesc('total_score', 'desc')
                 ->get();
 
             // Zet de spelers in een gesorteerde array met correcte ranking
