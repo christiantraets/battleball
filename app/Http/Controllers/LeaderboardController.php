@@ -33,50 +33,14 @@ class LeaderboardController extends Controller
 
     public function top40(Request $request, $tournamentId = null)
     {
-        // Haal het toernooi op waarvoor het leaderboard wordt gegenereerd
+        // Als geen specifiek toernooi is meegegeven, pak dan het meest recente
         if ($tournamentId === null) {
-            // Haal het meest recente toernooi op als geen ID is meegegeven
             $tournament = Tournament::orderBy('start_date', 'desc')->first();
-            if (!$tournament) {
-                // Als er geen toernooi is gevonden, toon een lege view
-                return view('leaderboard', ['participants' => collect(), 'filter_disqualified' => false, 'tournament' => null]);
-            }
-        } else {
-            $tournament = Tournament::findOrFail($tournamentId);
+            $tournamentId = $tournament->id ?? null;
         }
 
-        // Zet start_date en end_date om naar milliseconden
-        $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
-        $tournamentEndMs = $tournament->end_date ? Carbon::parse($tournament->end_date)->timestamp * 1000 : now()->timestamp * 1000;
-
-        // Check of de filter voor gediskwalificeerde spelers actief is
-        $filterDisqualified = $request->input('filter_disqualified', false);
-
-        // Haal alle deelnemers op en bereken hun totale gamescore
-        $top40Participants = Participant::with('player')
-            ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
-            ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                $query->where('ranked', true)
-                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-            })
-            ->groupBy('player_id')
-            ->orderBy('total_score', 'desc')
-            ->limit(40)
-            ->get();
-
-// Als de filter actief is, filter gediskwalificeerde spelers uit
-        if ($filterDisqualified) {
-            $top40Participants = $top40Participants->filter(function($participant) use ($tournament) {
-                return !$participant->player->disqualifications()->where('tournament_id', $tournament->id)->exists();
-            });
-        }
-
-
-        return view('leaderboard', [
-            'participants' => $top40Participants,
-            'filter_disqualified' => $filterDisqualified,
-            'tournament' => $tournament,
-        ]);
+        // Stuur alleen $tournamentId naar de Blade-view
+        return view('leaderboard', compact('tournamentId'));
     }
 
     // Een top 40 leaderboard voor alle casual games met alleen de gamescore uit casual games. Er is geen TournamentId of timestamp nodig.

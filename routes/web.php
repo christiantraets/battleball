@@ -13,7 +13,7 @@ Route::get('/', [ParticipantController::class, 'top5']);
 
 // Route voor specifieke toernooien
 Route::get('/leaderboard/casual', [LeaderboardController::class, 'top40Casual'])->name('leaderboard.casual');
-Route::get('/leaderboard/{tournamentId}', [LeaderboardController::class, 'top40'])->name('leaderboard.top40');
+Route::get('/leaderboard/{tournamentId?}', [LeaderboardController::class, 'top40'])->name('leaderboard.top40');
 Route::get('/leaderboard', [LeaderboardController::class, 'top40'])->name('leaderboard.latest');
 Route::get('/leaderboards', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 
