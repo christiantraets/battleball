@@ -34,11 +34,11 @@
                     $img = 'GreenBouncer.png';
                 }
 
-                if($team->placement == 1){
+                if($team->placement == 0){
                     $trophy = 'Trophy_classicgold.png';
-                } elseif($team->placement == 2){
+                } elseif($team->placement == 1){
                     $trophy = 'Trophy_classicsilver.png';
-                } elseif($team->placement == 3){
+                } elseif($team->placement == 2){
                     $trophy = 'Trophy_classicbronze.png';
                 } else {
                     $trophy = 'frank.png';
