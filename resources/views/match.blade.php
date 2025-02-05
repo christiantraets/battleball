@@ -63,6 +63,7 @@
                                     <tr>
                                         <th style="width: 200px;">Name</th>
                                         <th>Game Score</th>
+                                        <th>Rating adjustment</th>
                                         <th>Tiles Locked</th>
                                         <th>Tiles Stolen</th>
                                         <th>Tiles Cleaned</th>
@@ -77,6 +78,7 @@
                                     <tr class="text-center">
                                         <td class="team-total" style="width: 200px;"></td>
                                         <td class="team-total">{{ $team->score }}</td>
+                                        <td class="team-total"></td>
                                         <td class="team-total">{{ $team->total_tiles_locked }}</td>
                                         <td class="team-total">{{ $team->total_tiles_stolen }}</td>
                                         <td class="team-total">{{ $team->total_tiles_cleaned }}</td>
@@ -94,6 +96,7 @@
                                             </a>
                                         </td>
                                         <td>{{ $participant->gamescore }}</td>
+                                        <td>{{ $participant->ratingadjustment }}</td>
                                         <td>{{ $participant->totaltileslocked }}</td>
                                         <td>{{ $participant->totaltilesstolen }}</td>
                                         <td>{{ $participant->totaltitelcleaned }}</td>
