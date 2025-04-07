@@ -161,7 +161,7 @@ class StoreMatchDataJob implements ShouldQueue
                     'figureString' => $playerData['figureString'] ?? null,
                     'bouncerPlayerId' => $gamePlayerId,
                     'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                    'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
+                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
                 ];
             } else {
                 return [
