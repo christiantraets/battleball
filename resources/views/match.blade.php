@@ -63,7 +63,7 @@
                                     <tr>
                                         <th style="width: 200px;">Name</th>
                                         <th>Game Score</th>
-                                        <th>Rating adjustment</th>
+                                        <th>ELO Adjustment</th>
                                         <th>Tiles Locked</th>
                                         <th>Tiles Stolen</th>
                                         <th>Tiles Cleaned</th>
