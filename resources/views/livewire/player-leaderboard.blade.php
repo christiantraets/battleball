@@ -43,7 +43,7 @@
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
-                            @if($participant->player->disqualifications->isNotEmpty())
+                            @if($participant->player->disqualifications->where('tournament_id', $tournament->id)->isNotEmpty())
                                 <img src="{{ asset('assets/images/mod_2.gif') }}" alt="Disqualified"
                                      data-toggle="tooltip"
                                      title="This player has been disqualified from the official leaderboard."
@@ -76,7 +76,7 @@
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
-                            @if($participant->player->disqualifications->isNotEmpty())
+                            @if($participant->player->disqualifications->where('tournament_id', $tournament->id)->isNotEmpty())
                                 <img src="{{ asset('assets/images/mod_2.gif') }}" alt="Disqualified"
                                      data-toggle="tooltip"
                                      title="This player has been disqualified from the official leaderboard."
