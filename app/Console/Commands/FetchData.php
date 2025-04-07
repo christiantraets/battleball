@@ -33,8 +33,12 @@ class FetchData extends Command
      */
     public function handle()
     {
-
-        Player::whereNotNull('bouncerPlayerId')->where('lastAccessTime', '>=', Carbon::now()->subDays(30))->chunk(100, function ($players) {
+        Player::whereNotNull('bouncerPlayerId')
+            ->where(function($query) {
+                $query->whereNull('lastAccessTime')
+                      ->orWhere('lastAccessTime', '>=', Carbon::now()->subDays(30));
+            })
+            ->chunk(100, function ($players) {
             foreach ($players as $player) {
                 try {
                     $this->fetchMatchData($player);
@@ -47,26 +51,10 @@ class FetchData extends Command
                 }
             }
         });
-
-
-//        Player::whereNotNull('bouncerPlayerId')->chunk(100, function ($players) {
-//            foreach ($players as $player) {
-//                try {
-//                    $this->fetchMatchData($player);
-//                } catch (\Exception $e) {
-//                    if ($e->response->status() === 429) {
-//                        Log::error("Rate limit reached. Stopping command.");
-//                        return false; // Stop de chunk loop
-//                    }
-//                    Log::error("Failed to dispatch FetchMatchDataJob for player {$player->id}: {$e->getMessage()}");
-//                }
-//            }
-//        });
     }
 
     private function fetchMatchData($player)
     {
-
         $offset = 0;
         $limit = 100;
         $hasMoreData = true;
@@ -127,7 +115,5 @@ class FetchData extends Command
             }
             usleep(1000000); // 1 second delay
         }
-
     }
-
 }
