@@ -150,7 +150,7 @@ class PlayerController extends Controller
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
             ];
         }
 
@@ -171,7 +171,7 @@ class PlayerController extends Controller
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
             ]);
         }
 
@@ -190,7 +190,7 @@ class PlayerController extends Controller
                 'habboId' => $playerData['uniqueId'],
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
-                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s')
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
             ]);
         }
     }
@@ -207,7 +207,7 @@ class PlayerController extends Controller
             Log::info("Updating last access time for player {$player->id}");
 
             $player->update([
-                'lastAccessTime' => Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') // Converteer naar MySQL formaat
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
             ]);
         }
 
