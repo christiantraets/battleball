@@ -56,13 +56,27 @@ class PlayerLeaderboard extends Component
             ? Carbon::parse($this->tournament->end_date)->timestamp * 1000
             : now()->timestamp * 1000;
 
+        // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
+        $isNewSeason = $this->tournament->start_date >= '2025-03-21'; // Pas deze datum aan naar de startdatum van het nieuwe seizoen
+
         // Haal de spelers op voor het geselecteerde toernooi
-        $participantsQuery = Participant::with('player')
-            ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
-            ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                $query->where('ranked', true)
-                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-            });
+        if ($isNewSeason) {
+            // Gebruik het nieuwe ELO-systeem voor ranked games
+            $participantsQuery = Participant::with('player')
+                ->select('player_id', DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'))
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                });
+        } else {
+            // Gebruik het oude gamescore-systeem voor ranked games
+            $participantsQuery = Participant::with('player')
+                ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                });
+        }
 
         // Filter gediskwalificeerde spelers als de optie is aangevinkt
         if ($this->filterDisqualified) {
@@ -82,6 +96,7 @@ class PlayerLeaderboard extends Component
             'participants' => $participants,
             'tournament' => $this->tournament,
             'filter_disqualified' => $this->filterDisqualified,
+            'is_new_season' => $isNewSeason,
         ]);
     }
 }

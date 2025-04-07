@@ -58,14 +58,25 @@ class Player extends Model
 
     public function getTotalScoreAttribute(): int
     {
-        return $this->participants()->sum('gamescore');
+        // Controleer of er een actief toernooi is
+        $currentTournament = Tournament::where('start_date', '<=', now())
+            ->where(function ($query) {
+                $query->where('end_date', '>=', now())
+                    ->orWhereNull('end_date');
+            })
+            ->orderBy('start_date', 'desc')
+            ->first();
+
+        if (!$currentTournament) {
+            return 0;
+        }
+
+        return $this->getEloForTournament($currentTournament->id);
     }
 
     public function getTotalRankedScoreAttribute(): int
     {
-        return $this->participants()->whereHas('game', function ($query) {
-            $query->where('ranked', true);
-        })->sum('gamescore');
+        return $this->getTotalScoreAttribute();
     }
 
     public function getTotalDurationAttribute(): string
@@ -114,14 +125,44 @@ class Player extends Model
 
     public function getRankAttribute(): ?int
     {
-        $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
-            ->whereHas('game', function ($query) {
-                $query->where('ranked', true);
+        // Controleer of er een actief toernooi is
+        $currentTournament = Tournament::where('start_date', '<=', now())
+            ->where(function ($query) {
+                $query->where('end_date', '>=', now())
+                    ->orWhereNull('end_date');
             })
-            ->groupBy('player_id')
-            ->orderBy('total_score', 'desc')
-            ->pluck('player_id')
-            ->toArray();
+            ->orderBy('start_date', 'desc')
+            ->first();
+
+        if (!$currentTournament) {
+            return null;
+        }
+
+        // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
+        $isNewSeason = $currentTournament->start_date >= '2025-03-21';
+
+        if ($isNewSeason) {
+            // Gebruik het nieuwe ELO-systeem voor ranked games
+            $rankedParticipants = Participant::select('player_id', DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'))
+                ->whereHas('game', function ($query) {
+                    $query->where('ranked', true);
+                })
+                ->whereNotNull('ratingadjustment')
+                ->groupBy('player_id')
+                ->orderBy('total_score', 'desc')
+                ->pluck('player_id')
+                ->toArray();
+        } else {
+            // Gebruik het oude gamescore-systeem voor ranked games
+            $rankedParticipants = Participant::select('player_id', DB::raw('SUM(gamescore) as total_score'))
+                ->whereHas('game', function ($query) {
+                    $query->where('ranked', true);
+                })
+                ->groupBy('player_id')
+                ->orderBy('total_score', 'desc')
+                ->pluck('player_id')
+                ->toArray();
+        }
 
         $rank = array_search($this->id, $rankedParticipants);
 
@@ -141,16 +182,34 @@ class Player extends Model
                 ? Carbon::parse($tournament->end_date)->timestamp * 1000
                 : now()->timestamp * 1000;
 
+            // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
+            $isNewSeason = $tournament->start_date >= '2025-03-21';
+
             // Haal spelers en scores op per toernooi, filter op games binnen het toernooi
-            $participantsQuery = Participant::with('player')
-                ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
-                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                    $query->where('ranked', true)
-                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                })
-                ->groupBy('player_id')
-                ->orderByDesc('total_score') // Hoogste score eerst
-                ->orderBy('player_id'); // Tie-breaker op player_id (zorgt voor consistente ranking)
+            if ($isNewSeason) {
+                // Gebruik het nieuwe ELO-systeem voor ranked games
+                $participantsQuery = Participant::with('player')
+                    ->select('player_id', DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'))
+                    ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                        $query->where('ranked', true)
+                            ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                    })
+                    ->whereNotNull('ratingadjustment')
+                    ->groupBy('player_id')
+                    ->orderByDesc('total_score') // Hoogste score eerst
+                    ->orderBy('player_id'); // Tie-breaker op player_id (zorgt voor consistente ranking)
+            } else {
+                // Gebruik het oude gamescore-systeem voor ranked games
+                $participantsQuery = Participant::with('player')
+                    ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
+                    ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                        $query->where('ranked', true)
+                            ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                    })
+                    ->groupBy('player_id')
+                    ->orderByDesc('total_score') // Hoogste score eerst
+                    ->orderBy('player_id'); // Tie-breaker op player_id (zorgt voor consistente ranking)
+            }
 
             // Optioneel: Filter disqualified players correct
             $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
@@ -242,5 +301,57 @@ class Player extends Model
     public function getRankedWinratioAttribute()
     {
         return $this->total_ranked_games > 0 ? round($this->ranked_wins / $this->total_ranked_games * 100, 2) : 0;
+    }
+
+    public function getEloAttribute()
+    {
+        return 1000 + $this->participants()
+                ->whereHas('game', function ($query) {
+                    $query->where('ranked', true);
+                })
+                ->whereNotNull('ratingadjustment')
+                ->sum('ratingadjustment');
+    }
+
+    public function getEloForTournament($tournamentId): int
+    {
+        $tournament = Tournament::find($tournamentId);
+        if (!$tournament) {
+            return 1000;
+        }
+
+        $tournamentStartMs = Carbon::parse($tournament->start_date)->timestamp * 1000;
+        $tournamentEndMs = $tournament->end_date
+            ? Carbon::parse($tournament->end_date)->timestamp * 1000
+            : now()->timestamp * 1000;
+
+        // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
+        $isNewSeason = $tournament->start_date >= '2025-03-21';
+
+        if ($isNewSeason) {
+            // Gebruik het nieuwe ELO-systeem voor ranked games
+            return 1000 + $this->participants()
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                })
+                ->whereNotNull('ratingadjustment')
+                ->sum('ratingadjustment');
+        } else {
+            // Gebruik het oude gamescore-systeem voor ranked games
+            return $this->participants()
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                })
+                ->sum('gamescore');
+        }
+    }
+
+    public function updateEloRating($ratingAdjustment)
+    {
+        // We slaan de ratingAdjustment op in de participants tabel
+        // De ELO rating wordt dynamisch berekend per seizoen
+        return;
     }
 }
