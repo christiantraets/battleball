@@ -42,7 +42,7 @@ class PostNewGameToDiscord
         $imageUrl = 'https://battleballrebound.com/' . $game->map->image;
 
         // Verstuur naar Discord via de webhook
-        $webhookUrl = 'https://discord.com/api/webhooks/1293133416916586517/ZpoxDx_VEr_L51HXGvudSdscxDPZ32rOIv-_S5Q83rJtBpewvgjC1EIYmdC9UJXnq4nb';
+        $webhookUrl = config('app.discord_webhook_url'); // Discord webhook URL from .env
 
         // Embed message content with image, footer, and timestamp
         $embed = [
