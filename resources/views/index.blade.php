@@ -6,7 +6,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title mb-0">Games Today:</h5>
+                        <h5 class="card-title mb-0">{{ __('Games Today') }}</h5>
                         <p class="h5 mb-0">{{ $gamesToday }}</p>
                     </div>
                 </div>
@@ -16,7 +16,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title mb-0">Games Yesterday:</h5>
+                        <h5 class="card-title mb-0">{{ __('Games Yesterday') }}</h5>
                         <p class="h5 mb-0">{{ $gamesYesterday }}</p>
                     </div>
                 </div>
@@ -26,7 +26,7 @@
             <div class="card blue mb-2">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title mb-0">Total Games</h5>
+                        <h5 class="card-title mb-0">{{ __('Total Games') }}</h5>
                         <p class="h5 mb-0">{{ $totalGames }}</p>
                     </div>
                 </div>
@@ -36,7 +36,7 @@
             <div class="card blue mb-3">
                 <div class="card-body text-white">
                     <div class="d-flex justify-content-between">
-                        <h5 class="card-title mb-0">Total Players</h5>
+                        <h5 class="card-title mb-0">{{ __('Total Players') }}</h5>
                         <p class="h5 mb-0">{{ $totalPlayers }}</p>
                     </div>
                 </div>
