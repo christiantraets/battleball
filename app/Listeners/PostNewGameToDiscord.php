@@ -47,7 +47,7 @@ class PostNewGameToDiscord
         // Embed message content with image, footer, and timestamp
         $embed = [
             'title' => 'New match played!',
-            'url' => "https://battleballrebound.com/match/{$game->id}", // Link to view the match
+            'url' => config('app.url') . "/match/{$game->id}", // Link to view the match
             'color' => 16711680, // Color for the embed (hex converted to decimal)
             'fields' => [
                 [
@@ -82,7 +82,7 @@ class PostNewGameToDiscord
             ],
             // Adding a footer with a timestamp
             'footer' => [
-                'text' => 'Data by BattleballRebound.com',
+                'text' => 'Data by BattleballRebound',
             ],
             'timestamp' => now()->toIso8601String(),
         ];
