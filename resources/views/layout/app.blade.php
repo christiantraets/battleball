@@ -72,7 +72,7 @@
             <div class="col-md-12 mt-3">
                 <div class="card red">
                     <div class="card-body">
-                        <p class="card-text">No Habbo found or Habbo-profile is hidden.</p>
+                        <p class="card-text">{{ __('No Habbo found or Habbo-profile is hidden.') }}</p>
                     </div>
                 </div>
             </div>
