@@ -39,14 +39,15 @@
                             <span class="text-dark fw-bold">{{ $index + 1 }}</span>
                         </div>
                         <div class="flex-grow-1 text-dark fw-bold">
-                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }})
+                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }} 
+                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Aantal gespeelde games: {{ $participant->total_games }}"></i>)
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
                             @if($participant->player->disqualifications->where('tournament_id', $tournament->id)->isNotEmpty())
                                 <img src="{{ asset('assets/images/mod_2.gif') }}" alt="Disqualified"
-                                     data-toggle="tooltip"
-                                     title="This player has been disqualified from the official leaderboard."
+                                     data-bs-toggle="tooltip"
+                                     data-bs-title="This player has been disqualified from the official leaderboard."
                                      style="height: 40px; margin-right: 10px;">
                             @endif
                             <!-- Rank Icon -->
@@ -72,14 +73,15 @@
                             <span class="text-dark fw-bold">{{ $index + 1 }}</span> <!-- Let op dat we hier 21 gebruiken -->
                         </div>
                         <div class="flex-grow-1 text-dark fw-bold">
-                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }})
+                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }} 
+                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Aantal gespeelde games: {{ $participant->total_games }}"></i>)
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
                             @if($participant->player->disqualifications->where('tournament_id', $tournament->id)->isNotEmpty())
                                 <img src="{{ asset('assets/images/mod_2.gif') }}" alt="Disqualified"
-                                     data-toggle="tooltip"
-                                     title="This player has been disqualified from the official leaderboard."
+                                     data-bs-toggle="tooltip"
+                                     data-bs-title="This player has been disqualified from the official leaderboard."
                                      style="height: 40px; margin-right: 10px;">
                             @endif
                             <!-- Rank Icon -->

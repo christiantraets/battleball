@@ -85,7 +85,9 @@
         <p>&copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</p>
     </footer>
 </div>
+<script src="https://unpkg.com/@popperjs/core@2"></script>
 <script src="js/bootstrap.bundle.min.js"></script>
+<script src="https://kit.fontawesome.com/8481c67e01.js" crossorigin="anonymous"></script>
 @livewireScripts
 @stack('scripts')
 </body>
