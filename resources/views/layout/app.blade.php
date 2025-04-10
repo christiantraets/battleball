@@ -4,6 +4,11 @@
     <base href="/">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Battleball:Rebound">
+    <meta name="theme-color" content="#e69e0e">
+    
     <title>
         @hasSection('title')
             @yield('title')
@@ -17,10 +22,10 @@
     <!-- Open Graph (Facebook) -->
     <meta property="og:title" content="@yield('title', 'Battleball:Rebound')">
     <meta property="og:description" content="@yield('description', 'Battleball:Rebound is a Habbo Hotel Origins fansite about Battleball and to check match history.')">
-    <meta property="og:image" content="@yield('meta_image', asset('assets/images/battleballrebound.png'))">
+    <meta property="og:image" content="@yield('meta_image', 'assets/images/battleballrebound.png')">
     <meta property="og:url" content="@yield('meta_url', url('/'))">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Battleball:Rebound'">
+    <meta property="og:site_name" content="Battleball:Rebound">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
@@ -29,10 +34,19 @@
     <meta name="twitter:image" content="@yield('meta_image', asset('assets/images/battleballrebound.png'))">
     <meta name="twitter:url" content="@yield('meta_url', url('/'))">
 
+    <!-- Favicon -->
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
+    <link rel="apple-touch-icon" href="assets/images/favicon.png">
+    <link rel="manifest" href="site.webmanifest">
 
+    <!-- Preload belangrijke resources -->
+    <link rel="preload" href="css/bootstrap.min.css" as="style">
+    <link rel="preload" href="css/custom.css" as="style">
+    <link rel="preload" href="js/bootstrap.bundle.min.js" as="script">
+    
+    <!-- Stylesheets -->
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
-    <link href="css/custom.css" rel="stylesheet"  type="text/css">
+    <link href="css/custom.css" rel="stylesheet" type="text/css">
 
     @livewireStyles
 </head>
@@ -85,7 +99,6 @@
         <p>&copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.</p>
     </footer>
 </div>
-<script src="https://unpkg.com/@popperjs/core@2"></script>
 <script src="js/bootstrap.bundle.min.js"></script>
 <script src="https://kit.fontawesome.com/8481c67e01.js" crossorigin="anonymous"></script>
 @livewireScripts
