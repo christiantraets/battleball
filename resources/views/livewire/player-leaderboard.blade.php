@@ -56,8 +56,8 @@
                             <span class="text-dark fw-bold">{{ $index + 1 }}</span>
                         </div>
                         <div class="flex-grow-1 text-dark fw-bold">
-                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }}
-                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Number of matches played: {{ $participant->total_games }}"></i>)
+                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }})
+                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Number of matches played: {{ $participant->total_games }}"></i>
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
@@ -90,8 +90,8 @@
                             <span class="text-dark fw-bold">{{ $index + 1 }}</span> <!-- Let op dat we hier 21 gebruiken -->
                         </div>
                         <div class="flex-grow-1 text-dark fw-bold">
-                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }}
-                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Number of matches played: {{ $participant->total_games }}"></i>)
+                            {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }})
+                            <i class="fas fa-gamepad" data-bs-toggle="tooltip" data-bs-title="Number of matches played: {{ $participant->total_games }}"></i>
                         </div>
                         <div class="ms-2 d-flex align-items-center">
                             <!-- Toon het diskwalificatie-icoon indien van toepassing, voor de Rank Icon -->
