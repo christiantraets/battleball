@@ -1,10 +1,27 @@
 <div class="row">
 
-    <!-- Filteroptie voor gediskwalificeerde spelers -->
-    <div class="col-md-12 mb-3 text-end">
-        <button wire:click="toggleFilter" class="btn {{ $filterDisqualified ? 'btn-danger' : 'btn-primary' }}">
-            {{ $filterDisqualified ? 'Show Disqualified Players' : 'Hide Disqualified Players' }}
-        </button>
+    <!-- Filteroptie voor gediskwalificeerde spelers en totaal aantal spelers -->
+    <div class="col-md-12 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span>{{ __('Total players this season') }}: {{ $total_players }}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="{{ asset('assets/images/alert_triangle.gif') }}" 
+                             alt="Information" 
+                             data-bs-toggle="tooltip" 
+                             data-bs-placement="left"
+                             title="{{ __('This is an unofficial/experimental leaderboard and may be incomplete.') }}"
+                        >
+                        <button wire:click="toggleFilter" class="btn {{ $filterDisqualified ? 'btn-danger' : 'btn-primary' }}">
+                            {{ $filterDisqualified ? 'Show Disqualified Players' : 'Hide Disqualified Players' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if($participants->isEmpty())
@@ -16,13 +33,13 @@
             </div>
         </div>
     @else
-        <div class="col-md-12 mb-3">
+        <!-- <div class="col-md-12 mb-3">
             <div class="card">
                 <div class="card-body">
                     <p class="card-text">{{ __('This is an unofficial/experimental leaderboard and may be incomplete. Check out the official leaderboard on Habbo Origins') }}</p>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- Leaderboard eerste kolom -->
         <div class="col-md-6">

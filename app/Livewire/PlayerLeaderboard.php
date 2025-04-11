@@ -57,7 +57,13 @@ class PlayerLeaderboard extends Component
             : now()->timestamp * 1000;
 
         // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
-        $isNewSeason = $this->tournament->start_date >= '2025-03-21'; // Pas deze datum aan naar de startdatum van het nieuwe seizoen
+        $isNewSeason = $this->tournament->start_date >= '2025-03-21';
+
+        // Haal het totaal aantal unieke spelers op voor dit toernooi
+        $totalPlayers = Participant::whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+            $query->where('ranked', true)
+                ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+        })->distinct('player_id')->count();
 
         // Haal de spelers op voor het geselecteerde toernooi
         if ($isNewSeason) {
@@ -101,6 +107,7 @@ class PlayerLeaderboard extends Component
             'tournament' => $this->tournament,
             'filter_disqualified' => $this->filterDisqualified,
             'is_new_season' => $isNewSeason,
+            'total_players' => $totalPlayers,
         ]);
     }
 }
