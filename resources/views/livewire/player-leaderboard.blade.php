@@ -9,9 +9,9 @@
                         <span>{{ __('Total players this season') }}: {{ $total_players }}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <img src="{{ asset('assets/images/alert_triangle.gif') }}" 
-                             alt="Information" 
-                             data-bs-toggle="tooltip" 
+                        <img src="{{ asset('assets/images/alert_triangle.gif') }}"
+                             alt="Information"
+                             data-bs-toggle="tooltip"
                              data-bs-placement="left"
                              title="{{ __('This is an unofficial/experimental leaderboard and may be incomplete.') }}"
                         >
@@ -77,7 +77,7 @@
 
         <!-- Leaderboard tweede kolom -->
         <div class="col-md-6">
-            @foreach ($participants->slice(20) as $index => $participant)
+            @foreach ($participants->slice(20,20) as $index => $participant)
                 @php
                     // Zelfde logica voor kleuren en afbeeldingen
                     $bg_color = $index < 5 ? 'gold' : ($index < 15 ? 'silver' : 'brons');
@@ -107,6 +107,46 @@
                     </div>
                 </a>
             @endforeach
+        </div>
+
+        <!-- Uitklapbaar gedeelte voor spelers 41-200 met Bootstrap collapse -->
+        <div class="col-md-12 mt-4">
+            <div class="text-white p-3 rounded" style="background-color: #9e9596; cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#extendedLeaderboard" aria-expanded="false" aria-controls="extendedLeaderboard">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Toon meer spelers (41-200)</h5>
+                </div>
+            </div>
+            <div class="collapse mt-3" id="extendedLeaderboard">
+                <div class="row">
+                    @for ($i = 40; $i < min(200, $participants->count()); $i += 3)
+                        @for ($j = 0; $j < 3; $j++)
+                            @php
+                                $participant = $participants[$i + $j] ?? null;
+                                $rank = $i + $j + 1;
+                            @endphp
+
+                            @if($participant)
+                                <div class="col-md-4 mb-2">
+                                    <div class="d-flex align-items-center p-2 rounded bg-white">
+                                        <div class="me-2 p-2 d-flex align-items-center justify-content-center"
+                                             style="background-color: #f0f0f0; width: 50px; height: 50px; border-radius: 5px;">
+                                            <span class="text-dark fw-bold">{{ $rank }}</span>
+                                        </div>
+                                        <div class="flex-grow-1 text-dark fw-bold">
+                                            <a href="{{ route('player.show', $participant->player->name) }}" class="text-decoration-none text-dark">
+                                                {{ $participant->player->name }} ({{ $is_new_season ? 'Rating' : 'Score' }} {{ $participant->total_score }})
+                                                <i class="fas fa-gamepad"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-title="Number of matches played: {{ $participant->total_games }}"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        @endfor
+                    @endfor
+                </div>
+            </div>
         </div>
     @endif
 </div>

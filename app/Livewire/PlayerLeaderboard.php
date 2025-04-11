@@ -69,7 +69,7 @@ class PlayerLeaderboard extends Component
         if ($isNewSeason) {
             // Gebruik het nieuwe ELO-systeem voor ranked games
             $participantsQuery = Participant::with('player')
-                ->select('player_id', 
+                ->select('player_id',
                     DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'),
                     DB::raw('COUNT(*) as total_games'))
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
@@ -79,7 +79,7 @@ class PlayerLeaderboard extends Component
         } else {
             // Gebruik het oude gamescore-systeem voor ranked games
             $participantsQuery = Participant::with('player')
-                ->select('player_id', 
+                ->select('player_id',
                     DB::raw('SUM(gamescore) as total_score'),
                     DB::raw('COUNT(*) as total_games'))
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
@@ -99,7 +99,7 @@ class PlayerLeaderboard extends Component
         $participants = $participantsQuery
             ->groupBy('player_id')
             ->orderBy('total_score', 'desc')
-            ->limit(40)
+            ->limit(202)
             ->get();
 
         return view('livewire.player-leaderboard', [
