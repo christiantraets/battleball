@@ -114,6 +114,7 @@
             <div class="text-white p-3 rounded" style="background-color: #9e9596; cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#extendedLeaderboard" aria-expanded="false" aria-controls="extendedLeaderboard">
                 <div class="d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Show more players (41-200)</h5>
+                    <i class="fas fa-plus"></i>
                 </div>
             </div>
             <div class="collapse mt-3" id="extendedLeaderboard">
