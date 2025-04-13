@@ -53,7 +53,9 @@
                     ];
 
                     $currentHost = request()->getHost();
-                    $currentHotel = collect($hotels)->filter(fn($url) => str_contains($url, $currentHost))->keys()->first() ?? '.COM';
+                    $currentHotel = collect($hotels)->filter(function ($url) use ($currentHost) {
+                        return parse_url($url, PHP_URL_HOST) === $currentHost;
+                    })->keys()->first() ?? 'Global';
                 @endphp
 
                 <li class="nav-item dropdown">
@@ -62,7 +64,7 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="hotelDropdown">
                         @foreach($hotels as $hotel => $url)
-                            @if(!str_contains($url, $currentHost))
+                            @if(parse_url($url, PHP_URL_HOST) !== $currentHost)
                                 <li><a class="dropdown-item" href="{{ $url }}">{{ $hotel }}</a></li>
                             @endif
                         @endforeach
