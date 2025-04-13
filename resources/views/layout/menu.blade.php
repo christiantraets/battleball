@@ -44,6 +44,30 @@
                         </ul>
                     </li>
                 @endforeach
+                <!-- Hotel Switcher -->
+                @php
+                    $hotels = [
+                        '.COM' => 'https://battleballrebound.com',
+                        '.ES' => 'https://es.battleballrebound.com',
+                        '.COM.BR' => 'https://br.battleballrebound.com',
+                    ];
+
+                    $currentHost = request()->getHost();
+                    $currentHotel = collect($hotels)->filter(fn($url) => str_contains($url, $currentHost))->keys()->first() ?? '.COM';
+                @endphp
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="hotelDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="assets/images/hotel.gif" style="max-height: 20px;"> {{ $currentHotel }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="hotelDropdown">
+                        @foreach($hotels as $hotel => $url)
+                            @if(!str_contains($url, $currentHost))
+                                <li><a class="dropdown-item" href="{{ $url }}">{{ $hotel }}</a></li>
+                            @endif
+                        @endforeach
+                    </ul>
+                </li>
             </ul>
         </div>
     </div>
