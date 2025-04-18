@@ -192,19 +192,40 @@ class Player extends Model
 
             // Haal spelers en scores op per toernooi, filter op games binnen het toernooi
             if ($isNewSeason) {
-                // Gebruik het nieuwe ELO-systeem voor ranked games
-                $participantsQuery = Participant::with('player')
-                    ->select('player_id', DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'))
+                // Haal spelers met hun ratingadjustment op
+                $participants = Participant::with('player')
+                    ->select('player_id', DB::raw('SUM(ratingadjustment) as adjustment_sum'))
                     ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                         $query->where('ranked', true)
                             ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
                     })
                     ->whereNotNull('ratingadjustment')
                     ->groupBy('player_id')
-                    ->orderByDesc('total_score') // Hoogste score eerst
-                    ->orderBy('player_id'); // Tie-breaker op player_id (zorgt voor consistente ranking)
+                    ->get()
+                    ->filter(function ($participant) use ($tournament) {
+                        // Filter disqualified spelers
+                        return !$participant->player->disqualifications
+                            ->where('tournament_id', $tournament->id)
+                            ->isNotEmpty();
+                    })
+                    ->map(function ($participant) use ($tournament) {
+                        $correction = $participant->player->statCorrections()
+                            ->where('tournament_id', $tournament->id)
+                            ->where('type', 'elo')
+                            ->sum('value');
+
+                        return [
+                            'player_id' => $participant->player_id,
+                            'total_score' => 1000 + $participant->adjustment_sum + $correction,
+                        ];
+                    })
+                    ->sortByDesc('total_score')
+                    ->values();
+
+                // Maak lijst van player_ids in volgorde
+                $rankedParticipants = collect($participants)->pluck('player_id')->toArray();
             } else {
-                // Gebruik het oude gamescore-systeem voor ranked games
+                // Bestaande gamescore query (zoals je die al had)
                 $participantsQuery = Participant::with('player')
                     ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
                     ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
@@ -212,8 +233,14 @@ class Player extends Model
                             ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
                     })
                     ->groupBy('player_id')
-                    ->orderByDesc('total_score') // Hoogste score eerst
-                    ->orderBy('player_id'); // Tie-breaker op player_id (zorgt voor consistente ranking)
+                    ->orderByDesc('total_score')
+                    ->orderBy('player_id');
+
+                $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
+                    $query->where('tournament_id', $tournament->id);
+                });
+
+                $rankedParticipants = $participantsQuery->pluck('player_id')->toArray();
             }
 
             // Optioneel: Filter disqualified players correct
