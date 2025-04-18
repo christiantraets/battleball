@@ -363,7 +363,7 @@ class Player extends Model
         return;
     }
 
-    public function statCorrection(string $type, int $tournamentId): int
+    public function statCorrection(string $type, $tournamentId): int
     {
         return $this->statCorrections()
             ->where('type', $type)
