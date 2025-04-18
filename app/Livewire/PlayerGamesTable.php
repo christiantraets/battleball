@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Jobs\RefreshMatchDataJob;
 use App\Models\Game;
 use App\Models\Player;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
@@ -45,14 +46,15 @@ class PlayerGamesTable extends Component
     {
         $player = Player::with('statCorrections')->find($this->playerId);
 
+        // Alle echte games ophalen (zonder paginate!)
         $games = Game::with(['participants', 'participants.player'])
             ->whereHas('participants', function ($q) {
                 $q->where('player_id', $this->playerId);
             })
             ->orderBy('creation', 'desc')
-            ->paginate(15);
+            ->get();
 
-        // Genereer "fictieve matches" op basis van ELO-correcties
+        // Correcties ophalen en omzetten naar "fake" games
         $eloCorrections = $player->statCorrections
             ->where('type', 'elo')
             ->map(function ($correction) use ($player) {
@@ -72,14 +74,24 @@ class PlayerGamesTable extends Component
                 ];
             });
 
-        // Voeg correcties toe aan games-collectie (je kunt kiezen: bovenaan of op timestamp sorteren)
-        $combined = $eloCorrections->merge($games->getCollection())->sortByDesc('creation');
+        // Combineer en sorteer op datum (nieuwste eerst)
+        $combined = $eloCorrections->merge($games)->sortByDesc('creation')->values();
 
-        // Zet de aangepaste collectie terug in de paginator
-        $games->setCollection($combined->values());
+        // Handmatige paginering
+        $perPage = 15;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $currentItems = $combined->slice(($currentPage - 1) * $perPage, $perPage)->values();
+
+        $paginated = new LengthAwarePaginator(
+            $currentItems,
+            $combined->count(),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'pageName' => 'page']
+        );
 
         return view('livewire.player-games-table', [
-            'games' => $games
+            'games' => $paginated
         ]);
     }
 
