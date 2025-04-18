@@ -46,7 +46,7 @@
                             </td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    <span class="badge text-bg-danger">Correction</span>
+                                    <span class="badge text-bg-primary">Correction</span>
                                 @else
                                     {!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
                                 @endif
