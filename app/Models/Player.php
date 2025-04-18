@@ -178,7 +178,6 @@ class Player extends Model
     {
         $tournamentRanks = [];
 
-        // Haal alle toernooien op waarin de speler mogelijk heeft deelgenomen
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
 
         foreach ($tournaments as $tournament) {
@@ -187,45 +186,36 @@ class Player extends Model
                 ? Carbon::parse($tournament->end_date)->timestamp * 1000
                 : now()->timestamp * 1000;
 
-            // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
             $isNewSeason = $tournament->start_date >= '2025-03-21';
 
-            // Haal spelers en scores op per toernooi, filter op games binnen het toernooi
             if ($isNewSeason) {
-                // Haal spelers met hun ratingadjustment op
-                $participants = Participant::with('player')
-                    ->select('player_id', DB::raw('SUM(ratingadjustment) as adjustment_sum'))
+                $participantsQuery = Participant::with('player')
+                    ->select('player_id', DB::raw('SUM(participants.ratingadjustment) as adjustment_sum'))
                     ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                         $query->where('ranked', true)
                             ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
                     })
                     ->whereNotNull('ratingadjustment')
-                    ->groupBy('player_id')
-                    ->get()
-                    ->filter(function ($participant) use ($tournament) {
-                        // Filter disqualified spelers
-                        return !$participant->player->disqualifications
-                            ->where('tournament_id', $tournament->id)
-                            ->isNotEmpty();
-                    })
-                    ->map(function ($participant) use ($tournament) {
-                        $correction = $participant->player->statCorrections()
-                            ->where('tournament_id', $tournament->id)
-                            ->where('type', 'elo')
-                            ->sum('value');
+                    ->groupBy('player_id');
 
-                        return [
-                            'player_id' => $participant->player_id,
-                            'total_score' => 1000 + $participant->adjustment_sum + $correction,
-                        ];
-                    })
-                    ->sortByDesc('total_score')
-                    ->values();
+                $participants = $participantsQuery->get()->filter(function ($participant) use ($tournament) {
+                    return !$participant->player->disqualifications
+                        ->where('tournament_id', $tournament->id)
+                        ->isNotEmpty();
+                })->map(function ($participant) use ($tournament) {
+                    $correction = $participant->player->statCorrections()
+                        ->where('tournament_id', $tournament->id)
+                        ->where('type', 'elo')
+                        ->sum('value');
 
-                // Maak lijst van player_ids in volgorde
+                    return [
+                        'player_id' => $participant->player_id,
+                        'total_score' => 1000 + $participant->adjustment_sum + $correction,
+                    ];
+                })->sortByDesc('total_score')->values();
+
                 $rankedParticipants = collect($participants)->pluck('player_id')->toArray();
             } else {
-                // Bestaande gamescore query (zoals je die al had)
                 $participantsQuery = Participant::with('player')
                     ->select('player_id', DB::raw('SUM(gamescore) as total_score'))
                     ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
@@ -243,24 +233,12 @@ class Player extends Model
                 $rankedParticipants = $participantsQuery->pluck('player_id')->toArray();
             }
 
-            // Optioneel: Filter disqualified players correct
-            $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) use ($tournament) {
-                $query->where('tournament_id', $tournament->id);
-            });
-
-            // Haal de lijst van spelers met hun score op
-            $rankedParticipants = $participantsQuery->pluck('player_id')->toArray();
-
-            // Zoek de positie van deze speler in de ranking
             $rank = array_search($this->id, $rankedParticipants);
-
-            // Bewaar de juiste ranking
             $tournamentRanks[$tournament->name] = $rank !== false ? $rank + 1 : null;
         }
 
         return $tournamentRanks;
     }
-
 
     public function getHighestScoreAttribute()
     {
