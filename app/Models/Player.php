@@ -36,6 +36,11 @@ class Player extends Model
         return $this->hasMany(Disqualification::class);
     }
 
+    public function statCorrections(): HasMany
+    {
+        return $this->hasMany(PlayerStatCorrection::class);
+    }
+
     // Scope for filtering ranked games
     public function scopeRankedParticipants($query)
     {
@@ -329,14 +334,17 @@ class Player extends Model
         $isNewSeason = $tournament->start_date >= '2025-03-21';
 
         if ($isNewSeason) {
-            // Gebruik het nieuwe ELO-systeem voor ranked games
-            return 1000 + $this->participants()
-                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                    $query->where('ranked', true)
-                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                })
-                ->whereNotNull('ratingadjustment')
-                ->sum('ratingadjustment');
+            $base = 1000 + $this->participants()
+                    ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                        $query->where('ranked', true)
+                            ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                    })
+                    ->whereNotNull('ratingadjustment')
+                    ->sum('ratingadjustment');
+
+            $correction = $this->statCorrection('elo', $tournamentId);
+
+            return $base + $correction;
         } else {
             // Gebruik het oude gamescore-systeem voor ranked games
             return $this->participants()
@@ -353,5 +361,13 @@ class Player extends Model
         // We slaan de ratingAdjustment op in de participants tabel
         // De ELO rating wordt dynamisch berekend per seizoen
         return;
+    }
+
+    public function statCorrection(string $type, int $tournamentId): int
+    {
+        return $this->statCorrections()
+            ->where('type', $type)
+            ->where('tournament_id', $tournamentId)
+            ->sum('value');
     }
 }
