@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\Player;
 use Livewire\Component;
 use App\Models\Participant;
 use App\Models\Tournament;
@@ -51,81 +50,72 @@ class PlayerLeaderboard extends Component
             return view('livewire.player-leaderboard', ['participants' => collect()]);
         }
 
+        // Bereken de juiste tijdsperiode
         $tournamentStartMs = Carbon::parse($this->tournament->start_date)->timestamp * 1000;
         $tournamentEndMs = $this->tournament->end_date
             ? Carbon::parse($this->tournament->end_date)->timestamp * 1000
             : now()->timestamp * 1000;
 
+        // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
         $isNewSeason = $this->tournament->start_date >= '2025-03-21';
 
+        // Haal het totaal aantal unieke spelers op voor dit toernooi
         $totalPlayers = Participant::whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
             $query->where('ranked', true)
                 ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
         })->distinct('player_id')->count();
 
+        // Haal de spelers op voor het geselecteerde toernooi
         if ($isNewSeason) {
-            // Haal speler-IDs die meedoen aan dit toernooi
-            $playerIds = Participant::whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                $query->where('ranked', true)
-                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-            })
-                ->pluck('player_id')
-                ->unique()
-                ->take(202); // Limiteer IDs direct om geheugen te besparen
-
-            $players = Player::with([
-                'statCorrections' => function ($q) {
-                    $q->where('type', 'elo');
-                },
-                'disqualifications' => function ($q) {
-                    $q->where('tournament_id', $this->tournamentId);
-                },
-            ])
-                ->whereIn('id', $playerIds)
-                ->get()
-                ->filter(function ($player) {
-                    if ($this->filterDisqualified) {
-                        return $player->disqualifications->isEmpty();
-                    }
-                    return true;
-                })
-                ->map(function ($player) use ($tournamentStartMs, $tournamentEndMs) {
-                    $player->elo = $player->getEloForTournament($this->tournamentId);
-
-                    // Tel games zonder alle deelnemers in te laden
-                    $player->totalGames = Participant::where('player_id', $player->id)
-                        ->whereHas('game', function ($q) use ($tournamentStartMs, $tournamentEndMs) {
-                            $q->where('ranked', true)
-                                ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                        })->count();
-
-                    return $player;
-                })
-                ->sortByDesc('elo')
-                ->values();
-
-            $participants = $players;
-        } else {
-            // OUD systeem
+            // Gebruik het nieuwe ELO-systeem voor ranked games
             $participantsQuery = Participant::with('player')
-                ->select('player_id')
-                ->selectRaw('SUM(gamescore) as total_score')
-                ->selectRaw('COUNT(*) as total_games')
+                ->select('player_id',
+                    DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'),
+                    DB::raw('COUNT(*) as total_games'))
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                     $query->where('ranked', true)
                         ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                })
-                ->groupBy('player_id')
-                ->orderByDesc('total_score');
-
-            if ($this->filterDisqualified) {
-                $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
-                    $query->where('tournament_id', $this->tournamentId);
                 });
-            }
-
-            $participants = $participantsQuery->limit(202)->get();
+        } else {
+            // Gebruik het oude gamescore-systeem voor ranked games
+            $participantsQuery = Participant::with('player')
+                ->select('player_id',
+                    DB::raw('SUM(gamescore) as total_score'),
+                    DB::raw('COUNT(*) as total_games'))
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                });
         }
+
+        // Filter gediskwalificeerde spelers als de optie is aangevinkt
+        if ($this->filterDisqualified) {
+            $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
+                $query->where('tournament_id', $this->tournamentId);
+            });
+        }
+
+        // Haal de deelnemers op
+        $participants = $participantsQuery
+            ->groupBy('player_id')
+            ->orderBy('total_score', 'desc')
+            ->limit(202)
+            ->get()
+            ->map(function ($participant) use ($isNewSeason) {
+                if ($isNewSeason) {
+                    // Voeg handmatige ELO-correctie toe als aanwezig
+                    $correction = $participant->player->statCorrections()
+                        ->where('tournament_id', $this->tournamentId)
+                        ->where('type', 'elo')
+                        ->sum('value');
+
+                    $participant->total_score += $correction;
+                }
+
+                return $participant;
+            })
+            ->sortByDesc('total_score')
+            ->values();
 
         return view('livewire.player-leaderboard', [
             'participants' => $participants,
