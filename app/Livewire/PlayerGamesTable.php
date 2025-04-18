@@ -43,18 +43,45 @@ class PlayerGamesTable extends Component
 
     public function render()
     {
-        // Haal alle games op voor de speler met $playerId
+        $player = Player::with('statCorrections')->find($this->playerId);
+
         $games = Game::with(['participants', 'participants.player'])
-            ->whereHas('participants', function($q) {
+            ->whereHas('participants', function ($q) {
                 $q->where('player_id', $this->playerId);
             })
             ->orderBy('creation', 'desc')
             ->paginate(15);
 
+        // Genereer "fictieve matches" op basis van ELO-correcties
+        $eloCorrections = $player->statCorrections
+            ->where('type', 'elo')
+            ->map(function ($correction) use ($player) {
+                return (object)[
+                    'id' => 'correction-' . $correction->id,
+                    'creation' => $correction->created_at->timestamp * 1000,
+                    'duration' => 0,
+                    'ranked' => true,
+                    'is_correction' => true,
+                    'participants' => collect([
+                        (object)[
+                            'player_id' => $player->id,
+                            'gamescore' => '—',
+                            'ratingadjustment' => $correction->value,
+                        ]
+                    ])
+                ];
+            });
+
+        // Voeg correcties toe aan games-collectie (je kunt kiezen: bovenaan of op timestamp sorteren)
+        $combined = $eloCorrections->merge($games->getCollection())->sortByDesc('creation');
+
+        // Zet de aangepaste collectie terug in de paginator
+        $games->setCollection($combined->values());
 
         return view('livewire.player-games-table', [
             'games' => $games
         ]);
     }
+
 }
 

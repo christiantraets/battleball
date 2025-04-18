@@ -34,12 +34,38 @@
                             $participant = $game->participants->where('player_id', $playerId)->first();
                         @endphp
                         <tr>
-                            <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}</td>
+                            <td>
+                                @if(isset($game->is_correction))
+                                    <span class="text-warning">Correction</span><br>
+                                    <small>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}</small>
+                                @else
+                                    {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}
+                                @endif
+                            </td>
                             <td>{{ $participant ? $participant->gamescore : 'N/A' }}</td>
                             <td>{{ $participant ? $participant->ratingadjustment : 'N/A' }}</td>
-                            <td>{{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</td>
-                            <td>{!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No' !!}</td>
-                            <td><a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success">{{ __('View') }}</a></td>
+                            <td>
+                                @if(isset($game->is_correction))
+                                    —
+                                @else
+                                    {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
+                                @endif
+                            </td>
+                            <td>
+                                @if(isset($game->is_correction))
+                                    <span class="badge text-bg-info">Correction</span>
+                                @else
+                                    {!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
+                                @endif
+                            </td>
+                            <td>
+                                @if(isset($game->is_correction))
+                                    <span class="text-muted">—</span>
+                                @else
+                                    <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success">{{ __('View') }}</a>
+                                @endif
+                            </td>
+
                         </tr>
                     @endforeach
                     </tbody>
