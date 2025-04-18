@@ -65,7 +65,7 @@ class PlayerGamesTable extends Component
                     'participants' => collect([
                         (object)[
                             'player_id' => $player->id,
-                            'gamescore' => '—',
+                            'gamescore' => '',
                             'ratingadjustment' => $correction->value,
                         ]
                     ])
