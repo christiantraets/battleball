@@ -46,26 +46,25 @@
                             <td>{{ $participant ? $participant->ratingadjustment : 'N/A' }}</td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    —
+                                    N/A
                                 @else
                                     {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
                                 @endif
                             </td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    <span class="badge text-bg-info">Correction</span>
+                                    <span class="badge bg-info text-white">Correction</span>
                                 @else
                                     {!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
                                 @endif
                             </td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    <span class="text-muted">—</span>
+                                    {{-- Laat leeg of toon tekst als je wil --}}
                                 @else
                                     <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success">{{ __('View') }}</a>
                                 @endif
                             </td>
-
                         </tr>
                     @endforeach
                     </tbody>
