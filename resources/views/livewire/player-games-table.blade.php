@@ -33,27 +33,20 @@
                         @php
                             $participant = $game->participants->where('player_id', $playerId)->first();
                         @endphp
-                        <tr>
-                            <td>
-                                @if(isset($game->is_correction))
-                                    <span class="text-warning">Correction</span><br>
-                                    <small>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}</small>
-                                @else
-                                    {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}
-                                @endif
-                            </td>
+                        <tr @if(isset($game->is_correction)) style="background-color: #f9f9f9;" @endif>
+                            <td>{{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i') }}</td>
                             <td>{{ $participant ? $participant->gamescore : 'N/A' }}</td>
                             <td>{{ $participant ? $participant->ratingadjustment : 'N/A' }}</td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    N/A
+                                    {{-- Laat leeg of toon tekst als je wil --}}
                                 @else
                                     {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}
                                 @endif
                             </td>
                             <td>
                                 @if(isset($game->is_correction))
-                                    <span class="badge text-bg-info">Correction</span>
+                                    <span class="badge text-bg-danger">Correction</span>
                                 @else
                                     {!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
                                 @endif
