@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('player_stat_corrections', function (Blueprint $table) {
             $table->id();
             $table->uuid('player_id');
-            $table->foreignId('tournament_id');
+            $table->uuid('tournament_id');
             $table->string('type'); // bijv: 'elo', 'gamescore', 'tileslocked', ...
             $table->integer('value'); // positief of negatief
             $table->timestamps();
