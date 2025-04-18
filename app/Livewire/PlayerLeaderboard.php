@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Player;
 use Livewire\Component;
 use App\Models\Participant;
 use App\Models\Tournament;
@@ -65,42 +66,59 @@ class PlayerLeaderboard extends Component
                 ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
         })->distinct('player_id')->count();
 
-        // Haal de spelers op voor het geselecteerde toernooi
         if ($isNewSeason) {
-            // Gebruik het nieuwe ELO-systeem voor ranked games
-            $participantsQuery = Participant::with('player')
-                ->select('player_id',
-                    DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'),
-                    DB::raw('COUNT(*) as total_games'))
-                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                    $query->where('ranked', true)
-                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                });
+            // 🔁 NIEUW ELO-SYSTEEM
+
+            // Haal alle spelers-ID's die ranked games speelden in dit toernooi
+            $playerIds = Participant::whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                $query->where('ranked', true)
+                    ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+            })->pluck('player_id')->unique();
+
+            // Haal de spelers op met benodigde relaties
+            $players = Player::with(['statCorrections', 'participants.game', 'disqualifications'])
+                ->whereIn('id', $playerIds)
+                ->get()
+                ->filter(function ($player) {
+                    // Filter gediskwalificeerden indien aangevinkt
+                    if ($this->filterDisqualified) {
+                        return !$player->disqualifications->contains('tournament_id', $this->tournamentId);
+                    }
+                    return true;
+                })
+                ->map(function ($player) {
+                    $player->elo = $player->getEloForTournament($this->tournamentId);
+                    $player->totalGames = $player->participants->filter(function ($p) {
+                        return $p->game && $p->game->ranked;
+                    })->count();
+                    return $player;
+                })
+                ->sortByDesc('elo')
+                ->values()
+                ->take(202);
+
+            $participants = $players;
         } else {
-            // Gebruik het oude gamescore-systeem voor ranked games
+            // 🧾 OUD GAMESCORE-SYSTEEM
             $participantsQuery = Participant::with('player')
-                ->select('player_id',
-                    DB::raw('SUM(gamescore) as total_score'),
-                    DB::raw('COUNT(*) as total_games'))
+                ->select('player_id')
+                ->selectRaw('SUM(gamescore) as total_score')
+                ->selectRaw('COUNT(*) as total_games')
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                     $query->where('ranked', true)
                         ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                })
+                ->groupBy('player_id')
+                ->orderByDesc('total_score');
+
+            if ($this->filterDisqualified) {
+                $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
+                    $query->where('tournament_id', $this->tournamentId);
                 });
-        }
+            }
 
-        // Filter gediskwalificeerde spelers als de optie is aangevinkt
-        if ($this->filterDisqualified) {
-            $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
-                $query->where('tournament_id', $this->tournamentId);
-            });
+            $participants = $participantsQuery->limit(202)->get();
         }
-
-        // Haal de deelnemers op
-        $participants = $participantsQuery
-            ->groupBy('player_id')
-            ->orderBy('total_score', 'desc')
-            ->limit(202)
-            ->get();
 
         return view('livewire.player-leaderboard', [
             'participants' => $participants,
