@@ -207,7 +207,8 @@ class PlayerController extends Controller
             Log::info("Updating last access time for player {$player->id}");
 
             $player->update([
-                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                'figureString' => $playerData['figureString'] ?? null,
             ]);
         }
 
