@@ -33,25 +33,37 @@ class FetchData extends Command
      */
     public function handle()
     {
+        $shouldStop = false;
+
         Player::whereNotNull('bouncerPlayerId')
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('lastAccessTime')
-                      ->orWhere('lastAccessTime', '>=', Carbon::now()->subDays(30));
+                    ->orWhere('lastAccessTime', '>=', Carbon::now()->subDays(30));
             })
-            ->chunk(100, function ($players) {
-            foreach ($players as $player) {
-                try {
-                    $this->fetchMatchData($player);
-                } catch (\Exception $e) {
-                    if ($e->response->status() === 429) {
-                        Log::error("Rate limit reached. Stopping command.");
-                        return false; // Stop de chunk loop
+            ->chunk(100, function ($players) use (&$shouldStop) {
+                foreach ($players as $player) {
+                    if ($shouldStop) break;
+
+                    try {
+                        $this->fetchMatchData($player);
+
+                        // Voorkom overbelasting: korte pauze tussen spelers
+                        usleep(500000); // 0.5 seconde
+
+                    } catch (\Exception $e) {
+                        if (method_exists($e, 'response') && $e->response && $e->response->status() === 429) {
+                            Log::error("Rate limit reached. Stopping processing for now.");
+                            $shouldStop = true;
+                            break;
+                        }
+                        Log::error("Failed to fetch data for player {$player->id}: {$e->getMessage()}");
                     }
-                    Log::error("Failed to dispatch FetchMatchDataJob for player {$player->id}: {$e->getMessage()}");
                 }
-            }
-        });
+
+                return !$shouldStop; // stopt chunk loop indien nodig
+            });
     }
+
 
     private function fetchMatchData($player)
     {
@@ -77,9 +89,10 @@ class FetchData extends Command
             try {
                 $response = Http::get($url);
             } catch (\Exception $e) {
-                if ($e->response->status() === 429) {
-                    Log::error("Rate limit reached for player {$player->bouncerPlayerId}. Stopping job.");
-                    throw $e; // Gooit een uitzondering om het proces te stoppen
+                if (method_exists($e, 'response') && $e->response && $e->response->status() === 429) {
+                    Log::warning("Rate limit hit. Sleeping for 60 seconds before retry...");
+                    sleep(60); // wacht 60 seconden
+                    throw $e; // werp het alsnog zodat het buitenste proces kan stoppen
                 }
 
                 Log::error("Fetch: HTTP request failed for URL {$url}: {$e->getMessage()}");
