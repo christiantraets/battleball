@@ -6,7 +6,9 @@ use App\Jobs\RefreshMatchDataJob;
 use App\Models\Game;
 use App\Models\Player;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
@@ -17,7 +19,22 @@ class PlayerGamesTable extends Component
 
     protected $paginationTheme = 'simple-bootstrap';
 
+    public bool $isRefreshing = false;
+    public bool $autoPollAfterRefresh = false;
+    public int $pollCount = 0;
+    public ?string $notificationMessage = null;
+    public bool $refreshDisabled = false;
+
     public $playerId;
+
+    public function mount()
+    {
+        $key = 'player-refresh:' . $this->playerId . ':' . request()->ip();
+
+        if (cache()->has($key)) {
+            $this->refreshDisabled = true;
+        }
+    }
 
     public function placeholder()
     {
@@ -30,15 +47,39 @@ class PlayerGamesTable extends Component
 
     public function refreshData()
     {
+        $key = 'player-refresh:' . $this->playerId . ':' . request()->ip();
+
+        if (cache()->has($key)) {
+            $this->refreshDisabled = true;
+            return;
+        }
+
+        // Zet lock in cache voor 60 seconden
+        cache()->put($key, true, now()->addSeconds(60));
+        $this->refreshDisabled = true;
+
+        $this->isRefreshing = true;
+
         $player = Player::find($this->playerId);
 
         if ($player) {
-            // Roep de FetchMatchDataJob aan voor het ophalen van nieuwe gegevens
             Log::info("Dispatching FetchMatchDataJob for player {$player->id}");
             RefreshMatchDataJob::dispatchSync($player);
-
-            // Reset de paginering en laadt de nieuwe data
             $this->resetPage();
+
+            $this->autoPollAfterRefresh = true;
+        }
+
+        $this->isRefreshing = false;
+    }
+
+    public function resetAutoPoll()
+    {
+        $this->pollCount++;
+
+        if ($this->pollCount >= 3) {
+            $this->autoPollAfterRefresh = false;
+            $this->notificationMessage = null;
         }
     }
 
