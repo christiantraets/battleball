@@ -70,8 +70,8 @@
                                 </div>
                                 <div class="col-md-2 col-sm-4">
                                     <strong>{{ __('ELO') }}:</strong><br>
-                                    <span class="{{ $participant && $participant->ratingadjustment > 0 ? 'text-success' : 'text-danger' }}">
-                                        {{ $participant?->ratingadjustment > 0 ? '+' : '' }}{{ $participant?->ratingadjustment ?? 'N/A' }}
+                                    <span class="text-white">
+                                        {{ $participant->ratingadjustment > 0 ? '+' : '' }}{{ $participant->ratingadjustment }}
                                     </span>
                                 </div>
                                 <div class="col-md-2 col-sm-4">
