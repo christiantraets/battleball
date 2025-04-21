@@ -24,7 +24,7 @@
             <div class="d-grid mt-2">
                 <a href="{{ route('player.stats', $player->name) }}" class="btn btn-outline-dark btn-lg mb-3" type="button">{{ __('View more statistics') }}</a>
             </div>
-            <div class="card white mb-3">
+            <div class="card yellow mb-3">
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Ranked history') }}</h4>
                     <div class="d-flex flex-column">
@@ -37,7 +37,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card white mb-3">
+            <div class="card yellow mb-3">
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
                     <div class="d-flex flex-column">
@@ -56,7 +56,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card white mb-3">
+            <div class="card yellow mb-3">
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Frequently Played With') }}</h4>
                     <div class="d-flex flex-column">
@@ -71,7 +71,7 @@
             </div>
         </div>
         <div class="col-md-9">
-            <div class="card yellow">
+            <div class="card white">
                 <div class="card-body">
                     @if($player->games->isEmpty())
                         <div class="col-md-12">

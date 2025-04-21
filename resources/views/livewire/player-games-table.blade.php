@@ -44,7 +44,7 @@
             @endphp
 
             <div class="col-12 mb-3">
-                <div class="card {{ $isCorrection ? 'blue' : 'whiteyellow' }}">
+                <div class="card {{ $isCorrection ? 'blue' : 'white' }}">
                     <div class="card-body {{ $isCorrection ? 'text-white' : '' }}">
                         @if($isCorrection)
                             <div class="d-flex justify-content-between">
@@ -53,7 +53,7 @@
                             </div>
                             <p class="mt-2">
                                 {{ __('Adjustment') }}:
-                                <strong class="{{ $game->participants[0]->ratingadjustment > 0 ? 'text-success' : 'text-danger' }}">
+                                <strong class="text-white">
                                     {{ $game->participants[0]->ratingadjustment > 0 ? '+' : '' }}{{ $game->participants[0]->ratingadjustment }}
                                 </strong>
                             </p>
@@ -93,63 +93,56 @@
 
                             {{-- Samenvatting --}}
                             <div class="collapse mt-3" id="matchDetails{{ $game->id }}">
-                                <div class="card white-matches p-3">
-                                    <div class="row">
-                                        @foreach($game->teams as $team)
-                                            @php
-                                                $teamNames = ['Red Team', 'Blue Team', 'Yellow Team', 'Green Team'];
-                                                $teamImages = ['RedBouncer.png', 'BlueBouncer.png', 'YellowBouncer.png', 'GreenBouncer.png'];
-                                                $name = $teamNames[$team->teamid] ?? 'Team';
-                                                $img = $teamImages[$team->teamid] ?? '';
-                                            @endphp
+                                <div class="row">
+                                    @foreach($game->teams as $team)
+                                        @php
+                                            $teamNames = ['Red Team', 'Blue Team', 'Yellow Team', 'Green Team'];
+                                            $teamImages = ['RedBouncer.png', 'BlueBouncer.png', 'YellowBouncer.png', 'GreenBouncer.png'];
+                                            $name = $teamNames[$team->teamid] ?? 'Team';
+                                            $img = $teamImages[$team->teamid] ?? '';
+                                        @endphp
 
-                                            <div class="col-md-6 mb-3">
-                                                <div class="team-section h-100">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card whiteyellow h-100">
+                                                <div class="card-body">
                                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                                         <div class="d-flex align-items-center">
                                                             <img src="{{ asset('assets/images/' . $img) }}" class="img-fluid" style="max-height: 30px;">
                                                             <h6 class="m-0 ms-2">{{ $name }}</h6>
                                                             @if($team->win)
-                                                                <span class="badge bg-success ms-2">Winner</span>
+                                                                <span class="badge bg-success ms-2">{{ __('Winner') }}</span>
                                                             @endif
                                                         </div>
-                                                        <div>
-                                                            <span class="badge bg-black">Score: {{ $team->score }}</span>
-                                                        </div>
+                                                        <span class="badge bg-dark">{{ __('Score') }}: {{ $team->score }}</span>
                                                     </div>
 
-                                                    <div class="table-responsive">
-                                                        <table class="table table-sm table-borderless table-striped mb-0">
-                                                            <thead>
-                                                            <tr>
-                                                                <th>Player</th>
-                                                                <th class="text-center">Game Score</th>
-                                                                <th class="text-center">ELO</th>
-                                                            </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                            @foreach($team->participants as $participant)
-                                                                <tr>
-                                                                    <td>{{ $participant->player->name }}</td>
-                                                                    <td class="text-center">{{ $participant->gamescore }}</td>
-                                                                    <td class="text-center">
-                                                                        @if($participant->ratingadjustment)
-                                                                            <span class="{{ $participant->ratingadjustment > 0 ? 'text-success' : 'text-danger' }}">
-                                                                                    {{ $participant->ratingadjustment > 0 ? '+' : '' }}{{ $participant->ratingadjustment }}
-                                                                                </span>
-                                                                        @else
-                                                                            -
-                                                                        @endif
-                                                                    </td>
-                                                                </tr>
-                                                            @endforeach
-                                                            </tbody>
-                                                        </table>
+                                                    <!-- Header -->
+                                                    <div class="d-flex fw-bold py-1 border-bottom small text-muted">
+                                                        <div class="flex-grow-1">{{ __('Player') }}</div>
+                                                        <div style="width: 100px;" class="text-center">{{ __('Game Score') }}</div>
+                                                        <div style="width: 100px;" class="text-center">{{ __('ELO') }}</div>
                                                     </div>
+
+                                                    <!-- Spelers -->
+                                                    @foreach($team->participants as $participant)
+                                                        <div class="d-flex py-1 border-bottom">
+                                                            <div class="flex-grow-1">{{ $participant->player->name }}</div>
+                                                            <div style="width: 100px;" class="text-center">{{ $participant->gamescore }}</div>
+                                                            <div style="width: 100px;" class="text-center">
+                                                                @if($participant->ratingadjustment)
+                                                                    <span class="{{ $participant->ratingadjustment > 0 ? 'text-success' : 'text-danger' }}">
+                                            {{ $participant->ratingadjustment > 0 ? '+' : '' }}{{ $participant->ratingadjustment }}
+                                        </span>
+                                                                @else
+                                                                    -
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
                                                 </div>
                                             </div>
-                                        @endforeach
-                                    </div>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         @endif

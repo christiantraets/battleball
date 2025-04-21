@@ -353,15 +353,6 @@ footer {
 
 }
 
-/* Aangepaste striped tabel stijl */
-.custom-striped-table > tbody > tr:nth-of-type(odd) > * {
-    background-color: rgba(0, 0, 0, 0.05);
-}
-
-.custom-striped-table > tbody > tr:nth-of-type(even) > * {
-    background-color: transparent;
-}
-
 
 
 
