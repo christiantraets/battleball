@@ -83,7 +83,6 @@
                                     {!! $game->ranked ? '<span class="badge text-bg-warning">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
                                 </div>
                                 <div class="col-md-2 col-sm-4 d-flex align-items-start justify-content-end gap-2 mt-2 mt-md-0">
-                                    <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm">{{ __('View') }}</a>
                                     <button class="btn btn-outline-dark btn-sm" type="button"
                                             data-bs-toggle="collapse"
                                             data-bs-target="#matchDetails{{ $game->id }}"
@@ -91,6 +90,7 @@
                                             aria-controls="matchDetails{{ $game->id }}">
                                         {{ __('Summary') }}
                                     </button>
+                                    <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm">{{ __('View') }}</a>
                                 </div>
                             </div>
 
