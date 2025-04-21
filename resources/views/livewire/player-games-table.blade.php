@@ -77,7 +77,7 @@
                                 </div>
                                 <div class="col-md-2 col-sm-4">
                                     <strong>{{ __('Ranked') }}:</strong><br>
-                                    {!! $game->ranked ? '<span class="badge text-bg-danger">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
+                                    {!! $game->ranked ? '<span class="badge text-bg-success">Yes</span>' : '<span class="badge text-bg-secondary">No</span>' !!}
                                 </div>
                                 <div class="col-md-2 col-sm-4 d-flex align-items-start justify-content-end gap-2 mt-2 mt-md-0">
                                     <button class="btn btn-outline-dark btn-sm" type="button"
