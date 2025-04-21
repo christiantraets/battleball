@@ -119,7 +119,7 @@ class PlayerGamesTable extends Component
         $combined = $eloCorrections->merge($games)->sortByDesc('creation')->values();
 
         // Handmatige paginering
-        $perPage = 15;
+        $perPage = 10;
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $currentItems = $combined->slice(($currentPage - 1) * $perPage, $perPage)->values();
 

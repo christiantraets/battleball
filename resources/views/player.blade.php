@@ -82,9 +82,7 @@
                             </div>
                         </div>
                     @else
-                        <div class="table-responsive">
-                            <livewire:player-games-table :playerId="$player->id" lazy />
-                        </div>
+                        <livewire:player-games-table :playerId="$player->id" lazy />
                     @endif
                 </div>
             </div>
