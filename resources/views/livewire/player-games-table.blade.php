@@ -32,8 +32,7 @@
         </div>
     @endif
 
-    {{-- LAAD INDICATOR --}}
-    <div wire:loading.class="loading-overlay-active" wire:target="refreshData" class="loading-overlay">
+    <div wire:loading.class="loading-overlay-active" wire:target="refreshData,page" class="loading-overlay">
         <img src="assets/images/progress_habbos.gif" alt="Loading" style="width: 100px;">
     </div>
 
@@ -45,8 +44,8 @@
             @endphp
 
             <div class="col-12 mb-3">
-                <div class="card {{ $isCorrection ? 'yellow' : 'blue' }}">
-                    <div class="card-body {{ $isCorrection ? '' : 'text-white' }}">
+                <div class="card {{ $isCorrection ? 'blue' : 'whiteyellow' }}">
+                    <div class="card-body {{ $isCorrection ? 'text-white' : '' }}">
                         @if($isCorrection)
                             <div class="d-flex justify-content-between">
                                 <h5 class="mb-0">{{ __('ELO Correction') }}</h5>
@@ -70,9 +69,7 @@
                                 </div>
                                 <div class="col-md-2 col-sm-4">
                                     <strong>{{ __('ELO') }}:</strong><br>
-                                    <span class="text-white">
-                                        {{ $participant->ratingadjustment > 0 ? '+' : '' }}{{ $participant->ratingadjustment }}
-                                    </span>
+                                    {{ $participant->ratingadjustment > 0 ? '+' : '' }}{{ $participant->ratingadjustment }}
                                 </div>
                                 <div class="col-md-2 col-sm-4">
                                     <strong>{{ __('Duration') }}:</strong><br>
