@@ -431,6 +431,8 @@ class Player extends Model
 
         $wins = $participants->filter(fn ($participant) => $participant->team && $participant->team->win)->count();
 
+        $adjustments = $participants->pluck('ratingadjustment')->filter();
+
         return [
             'total_games' => $gamesPlayed,
             'total_score' => $participants->sum('gamescore'),
@@ -444,6 +446,11 @@ class Player extends Model
             'lowest_elo' => $participants->whereNotNull('ratingadjustment')->min('ratingadjustment')
                 ? 1000 + $participants->whereNotNull('ratingadjustment')->min('ratingadjustment')
                 : null,
+            'average_ratingadjustment' => $adjustments->isNotEmpty()
+                ? round($adjustments->avg(), 2)
+                : null,
+            'highest_ratingadjustment' => $adjustments->max(),
+            'lowest_ratingadjustment' => $adjustments->min(),
             'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
             'highest_score' => $participants->max('gamescore'),
             'lowest_score' => $participants->min('gamescore'),
