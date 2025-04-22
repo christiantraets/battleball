@@ -278,7 +278,9 @@ class Player extends Model
 
     public function getWinsAttribute()
     {
-        return $this->participants()->where('playerplacement', 1)->count();
+        return $this->participants()
+            ->whereHas('team', fn ($q) => $q->where('win', true))
+            ->count();
     }
 
     public function getRankedWinsAttribute()
