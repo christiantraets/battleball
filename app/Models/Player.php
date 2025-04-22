@@ -51,7 +51,9 @@ class Player extends Model
 
     public function getTotalGamesAttribute(): int
     {
-        return $this->participants()->count();
+        return $this->participants()
+            ->whereHas('game', fn ($q) => $q->whereNull('deleted_at'))
+            ->count();
     }
 
     public function getTotalRankedGamesAttribute(): int
