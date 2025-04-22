@@ -388,18 +388,12 @@ class Player extends Model
                 $query->where('ranked', true)
                     ->whereBetween('creation', [$startMs, $endMs]);
             })
-            ->with(['game.teams.players']) // belangrijk: eager load teams & players
+            ->with(['game', 'team']) // ← team is belangrijk voor win check
             ->get();
 
         $gamesPlayed = $participants->count();
 
-        // ✅ Wins op basis van: speler zit in team waar win = true
-        $wins = $participants->filter(function ($participant) {
-            return $participant->game
-                && $participant->game->teams->contains(function ($team) use ($participant) {
-                    return $team->win && $team->players->contains('id', $participant->player_id);
-                });
-        })->count();
+        $wins = $participants->filter(fn ($participant) => $participant->team && $participant->team->win)->count();
 
         return [
             'total_games' => $gamesPlayed,

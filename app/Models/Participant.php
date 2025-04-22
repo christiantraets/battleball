@@ -24,4 +24,9 @@ class Participant extends Model
         return $this->belongsTo(Game::class);
     }
 
+    public function team()
+    {
+        return $this->belongsTo(Team::class);
+    }
+
 }
