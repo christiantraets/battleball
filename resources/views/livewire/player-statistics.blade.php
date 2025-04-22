@@ -266,6 +266,43 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-4 mb-3">
+            <div class="card white text-center">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <span class="h2 font-weight-bold mb-0">{{ $rankedStats['average_elo'] ?? '-' }}</span>
+                            <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Average ELO') }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card white text-center">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <span class="h2 font-weight-bold mb-0">{{ $rankedStats['highest_elo'] ?? '-' }}</span>
+                            <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Highest ELO') }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card white text-center">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
+                            <span class="h2 font-weight-bold mb-0">{{ $rankedStats['lowest_elo'] ?? '-' }}</span>
+                            <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Lowest ELO') }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
     <div class="row">
         <div class="col-md-12 mb-3">

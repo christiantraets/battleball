@@ -435,6 +435,15 @@ class Player extends Model
             'total_games' => $gamesPlayed,
             'total_score' => $participants->sum('gamescore'),
             'total_elo' => $this->getEloForTournament($tournament->id),
+            'average_elo' => $participants->whereNotNull('ratingadjustment')->avg('ratingadjustment')
+                ? round(1000 + $participants->whereNotNull('ratingadjustment')->avg('ratingadjustment'), 2)
+                : null,
+            'highest_elo' => $participants->whereNotNull('ratingadjustment')->max('ratingadjustment')
+                ? 1000 + $participants->whereNotNull('ratingadjustment')->max('ratingadjustment')
+                : null,
+            'lowest_elo' => $participants->whereNotNull('ratingadjustment')->min('ratingadjustment')
+                ? 1000 + $participants->whereNotNull('ratingadjustment')->min('ratingadjustment')
+                : null,
             'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
             'highest_score' => $participants->max('gamescore'),
             'lowest_score' => $participants->min('gamescore'),
