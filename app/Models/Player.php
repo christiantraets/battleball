@@ -392,11 +392,15 @@ class Player extends Model
             ->get();
 
         $gamesPlayed = $participants->count();
-        $wins = $participants->where('playerplacement', 1)->count();
+        $wins = $participants->where('playerplacement', 0)->count();
+
+        // Pak de elo rating van alle games inclusief de statCorrections
+        $elo = $participants->sum('ratingadjustment') + $participants->sum(fn ($p) => optional($p->game)->elo ?? 0);
 
         return [
             'total_games' => $gamesPlayed,
             'total_score' => $participants->sum('gamescore'),
+            'total_elo' => $elo,
             'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
             'highest_score' => $participants->max('gamescore'),
             'lowest_score' => $participants->min('gamescore'),
