@@ -431,17 +431,38 @@ class Player extends Model
 
         $wins = $participants->filter(fn ($participant) => $participant->team && $participant->team->win)->count();
 
-        $adjustments = $participants->pluck('ratingadjustment')->filter();
+        $eloAdjustments = $participants->pluck('ratingadjustment')->filter();
+
+        $averageElo = $eloAdjustments->isNotEmpty()
+            ? round(1000 + $eloAdjustments->avg(), 2)
+            : 1000;
+
+        $highestElo = $eloAdjustments->isNotEmpty()
+            ? 1000 + $eloAdjustments->max()
+            : 1000;
+
+        $lowestElo = $eloAdjustments->isNotEmpty()
+            ? 1000 + $eloAdjustments->min()
+            : 1000;
 
         return [
             'total_games' => $gamesPlayed,
             'total_score' => $participants->sum('gamescore'),
             'total_elo' => $this->getEloForTournament($tournament->id),
+            'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
             'highest_score' => $participants->max('gamescore'),
             'lowest_score' => $participants->min('gamescore'),
             'total_duration' => $this->formatDuration($participants->sum(fn ($p) => optional($p->game)->duration ?? 0)),
             'wins' => $wins,
             'winratio' => $gamesPlayed > 0 ? round($wins / $gamesPlayed * 100, 2) : 0,
+
+            // ✨ Nieuw
+            'average_elo' => $averageElo,
+            'highest_elo' => $highestElo,
+            'lowest_elo' => $lowestElo,
+
+            // Eventueel als je eerder toevoegde:
+            'frequently_played_with' => $this->getFrequentlyPlayedWithInTournament($tournament),
         ];
     }
 
