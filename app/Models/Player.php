@@ -386,21 +386,25 @@ class Player extends Model
         $participants = $this->participants()
             ->whereHas('game', function ($query) use ($startMs, $endMs) {
                 $query->where('ranked', true)
-                    ->whereBetween('creation', [$startMs, $endMs]); // LET OP: creation in ms
+                    ->whereBetween('creation', [$startMs, $endMs]);
             })
-            ->with('game')
+            ->with(['game.teams.players']) // belangrijk: eager load teams & players
             ->get();
 
         $gamesPlayed = $participants->count();
-        $wins = $participants->where('playerplacement', 0)->count();
 
-        // Pak de elo rating van alle games inclusief de statCorrections
-        $elo = $participants->sum('ratingadjustment') + $participants->sum(fn ($p) => optional($p->game)->elo ?? 0) + 1000;
+        // ✅ Wins op basis van: speler zit in team waar win = true
+        $wins = $participants->filter(function ($participant) {
+            return $participant->game
+                && $participant->game->teams->contains(function ($team) use ($participant) {
+                    return $team->win && $team->players->contains('id', $participant->player_id);
+                });
+        })->count();
 
         return [
             'total_games' => $gamesPlayed,
             'total_score' => $participants->sum('gamescore'),
-            'total_elo' => $elo,
+            'total_elo' => $this->getEloForTournament($tournament->id),
             'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
             'highest_score' => $participants->max('gamescore'),
             'lowest_score' => $participants->min('gamescore'),
@@ -408,7 +412,7 @@ class Player extends Model
             'wins' => $wins,
             'winratio' => $gamesPlayed > 0 ? round($wins / $gamesPlayed * 100, 2) : 0,
         ];
-
     }
+
 
 }
