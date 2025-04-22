@@ -187,6 +187,18 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col">
+                            <span class="h2 font-weight-bold mb-0">{{ $rankedStats['total_elo'] ?? '-' }}</span>
+                            <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Total ELO') }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card white text-center">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col">
                             <span class="h2 font-weight-bold mb-0">{{ $rankedStats['average_score'] ?? '-' }}</span>
                             <h5 class="card-title text-uppercase text-muted mb-0">{{ __('Average score') }}</h5>
                         </div>
