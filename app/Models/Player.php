@@ -41,7 +41,6 @@ class Player extends Model
         return $this->hasMany(PlayerStatCorrection::class);
     }
 
-    // Scope for filtering ranked games
     public function scopeRankedParticipants($query)
     {
         return $query->whereHas('game', function ($query) {
@@ -82,6 +81,11 @@ class Player extends Model
     public function getTotalRankedScoreAttribute(): int
     {
         return $this->getTotalScoreAttribute();
+    }
+
+    public function getTotalGamescoreAttribute(): int
+    {
+        return $this->participants()->sum('gamescore');
     }
 
     public function getTotalDurationAttribute(): string

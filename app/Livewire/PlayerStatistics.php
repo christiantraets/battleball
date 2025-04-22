@@ -58,7 +58,7 @@ class PlayerStatistics extends Component
 
             // General stats (zoals in originele Blade)
             'totalGames' => $this->player->total_games,
-            'totalScore' => $this->player->total_score,
+            'totalScore' => $this->player->total_gamescore,
             'averageScore' => $this->player->average_score,
             'totalDuration' => $this->player->total_duration,
             'highestScore' => $this->player->highest_score,
