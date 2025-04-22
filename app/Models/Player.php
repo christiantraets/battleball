@@ -375,4 +375,35 @@ class Player extends Model
             ->where('tournament_id', $tournamentId)
             ->sum('value');
     }
+
+    public function getRankedStatisticsForTournament(Tournament $tournament): array
+    {
+        $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
+        $endMs = $tournament->end_date
+            ? Carbon::parse($tournament->end_date)->endOfDay()->timestamp * 1000
+            : now()->endOfDay()->timestamp * 1000;
+
+        $participants = $this->participants()
+            ->whereHas('game', function ($query) use ($startMs, $endMs) {
+                $query->where('ranked', true)
+                    ->whereBetween('creation', [$startMs, $endMs]); // LET OP: creation in ms
+            })
+            ->with('game')
+            ->get();
+
+        $gamesPlayed = $participants->count();
+        $wins = $participants->where('playerplacement', 1)->count();
+
+        return [
+            'total_games' => $gamesPlayed,
+            'total_score' => $participants->sum('gamescore'),
+            'average_score' => $gamesPlayed > 0 ? round($participants->avg('gamescore')) : 0,
+            'highest_score' => $participants->max('gamescore'),
+            'lowest_score' => $participants->min('gamescore'),
+            'total_duration' => $participants->sum(fn ($p) => optional($p->game)->duration ?? 0),
+            'wins' => $wins,
+            'winratio' => $gamesPlayed > 0 ? round($wins / $gamesPlayed * 100, 2) : 0,
+        ];
+    }
+
 }
