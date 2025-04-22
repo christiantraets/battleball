@@ -267,4 +267,26 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-12 mb-3">
+            <div class="card white mb-3">
+                <div class="card-body">
+                    <h4 class="card-title">{{ __('Frequently Played With (Season)') }}</h4>
+                    <div class="d-flex flex-column">
+                        @if($rankedStats['frequently_played_with'] === null)
+                            <div class="text-center">
+                                <p>{{ __('No data available') }}</p>
+                            </div>
+                        @endif
+                        @foreach($rankedStats['frequently_played_with'] ?? [] as $player)
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ $player->name }}</span>
+                                <span>{{ $player->matches_played_together }} games</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

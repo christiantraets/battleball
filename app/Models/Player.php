@@ -128,6 +128,40 @@ class Player extends Model
         return $topPlayers->sortByDesc('matches_played_together')->values();
     }
 
+    public function getFrequentlyPlayedWithInTournament(Tournament $tournament, bool $onlyRanked = true, int $limit = 5)
+    {
+        $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
+        $endMs = $tournament->end_date
+            ? Carbon::parse($tournament->end_date)->endOfDay()->timestamp * 1000
+            : now()->endOfDay()->timestamp * 1000;
+
+        $query = DB::table('participants as p1')
+            ->join('participants as p2', 'p1.game_id', '=', 'p2.game_id')
+            ->join('games', 'p1.game_id', '=', 'games.id')
+            ->where('p1.player_id', $this->id)
+            ->where('p2.player_id', '!=', $this->id)
+            ->whereBetween('games.creation', [$startMs, $endMs]);
+
+        if ($onlyRanked) {
+            $query->where('games.ranked', true);
+        }
+
+        $playerCounts = $query
+            ->select('p2.player_id', DB::raw('COUNT(*) as count'))
+            ->groupBy('p2.player_id')
+            ->orderByDesc('count')
+            ->limit($limit)
+            ->get();
+
+        $players = Player::whereIn('id', $playerCounts->pluck('player_id'))->get();
+
+        $players->each(function ($player) use ($playerCounts) {
+            $player->matches_played_together = $playerCounts->firstWhere('player_id', $player->id)->count;
+        });
+
+        return $players->sortByDesc('matches_played_together')->values();
+    }
+
     public function getRankAttribute(): ?int
     {
         // Controleer of er een actief toernooi is

@@ -39,10 +39,16 @@ class PlayerStatistics extends Component
     {
         $tournament = Tournament::find($this->selectedTournamentId);
 
-        return $tournament
-            ? $this->player->getRankedStatisticsForTournament($tournament)
-            : [];
+        if (!$tournament) {
+            return [];
+        }
+
+        $stats = $this->player->getRankedStatisticsForTournament($tournament);
+        $stats['frequently_played_with'] = $this->player->getFrequentlyPlayedWithInTournament($tournament);
+
+        return $stats;
     }
+
 
     public function render()
     {
