@@ -128,7 +128,7 @@ class Player extends Model
         return $topPlayers->sortByDesc('matches_played_together')->values();
     }
 
-    public function getFrequentlyPlayedWithInTournament(Tournament $tournament, bool $onlyRanked = true, int $limit = 5)
+    public function getFrequentlyPlayedWithInTournament(Tournament $tournament, bool $onlyRanked = true, int $limit = 10)
     {
         $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
         $endMs = $tournament->end_date
