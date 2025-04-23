@@ -1,6 +1,6 @@
 @extends('layout.app')
 
-@section('title','Match #'. substr($game->id, 0, 8))
+@section('title','Match #'. substr($game->id, -8))
 
 @section('content')
     <div class="row pt-3">
@@ -9,7 +9,7 @@
                 <img src="{{ $game->map->image }}" class="single card-img-top" alt="{{ $game->map->name }}">
                 <div class="card-body text-white">
                     <div class="d-flex match-info justify-content-between">
-                        <div><strong>Match ID:</strong> #{{ substr($game->id, 0, 8) }}</div>
+                        <div><strong>Match ID:</strong> #{{ substr($game->id, -8) }}</div>
                         <div><strong>Arena:</strong> {{ $game->map->name }}</div>
                         <div><strong>Played at:</strong> {{ \Carbon\Carbon::createFromTimestampMs($game->creation)->format('d-m-Y H:i:s') }}</div>
                         <div><strong>Duration:</strong> {{ \Carbon\Carbon::createFromTimestampMs($game->duration)->format('i:s') }}</div>
