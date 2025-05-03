@@ -8,7 +8,7 @@
     <meta name="robots" content="index, follow">
     <meta name="author" content="Battleball:Rebound">
     <meta name="theme-color" content="#e69e0e">
-    
+
     <title>
         @hasSection('title')
             @yield('title')
@@ -43,7 +43,7 @@
     <link rel="preload" href="css/bootstrap.min.css" as="style">
     <link rel="preload" href="css/custom.css" as="style">
     <link rel="preload" href="js/bootstrap.bundle.min.js" as="script">
-    
+
     <!-- Stylesheets -->
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
     <link href="css/custom.css" rel="stylesheet" type="text/css">
@@ -64,6 +64,21 @@
 {{--                </div>--}}
 {{--            </div>--}}
 {{--        </div>--}}
+        @php
+            $host = request()->getHost();
+        @endphp
+
+        @if (Str::startsWith($host, 'es.') || Str::startsWith($host, 'br.'))
+            <div class="col-md-12 mb-3">
+                <div class="card red">
+                    <div class="card-body text-center">
+                        <p class="card-text">
+                            Want to help translate the website? Join us on our <a href="https://discord.gg/kaJhbEM26g" target="_blank" rel="noopener noreferrer">Discord server</a> and contribute!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
         <div class="col-md-12">
             <div class="card yellow">
                 <div class="card-body">
