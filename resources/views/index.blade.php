@@ -97,7 +97,7 @@
                     <h2 class="card-title">Ready, set, bounce!</h2>
                     <p class="card-text">BattleballRebound.com is a community project for fans of the iconic Habbo Hotel Battleball game. Our mission is to recreate the nostalgic experience for both old fans and new players. On our site, you can view match scores, explore tournament leaderboards, and track your progress on the casual leaderboard.</p>
                     <p class="card-text"><strong>Join Us!</strong>
-                    <p class="card-text">Become part of our growing community, relive the excitement, and connect with other fans. Follow us on <a href="https://discord.gg/fKvMmDmd" target="_blank">Discord</a> for the latest updates and events!</p>
+                    <p class="card-text">Become part of our growing community, relive the excitement, and connect with other fans. Follow us on <a href="https://discord.gg/kaJhbEM26g" target="_blank">Discord</a> for the latest updates and events!</p>
                     <p>"Ready, set, bounce!" -  ICE..Skater</p>
                 </div>
             </div>
