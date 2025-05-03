@@ -4,7 +4,15 @@
 
 @section('content')
     <div class="row pt-3">
-        {{-- Sidebar: badge-info --}}
+
+        <div class="col-md-12 mb-3">
+            <div class="card red">
+                <div class="card-body text-center">
+                    <p class="card-text">We're still working on this part, and data collection is ongoing. Some information may be incomplete.</p>
+                </div>
+            </div>
+        </div>
+
         <div class="col-md-2">
             <div class="card white-matches mb-4 shadow-sm">
                 <div class="card-body text-center">
@@ -30,7 +38,6 @@
             </div>
         </div>
 
-        {{-- Spelerslijst --}}
         <div class="col-md-10">
            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-4">
                 @forelse($badge->players as $player)
