@@ -73,7 +73,7 @@
                 <div class="card red">
                     <div class="card-body text-center">
                         <p class="card-text">
-                            Want to help translate the website? Join us on our <a href="https://discord.gg/kaJhbEM26g" target="_blank" rel="noopener noreferrer">Discord server</a> and contribute!
+                            Want to help translate the website? Join us on our <a href="https://discord.gg/kaJhbEM26g" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-underline">Discord server</a> and contribute!
                         </p>
                     </div>
                 </div>
