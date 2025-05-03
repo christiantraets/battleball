@@ -43,7 +43,7 @@
                 </div>
                 @if($player->memberSince)
                     <div class="card-footer text-center">
-                        <small class="text-white">{{ __('Member since') }}: {{ \Carbon\Carbon::parse($player->memberSince)->format('d-m-Y') }}</small>
+                        <small class="text-white">{{ __('Habbo since') }}: {{ \Carbon\Carbon::parse($player->memberSince)->format('d-m-Y') }}</small>
                     </div>
                 @endif
             </div>
