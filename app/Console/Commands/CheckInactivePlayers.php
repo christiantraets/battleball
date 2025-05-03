@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Badge;
 use Illuminate\Console\Command;
 use App\Models\Player;
 use Illuminate\Http\Client\RequestException;
@@ -29,10 +30,16 @@ class CheckInactivePlayers extends Command
 
                 if ($response->successful()) {
                     $data = $response->json();
+                    // Update last access info + profielgegevens
                     $player->update([
-                        'lastAccessTime' => isset($data['lastAccessTime']) ? Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') : null, // Converteer naar MySQL-formaat
+                        'lastAccessTime' => isset($data['lastAccessTime']) ? Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') : null,
                         'figureString' => $data['figureString'] ?? null,
+                        'motto' => $data['motto'] ?? null,
+                        'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
                     ]);
+
+                    // Verwerk badge
+                    $this->syncBadgeHistory($player, $data);
                     Log::info("Player {$player->id} lastAccessTime and figureString updated.");
                 }
             } catch (RequestException $e) {
@@ -51,4 +58,26 @@ class CheckInactivePlayers extends Command
             usleep(500000); // Wacht 0,5 seconde tussen elke request
         }
     }
+
+    private function syncBadgeHistory(Player $player, array $playerData): void
+    {
+        $badge = $playerData['selectedBadges'][0] ?? null;
+
+        if (!$badge || !isset($badge['code'])) {
+            return;
+        }
+
+        $code = $badge['code'];
+        $name = $badge['name'] ?? null;
+
+        Badge::updateOrCreate(
+            ['code' => $code],
+            ['name' => $name]
+        );
+
+        if (!$player->badges()->where('badge_code', $code)->exists()) {
+            $player->badges()->attach($code);
+        }
+    }
+
 }
