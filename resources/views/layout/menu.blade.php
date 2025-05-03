@@ -21,9 +21,6 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/news">{{ __('News') }}</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/events">{{ __('Events') }}</a>
-                </li>
                 @php
                     $categories = \App\Models\Page::select('category')->distinct()->get();
                 @endphp
@@ -40,6 +37,9 @@
                             @if($category->category == 'website')
                                 <li><a class="dropdown-item" href="/about">{{ __('About & Team') }}</a></li>
                                 <li><a class="dropdown-item" href="https://discord.gg/fKvMmDmd" target="_blank">{{ __('Join Discord') }}</a></li>
+                            @endif
+                            @if($category->category == 'habbo')
+                                <li><a class="dropdown-item" href="/badges">{{ __('Badges') }}</a></li>
                             @endif
                         </ul>
                     </li>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\LeaderboardController;
@@ -37,6 +38,9 @@ Route::get('/arena/{map}', [GameController::class, 'show_by_map'])->name('matche
 
 Route::get('/how-to-play', [PageController::class, 'howToPlay']);
 Route::get('/about', [PageController::class, 'about']);
+
+Route::get('/badges', [BadgeController::class, 'index'])->name('badges.index');
+Route::get('/badges/{code}', [BadgeController::class, 'show'])->name('badges.show');
 
 Route::get('/servertime', [PageController::class, 'serverTime'])->name('servertime');
 

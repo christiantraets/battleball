@@ -31,15 +31,13 @@
 
                             {{-- Historische badges --}}
                             @if($player->badges->count() > 0)
-                                <div class="mt-3">
-                                    <div class="d-flex flex-wrap justify-content-center ">
-                                        @foreach($player->badges as $badge)
-                                            <img src="{{ asset('assets/badges/'. $badge->image) }}"
-                                                 alt="{{ $badge->name }}"
-                                                 title="{{ $badge->name }}"
-                                                 >
-                                        @endforeach
-                                    </div>
+                                <div class="d-flex flex-wrap justify-content-center ">
+                                    @foreach($player->badges as $badge)
+                                        <img src="{{ asset('assets/badges/'. $badge->image) }}"
+                                             alt="{{ $badge->name }}"
+                                             title="{{ $badge->name }}"
+                                             >
+                                    @endforeach
                                 </div>
                             @endif
 

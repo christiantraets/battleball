@@ -1,0 +1,38 @@
+@extends('layout.app')
+
+@section('title', 'Badges')
+
+@section('content')
+    <div class="row pt-3">
+        {{-- Titelcard --}}
+        <div class="col-12">
+            <div class="card white-matches shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="mb-0">Alle badges</h3>
+                </div>
+            </div>
+        </div>
+
+        {{-- Badges grid in aparte col-12 --}}
+        <div class="col-12">
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-4">
+                @foreach($badges as $badge)
+                    <div class="col">
+                        <div class="card white-matches text-center h-100 shadow-sm">
+                            <div class="card-body">
+                                <a href="{{ route('badges.show', $badge->code) }}" class="text-decoration-none text-dark">
+                                    <img src="{{ asset('assets/badges/' . $badge->image) }}"
+                                         alt="{{ $badge->name }}"
+                                         title="{{ $badge->name }}"
+                                         style="height: 64px;">
+                                    <h6 class="mt-2 mb-0">{{ $badge->name ?? $badge->code }}</h6>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+@endsection
