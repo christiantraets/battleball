@@ -45,7 +45,7 @@
                         <div class="card white-matches text-center shadow-sm h-100">
                             <div class="card-body">
                                 <a href="{{ route('player.show', ['name' => urlencode($player->name)]) }}" class="text-decoration-none text-dark">
-                                    <img src="https://www.habbo.com/habbo-imaging/avatarimage?figure={{ $player->figureString }}&direction=2&head_direction=2&size=m&gesture=sml&format=.gif&action=wav"
+                                    <img src="https://www.habbo.com/habbo-imaging/avatarimage?figure={{ $player->figureString }}&direction=2&head_direction=2&size=m&gesture=sml&format=.gif"
                                          alt="{{ $player->name }}"
                                          style="height: 120px;">
                                     <div class="mt-2 fw-semibold small">{{ $player->name }}</div>
