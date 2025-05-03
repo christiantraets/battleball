@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Hotel;
+use App\Models\Player;
+use App\Models\Badge;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
+
+class PlayerSearchController extends Controller
+{
+    public function form()
+    {
+        return view('player-search'); // i.p.v. 'players.search'
+    }
+
+    public function handle(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|min:2|max:32',
+        ]);
+
+        $ip = $request->ip();
+        $key = 'search_attempts_' . $ip;
+
+        if (Cache::get($key, 0) >= 5) {
+            Log::warning("Rate limit exceeded for IP {$ip}");
+            return redirect()->back()->withErrors([
+                'throttle' => 'Too many attempts. Please try again later.',
+            ]);
+        }
+
+        Cache::put($key, Cache::get($key, 0) + 1, now()->addMinutes(1));
+
+        $name = trim($request->input('name'));
+
+        // 🔄 Stap 1: haal API-data op
+        $url = config('app.hotel_url') . "/api/public/users?name={$name}";
+        $response = Http::get($url);
+
+        if (!$response->successful()) {
+            return redirect()->back()->with('error', 'Habbo not found or profile is private.');
+        }
+
+        $data = $response->json();
+
+        if (!isset($data['name'])) {
+            return redirect()->back()->with('error', 'Invalid response from Habbo API.');
+        }
+
+        // 🔄 Stap 2: zoek bestaande speler of maak nieuw
+        $player = Player::where('name', $data['name'])->first();
+
+        $playerData = [
+            'name' => $data['name'],
+            'habboId' => $data['uniqueId'],
+            'figureString' => $data['figureString'] ?? null,
+            'bouncerPlayerId' => $data['bouncerPlayerId'] ?? null,
+            'hotel_id' => Hotel::where('name', '.com')->first()->id,
+            'lastAccessTime' => isset($data['lastAccessTime']) ? Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+            'memberSince' => isset($data['memberSince']) ? Carbon::parse($data['memberSince'])->format('Y-m-d H:i:s') : null,
+            'motto' => $data['motto'] ?? null,
+            'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
+        ];
+
+        if ($player) {
+            $player->update($playerData);
+        } else {
+            $player = Player::create($playerData);
+        }
+
+        // ✅ Stap 3: verwerk badge
+        $this->syncBadgeHistory($player, $data);
+
+        return redirect()->route('player.show', ['name' => urlencode($player->name)]);
+    }
+
+    private function fetchPlayerDataByName($name)
+    {
+        try {
+            $url = config('app.hotel_url') . "/api/public/users?name={$name}";
+            $response = Http::get($url);
+
+            if ($response->successful() && $data = $response->json()) {
+                return [
+                    'name' => $data['name'],
+                    'habboId' => $data['uniqueId'],
+                    'figureString' => $data['figureString'],
+                    'bouncerPlayerId' => $data['bouncerPlayerId'] ?? null,
+                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                    'lastAccessTime' => isset($data['lastAccessTime']) ? Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                    'memberSince' => isset($data['memberSince']) ? Carbon::parse($data['memberSince'])->format('Y-m-d H:i:s') : null,
+                    'motto' => $data['motto'] ?? null,
+                    'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? [],
+                ];
+            }
+        } catch (\Exception $e) {
+            Log::error("API-fout bij ophalen van speler {$name}: {$e->getMessage()}");
+        }
+
+        return null;
+    }
+
+    private function syncBadgeHistory(Player $player, array $playerData): void
+    {
+        $badge = $playerData['selectedBadges'][0] ?? null;
+
+        if (!$badge || !isset($badge['code'])) {
+            Log::info("No selected badge found for player {$player->name}");
+            return;
+        }
+
+        $code = $badge['code'];
+        $name = $badge['name'] ?? null;
+
+        Badge::updateOrCreate(['code' => $code], ['name' => $name]);
+
+        if (!$player->badges()->where('badge_code', $code)->exists()) {
+            $player->badges()->attach($code);
+        }
+    }
+}

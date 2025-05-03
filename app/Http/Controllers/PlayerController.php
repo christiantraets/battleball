@@ -187,7 +187,10 @@ class PlayerController extends Controller
                 'figureString' => $playerData['figureString'],
                 'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
+                'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                'motto' => $playerData['motto'] ?? null,
+                'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,
+                'memberSince' => isset($playerData['memberSince']) ? Carbon::parse($playerData['memberSince'])->format('Y-m-d H:i:s') : null,
             ]);
         }
 
@@ -231,6 +234,7 @@ class PlayerController extends Controller
 
                 $player->update([
                     'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                    'memberSince' => isset($playerData['memberSince']) ? Carbon::parse($playerData['memberSince'])->format('Y-m-d H:i:s') : null,
                     'figureString' => $playerData['figureString'] ?? null,
                     'motto' => $playerData['motto'] ?? null,
                     'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,

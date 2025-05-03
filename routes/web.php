@@ -8,6 +8,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\PlayerSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ParticipantController::class, 'top5']);
@@ -41,6 +42,11 @@ Route::get('/about', [PageController::class, 'about']);
 
 Route::get('/badges', [BadgeController::class, 'index'])->name('badges.index');
 Route::get('/badges/{code}', [BadgeController::class, 'show'])->name('badges.show');
+
+Route::get('/habbo-info', [PlayerSearchController::class, 'form'])->name('player.search.form');
+Route::post('/habbo-info', [PlayerSearchController::class, 'handle'])
+    ->middleware('throttle:5,1') // max 5 per minuut per IP
+    ->name('player.search.handle');
 
 Route::get('/servertime', [PageController::class, 'serverTime'])->name('servertime');
 
