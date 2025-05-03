@@ -39,7 +39,7 @@
                                 <li><a class="dropdown-item" href="https://discord.gg/fKvMmDmd" target="_blank">{{ __('Join Discord') }}</a></li>
                             @endif
                             @if($category->category == 'habbo')
-                                <li><a class="dropdown-item" href="/player-search">{{ __('Habbo Info') }}</a></li>
+                                <li><a class="dropdown-item" href="/habbo-info">{{ __('Habbo Info') }}</a></li>
                                 <li><a class="dropdown-item" href="/badges">{{ __('Badges') }}</a></li>
                             @endif
                         </ul>
