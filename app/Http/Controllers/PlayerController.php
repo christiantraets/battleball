@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\FetchMatchDataJob;
+use App\Models\Badge;
 use App\Models\Game;
 use App\Models\Hotel;
 use App\Models\Map;
@@ -55,6 +56,7 @@ class PlayerController extends Controller
                 } else {
                     $player = Player::create($playerData);
                 }
+                $this->syncBadgeHistory($player, $playerData);
             } else {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
@@ -82,6 +84,7 @@ class PlayerController extends Controller
                     } else {
                         $player = Player::create($playerData);
                     }
+                    $this->syncBadgeHistory($player, $playerData);
                 } else {
                     return redirect()->back()->with('error', 'Speler niet gevonden.');
                 }
@@ -156,7 +159,9 @@ class PlayerController extends Controller
                     'figureString' => $playerData['figureString'],
                     'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
                     'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
+                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                    'motto' => $playerData['motto'] ?? null,
+                    'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null, // voeg dit toe
                 ];
             }
 
@@ -227,7 +232,10 @@ class PlayerController extends Controller
                 $player->update([
                     'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
                     'figureString' => $playerData['figureString'] ?? null,
+                    'motto' => $playerData['motto'] ?? null,
+                    'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,
                 ]);
+                $this->syncBadgeHistory($player, $playerData);
             } else {
                 Log::warning("API-aanroep mislukt voor speler {$player->id}: {$response->status()} - {$response->body()}");
             }
@@ -235,6 +243,29 @@ class PlayerController extends Controller
             Log::error("Fout bij het bijwerken van lastAccessTime voor speler {$player->id}: {$e->getMessage()}");
             // Gooi de fout door zodat deze kan worden afgehandeld door de aanroepende methode
             throw $e;
+        }
+    }
+
+    private function syncBadgeHistory(Player $player, array $playerData): void
+    {
+        $badge = $playerData['selectedBadges'][0] ?? null;
+
+        if (!$badge || !isset($badge['code'])) {
+            return;
+        }
+
+        $code = $badge['code'];
+        $name = $badge['name'] ?? null;
+
+        // Badge aanmaken of bijwerken
+        Badge::updateOrCreate(
+            ['code' => $code],
+            ['name' => $name]
+        );
+
+        // Relatie met speler bewaren als nog niet bestaat
+        if (!$player->badges()->where('badge_code', $code)->exists()) {
+            $player->badges()->attach($code);
         }
     }
 

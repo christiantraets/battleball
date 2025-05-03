@@ -41,6 +41,16 @@ class Player extends Model
         return $this->hasMany(PlayerStatCorrection::class);
     }
 
+    public function badges(): BelongsToMany
+    {
+        return $this->belongsToMany(Badge::class, 'player_badges', 'player_id', 'badge_code');
+    }
+
+    public function selectedBadge(): BelongsTo
+    {
+        return $this->belongsTo(Badge::class, 'selected_badge_code', 'code');
+    }
+
     public function scopeRankedParticipants($query)
     {
         return $query->whereHas('game', function ($query) {
