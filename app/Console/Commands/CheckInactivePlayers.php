@@ -40,7 +40,7 @@ class CheckInactivePlayers extends Command
 
                     // Verwerk badge
                     $this->syncBadgeHistory($player, $data);
-                    Log::info("Player {$player->id} lastAccessTime and figureString updated.");
+                    Log::info("Player {$player->id} lastAccessTime and Playerinfo updated.");
                 }
             } catch (RequestException $e) {
                 // Afvangen van specifieke HTTP-fouten
