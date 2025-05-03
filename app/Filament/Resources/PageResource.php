@@ -30,6 +30,7 @@ class PageResource extends Resource
                 Forms\Components\Select::make('category')->options([
                     'battleball' => 'Battleball',
                     'website' => 'Website',
+                    'habbo' => 'Habbo',
                 ])->required(),
                 TinyEditor::make('content')->required()->columnSpan('full'),
                 Forms\Components\Toggle::make('is_published'),
