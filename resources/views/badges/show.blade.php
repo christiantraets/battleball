@@ -27,7 +27,7 @@
                 </div>
                 <div class="card-footer text-center">
                     <small class="text-muted">
-                        {{ $badge->players->count() }} player{{ $badge->players->count() === 1 ? '' : 's' }}
+                        {{ $badge->players_count }} player{{ $badge->players_count === 1 ? '' : 's' }}
                     </small>
                 </div>
             </div>

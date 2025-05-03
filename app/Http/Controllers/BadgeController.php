@@ -17,7 +17,7 @@ class BadgeController extends Controller
 
     public function show(string $code)
     {
-        $badge = Badge::with('players')->findOrFail($code);
+        $badge = Badge::with('players')->withCount('players')->where('code', $code)->firstOrFail();
         return view('badges.show', compact('badge'));
     }
 }
