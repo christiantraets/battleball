@@ -54,7 +54,7 @@
                         </div>
                     </div>
                 @empty
-                    <p class="text-muted">Nog geen spelers gevonden met deze badge.</p>
+                    <p class="text-muted">No players found with this badge.</p>
                 @endforelse
             </div>
         </div>
