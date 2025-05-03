@@ -4,16 +4,14 @@
 
 @section('content')
     <div class="row pt-3">
-        {{-- Titelcard --}}
         <div class="col-12">
             <div class="card white-matches shadow-sm mb-4">
                 <div class="card-body">
-                    <h3 class="mb-0">Alle badges</h3>
+                    <h3 class="mb-0">All badges</h3>
                 </div>
             </div>
         </div>
 
-        {{-- Badges grid in aparte col-12 --}}
         <div class="col-12">
             <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-4">
                 @foreach($badges as $badge)
@@ -28,11 +26,15 @@
                                     <h6 class="mt-2 mb-0">{{ $badge->name ?? $badge->code }}</h6>
                                 </a>
                             </div>
+                            <div class="card-footer">
+                                <small class="text-muted">
+                                    {{ $badge->players_count }} player{{ $badge->players_count === 1 ? '' : 's' }}
+                                </small>
+                            </div>
                         </div>
                     </div>
                 @endforeach
             </div>
         </div>
     </div>
-
 @endsection

@@ -9,7 +9,9 @@ class BadgeController extends Controller
 {
     public function index()
     {
-        $badges = Badge::orderBy('name')->get();
+        $badges = Badge::withCount('players')
+            ->orderBy('name')
+            ->get();
         return view('badges.index', compact('badges'));
     }
 
