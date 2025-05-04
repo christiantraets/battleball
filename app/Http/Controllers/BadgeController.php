@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Badge;
-use Illuminate\Support\Facades\DB;
 
 class BadgeController extends Controller
 {
@@ -19,14 +18,13 @@ class BadgeController extends Controller
     {
         $badge = Badge::where('code', $code)->firstOrFail();
 
-        // Haal unieke spelers op via habboId (of name als dat je unieke veld is)
-        $players = $badge->players()
-            ->select('players.*')
-            ->join(DB::raw('(SELECT MIN(id) as id FROM players GROUP BY habboId) as unique_players'), 'players.id', '=', 'unique_players.id')
-            ->orderBy('name')
-            ->get();
+        $players = $badge->players
+            ->unique('habboId')
+            ->sortBy('name');
 
-        return view('badges.show', compact('badge', 'players'));
+        $playersCount = $players->count();
+
+        return view('badges.show', compact('badge', 'players', 'playersCount'));
     }
 
 }
