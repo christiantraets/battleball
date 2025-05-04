@@ -34,7 +34,7 @@
                                         <img src="{{ asset('assets/badges/'. $badge->image) }}"
                                              alt="{{ $badge->name }}"
                                              title="{{ $badge->name }}"
-                                                style="width: auto;"
+                                                style="height: 50px; width: auto;"
                                              >
                                     @endforeach
                                 </div>
