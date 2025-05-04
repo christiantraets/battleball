@@ -40,7 +40,7 @@
 
         <div class="col-md-10">
            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-4">
-                @forelse($badge->players as $player)
+                @forelse($players as $player)
                     <div class="col">
                         <div class="card white-matches text-center shadow-sm h-100">
                             <div class="card-body">
