@@ -17,7 +17,16 @@ class BadgeController extends Controller
 
     public function show(string $code)
     {
-        $badge = Badge::with('players')->withCount('players')->where('code', $code)->firstOrFail();
-        return view('badges.show', compact('badge'));
+        $badge = Badge::where('code', $code)->firstOrFail();
+
+        // Haal unieke spelers op via habboId (of name als dat je unieke veld is)
+        $players = $badge->players()
+            ->select('players.*')
+            ->join(DB::raw('(SELECT MIN(id) as id FROM players GROUP BY habboId) as unique_players'), 'players.id', '=', 'unique_players.id')
+            ->orderBy('name')
+            ->get();
+
+        return view('badges.show', compact('badge', 'players'));
     }
+
 }

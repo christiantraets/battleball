@@ -53,7 +53,11 @@ class PlayerSearchController extends Controller
         }
 
         // 🔄 Stap 2: zoek bestaande speler of maak nieuw
-        $player = Player::where('name', $data['name'])->first();
+        $player = Player::where('habboId', $data['uniqueId'])->first();
+
+        if (!$player) {
+            $player = Player::where('name', $data['name'])->first();
+        }
 
         $playerData = [
             'name' => $data['name'],
