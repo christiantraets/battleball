@@ -29,11 +29,12 @@
                             @endif
                             {{-- Historische badges --}}
                             @if($player->badges->count() > 0)
-                                <div class="d-flex flex-wrap justify-content-center ">
+                                <div class="d-flex flex-wrap justify-content-center">
                                     @foreach($player->badges as $badge)
                                         <img src="{{ asset('assets/badges/'. $badge->image) }}"
                                              alt="{{ $badge->name }}"
                                              title="{{ $badge->name }}"
+                                                style="width: auto;"
                                              >
                                     @endforeach
                                 </div>
