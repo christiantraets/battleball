@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Badge;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BadgeController extends Controller
 {
