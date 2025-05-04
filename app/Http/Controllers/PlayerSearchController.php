@@ -99,7 +99,7 @@ class PlayerSearchController extends Controller
                     'lastAccessTime' => isset($data['lastAccessTime']) ? Carbon::parse($data['lastAccessTime'])->format('Y-m-d H:i:s') : null,
                     'memberSince' => isset($data['memberSince']) ? Carbon::parse($data['memberSince'])->format('Y-m-d H:i:s') : null,
                     'motto' => $data['motto'] ?? null,
-                    'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? [],
+                    'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
                 ];
             }
         } catch (\Exception $e) {
