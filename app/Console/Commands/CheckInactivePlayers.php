@@ -61,22 +61,35 @@ class CheckInactivePlayers extends Command
 
     private function syncBadgeHistory(Player $player, array $playerData): void
     {
-        $badge = $playerData['selectedBadges'][0] ?? null;
-
-        if (!$badge || !isset($badge['code'])) {
+        if (!isset($playerData['selectedBadges']) || !is_array($playerData['selectedBadges'])) {
+            Log::info("Missing or invalid 'selectedBadges' structure for player {$player->name}");
             return;
         }
 
-        $code = $badge['code'];
-        $name = $badge['name'] ?? null;
+        if (empty($playerData['selectedBadges'])) {
+            Log::info("Player {$player->name} has no selected badges");
+            return;
+        }
+
+        $badgeData = $playerData['selectedBadges'][0];
+
+        if (!is_array($badgeData) || !isset($badgeData['code'])) {
+            Log::info("Invalid badge format in 'selectedBadges' for player {$player->name}");
+            return;
+        }
+
+        $code = $badgeData['code'];
+        $name = $badgeData['name'] ?? null;
+        $description = $badgeData['description'] ?? null;
 
         Badge::updateOrCreate(
             ['code' => $code],
-            ['name' => $name]
+            ['name' => $name, 'description' => $description]
         );
 
         if (!$player->badges()->where('badge_code', $code)->exists()) {
             $player->badges()->attach($code);
+            Log::info("Badge {$code} attached to player {$player->name}");
         }
     }
 

@@ -43,23 +43,27 @@ class PlayerController extends Controller
         $player = Player::where('name', $name)->first();
 
         if ($player) {
-            //Check if player had BouncerPlayerId
             if (!$player->bouncerPlayerId) {
                 $this->updateBouncerPlayerId($player, $name);
             }
         } else {
             $playerData = $this->fetchPlayerDataByName($name);
-            if ($playerData) {
-                $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first();
-                if ($player) {
-                    $player->update($playerData);
-                } else {
-                    $player = Player::create($playerData);
-                }
-                $this->syncBadgeHistory($player, $playerData);
-            } else {
+
+            if (!$playerData) {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
+
+            // Zoek op bouncerPlayerId, maar val terug op naam
+            $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first()
+                ?? Player::where('name', $playerData['name'])->first();
+
+            if ($player) {
+                $player->update($playerData);
+            } else {
+                $player = Player::create($playerData);
+            }
+
+            $this->syncBadgeHistory($player, $playerData);
         }
 
         return redirect()->route('player.show', ['name' => urlencode($player->name)]);
@@ -73,29 +77,35 @@ class PlayerController extends Controller
         try {
             $player = Player::where('name', $name)->first();
 
-            if ($player) {
-                $player->load(['games.participants', 'games.teams']);
+            if (!$player) {
+                $playerData = $this->fetchPlayerDataByName($name);
+
+                if (!$playerData) {
+                    return redirect()->back()->with('error', 'Speler niet gevonden.');
+                }
+
+                $player = Player::create($playerData);
+                $this->syncBadgeHistory($player, $playerData);
             } else {
                 $playerData = $this->fetchPlayerDataByName($name);
+
+                if (!$player->bouncerPlayerId && isset($playerData['bouncerPlayerId'])) {
+                    $player->bouncerPlayerId = $playerData['bouncerPlayerId'];
+                    $player->save();
+                }
+
                 if ($playerData) {
-                    $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first();
-                    if ($player) {
-                        $player->update($playerData);
-                    } else {
-                        $player = Player::create($playerData);
-                    }
                     $this->syncBadgeHistory($player, $playerData);
-                } else {
-                    return redirect()->back()->with('error', 'Speler niet gevonden.');
                 }
             }
 
-            // Alleen proberen de lastAccessTime bij te werken als de speler bestaat
-            if ($player && (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1))) {
+            $player->load(['games.participants', 'games.teams']);
+
+            // Optioneel: update lastAccessTime
+            if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
                 try {
                     $this->updateLastAccessTime($player);
                 } catch (\Exception $e) {
-                    // Log de fout maar ga door met het tonen van de speler
                     Log::warning("Kon lastAccessTime niet bijwerken voor speler {$player->id}: {$e->getMessage()}");
                 }
             }
@@ -252,24 +262,35 @@ class PlayerController extends Controller
 
     private function syncBadgeHistory(Player $player, array $playerData): void
     {
-        $badge = $playerData['selectedBadges'][0] ?? null;
-
-        if (!$badge || !isset($badge['code'])) {
+        if (!isset($playerData['selectedBadges']) || !is_array($playerData['selectedBadges'])) {
+            Log::info("Missing or invalid 'selectedBadges' structure for player {$player->name}");
             return;
         }
 
-        $code = $badge['code'];
-        $name = $badge['name'] ?? null;
+        if (empty($playerData['selectedBadges'])) {
+            Log::info("Player {$player->name} has no selected badges");
+            return;
+        }
 
-        // Badge aanmaken of bijwerken
+        $badgeData = $playerData['selectedBadges'][0];
+
+        if (!is_array($badgeData) || !isset($badgeData['code'])) {
+            Log::info("Invalid badge format in 'selectedBadges' for player {$player->name}");
+            return;
+        }
+
+        $code = $badgeData['code'];
+        $name = $badgeData['name'] ?? null;
+        $description = $badgeData['description'] ?? null;
+
         Badge::updateOrCreate(
             ['code' => $code],
-            ['name' => $name]
+            ['name' => $name, 'description' => $description]
         );
 
-        // Relatie met speler bewaren als nog niet bestaat
         if (!$player->badges()->where('badge_code', $code)->exists()) {
             $player->badges()->attach($code);
+            Log::info("Badge {$code} attached to player {$player->name}");
         }
     }
 
