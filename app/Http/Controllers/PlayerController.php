@@ -95,6 +95,7 @@ class PlayerController extends Controller
                 }
 
                 if ($playerData) {
+                    Log::debug("[syncBadgeHistory] Incoming playerData", $playerData);
                     $this->syncBadgeHistory($player, $playerData);
                 }
             }
