@@ -102,12 +102,24 @@ class StoreMatchDataJob implements ShouldQueue
                 }
 
                 foreach ($matchData['info']['participants'] as $participantData) {
-                    $player = Player::firstOrCreate(
-                        ['bouncerPlayerId' => $participantData['gamePlayerId']],
-                        $this->fetchPlayerDataById($participantData['gamePlayerId'])
-                    );
+                    // Probeer eerst lokaal te vinden op bouncerPlayerId
+                    $player = Player::where('bouncerPlayerId', $participantData['gamePlayerId'])->first();
 
-                    $player->update(['lastAccessTime' => Carbon::now()->format('Y-m-d H:i:s')]);
+                    if (!$player) {
+                        // Als niet gevonden, haal spelergegevens op via API
+                        $playerData = $this->fetchPlayerDataById($participantData['gamePlayerId']);
+
+                        // Extra fallback op habboId of name om duplicaten te voorkomen
+                        $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first()
+                            ?? Player::where('habboId', $playerData['habboId'])->first()
+                            ?? Player::where('name', $playerData['name'])->first();
+
+                        if ($player) {
+                            $player->update($playerData);
+                        } else {
+                            $player = Player::create($playerData);
+                        }
+                    }
 
                     Participant::firstOrCreate(
                         [

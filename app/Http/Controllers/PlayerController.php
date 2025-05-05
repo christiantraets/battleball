@@ -12,6 +12,7 @@ use App\Models\Player;
 use App\Models\Team;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -58,9 +59,9 @@ class PlayerController extends Controller
                 ?? Player::where('name', $playerData['name'])->first();
 
             if ($player) {
-                $player->update($playerData);
+                $player->update(Arr::except($playerData, ['selectedBadges']));
             } else {
-                $player = Player::create($playerData);
+                $player = Player::create(Arr::except($playerData, ['selectedBadges']));
             }
 
             $this->syncBadgeHistory($player, $playerData);
@@ -84,7 +85,7 @@ class PlayerController extends Controller
                     return redirect()->back()->with('error', 'Speler niet gevonden.');
                 }
 
-                $player = Player::create($playerData);
+                $player = Player::create(Arr::except($playerData, ['selectedBadges']));
                 $this->syncBadgeHistory($player, $playerData);
             } else {
                 $playerData = $this->fetchPlayerDataByName($name);
