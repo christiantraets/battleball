@@ -52,8 +52,7 @@ class PlayerSearchController extends Controller
             return redirect()->back()->with('error', 'Invalid response from Habbo API.');
         }
 
-        // 🔄 Stap 2: zoek bestaande speler of maak nieuw
-        $player = Player::where('habboId', $data['uniqueId'])->first();
+        $player = Player::where('habboId', $data['habboId'])->first();
 
         if (!$player) {
             $player = Player::where('name', $data['name'])->first();
