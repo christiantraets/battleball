@@ -18,10 +18,7 @@ class BadgeController extends Controller
     {
         $badge = Badge::where('code', $code)->firstOrFail();
 
-        $players = $badge->players
-            ->unique('habboId')
-            ->sortBy('name');
-
+        $players = $badge->players()->orderBy('name')->get();
         $playersCount = $players->count();
 
         return view('badges.show', compact('badge', 'players', 'playersCount'));
