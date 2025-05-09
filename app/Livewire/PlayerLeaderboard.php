@@ -13,6 +13,7 @@ class PlayerLeaderboard extends Component
     public $tournamentId;
     public $tournament;
     public $filterDisqualified = false;
+    public bool $includeCorrections = true;
 
     public function placeholder()
     {
@@ -109,7 +110,9 @@ class PlayerLeaderboard extends Component
                         ->where('type', 'elo')
                         ->sum('value');
 
-                    $participant->total_score += $correction;
+                    if ($this->includeCorrections) {
+                        $participant->total_score += $correction;
+                    }
                 }
 
                 return $participant;

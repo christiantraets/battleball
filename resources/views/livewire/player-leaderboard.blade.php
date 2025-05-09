@@ -18,6 +18,9 @@
                         <button wire:click="toggleFilter" class="btn {{ $filterDisqualified ? 'btn-danger' : 'btn-primary' }}">
                             {{ $filterDisqualified ? 'Show Disqualified Players' : 'Hide Disqualified Players' }}
                         </button>
+                        <button wire:click="$toggle('includeCorrections')" class="btn {{ $includeCorrections ? 'btn-danger' : 'btn-primary' }}">
+                            {{ $includeCorrections ? 'Hide Corrections' : 'Show Corrections' }}
+                        </button>
                     </div>
                 </div>
             </div>
