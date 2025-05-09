@@ -51,34 +51,28 @@ class PlayerLeaderboard extends Component
             return view('livewire.player-leaderboard', ['participants' => collect()]);
         }
 
-        // Bereken de juiste tijdsperiode
         $tournamentStartMs = Carbon::parse($this->tournament->start_date)->timestamp * 1000;
         $tournamentEndMs = $this->tournament->end_date
             ? Carbon::parse($this->tournament->end_date)->timestamp * 1000
             : now()->timestamp * 1000;
 
-        // Controleer of dit het nieuwe seizoen is (met ELO-systeem)
         $isNewSeason = $this->tournament->start_date >= '2025-03-21';
 
-        // Haal het totaal aantal unieke spelers op voor dit toernooi
         $totalPlayers = Participant::whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
             $query->where('ranked', true)
                 ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
         })->distinct('player_id')->count();
 
-        // Haal de spelers op voor het geselecteerde toernooi
         if ($isNewSeason) {
-            // Gebruik het nieuwe ELO-systeem voor ranked games
             $participantsQuery = Participant::with('player')
                 ->select('player_id',
-                    DB::raw('1000 + SUM(participants.ratingadjustment) as total_score'),
+                    DB::raw('SUM(participants.ratingadjustment) as base_adjustment'),
                     DB::raw('COUNT(*) as total_games'))
                 ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
                     $query->where('ranked', true)
                         ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
                 });
         } else {
-            // Gebruik het oude gamescore-systeem voor ranked games
             $participantsQuery = Participant::with('player')
                 ->select('player_id',
                     DB::raw('SUM(gamescore) as total_score'),
@@ -89,30 +83,27 @@ class PlayerLeaderboard extends Component
                 });
         }
 
-        // Filter gediskwalificeerde spelers als de optie is aangevinkt
         if ($this->filterDisqualified) {
             $participantsQuery->whereDoesntHave('player.disqualifications', function ($query) {
                 $query->where('tournament_id', $this->tournamentId);
             });
         }
 
-        // Haal de deelnemers op
         $participants = $participantsQuery
             ->groupBy('player_id')
-            ->orderBy('total_score', 'desc')
-            ->limit(202)
             ->get()
             ->map(function ($participant) use ($isNewSeason) {
                 if ($isNewSeason) {
-                    // Voeg handmatige ELO-correctie toe als aanwezig
-                    $correction = $participant->player->statCorrections()
-                        ->where('tournament_id', $this->tournamentId)
-                        ->where('type', 'elo')
-                        ->sum('value');
+                    $base = 1000 + ($participant->base_adjustment ?? 0);
 
-                    if ($this->includeCorrections) {
-                        $participant->total_score += $correction;
-                    }
+                    $correction = $this->includeCorrections
+                        ? $participant->player->statCorrections()
+                            ->where('tournament_id', $this->tournamentId)
+                            ->where('type', 'elo')
+                            ->sum('value')
+                        : 0;
+
+                    $participant->total_score = $base + $correction;
                 }
 
                 return $participant;
