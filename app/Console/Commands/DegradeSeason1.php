@@ -24,7 +24,7 @@ class DegradeSeason1 extends Command
         }
 
         $start = Carbon::create(2025, 4, 7)->startOfDay();
-        $end = Carbon::create(2025, 4, 21)->endOfDay();
+        $end = Carbon::create(2025, 4, 22)->endOfDay();
 
         $query = Player::whereHas('participants', function ($q) use ($start, $end) {
             $q->whereHas('game', function ($g) use ($start, $end) {
