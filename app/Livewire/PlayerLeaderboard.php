@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\PlayerStatCorrection;
 use Livewire\Component;
 use App\Models\Participant;
 use App\Models\Tournament;
@@ -117,6 +118,13 @@ class PlayerLeaderboard extends Component
             'filter_disqualified' => $this->filterDisqualified,
             'is_new_season' => $isNewSeason,
             'total_players' => $totalPlayers,
+            'has_disqualified' => Participant::whereHas('player.disqualifications', function ($q) {
+                $q->where('tournament_id', $this->tournamentId);
+            })->exists(),
+            'has_corrections' => PlayerStatCorrection::where('tournament_id', $this->tournamentId)
+                ->where('type', 'elo')
+                ->exists(),
+
         ]);
     }
 }

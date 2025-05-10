@@ -15,12 +15,17 @@
                              data-bs-placement="left"
                              title="{{ __('This is an unofficial/experimental leaderboard and may be incomplete.') }}"
                         >
-                        <button wire:click="toggleFilter" class="btn {{ $filterDisqualified ? 'btn-danger' : 'btn-primary' }}">
-                            {{ $filterDisqualified ? 'Show Disqualified Players' : 'Hide Disqualified Players' }}
-                        </button>
-                        <button wire:click="$toggle('includeCorrections')" class="btn {{ $includeCorrections ? 'btn-danger' : 'btn-primary' }}">
-                            {{ $includeCorrections ? 'Hide Corrections' : 'Show Corrections' }}
-                        </button>
+                        @if($has_disqualified)
+                            <button wire:click="toggleFilter" class="btn {{ $filterDisqualified ? 'btn-danger' : 'btn-primary' }}">
+                                {{ $filterDisqualified ? 'Show Disqualified Players' : 'Hide Disqualified Players' }}
+                            </button>
+                        @endif
+
+                        @if($has_corrections && $is_new_season)
+                            <button wire:click="$toggle('includeCorrections')" class="btn {{ $includeCorrections ? 'btn-danger' : 'btn-primary' }}">
+                                {{ $includeCorrections ? 'Hide ELO Corrections' : 'Show ELO Corrections' }}
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
