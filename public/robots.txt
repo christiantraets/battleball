@@ -12,3 +12,6 @@ Disallow: /
 
 User-agent:GPTBot
 Disallow: /
+
+User-agent: DotBot
+Disallow: /
