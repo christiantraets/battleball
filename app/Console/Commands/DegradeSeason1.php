@@ -83,6 +83,7 @@ class DegradeSeason1 extends Command
                     'type' => 'elo',
                 ], [
                     'value' => $penaltyPoints,
+                    'note' => 'Degrade S1 – Based on official Origins leaderboard information',
                 ]);
             }
 
