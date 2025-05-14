@@ -15,7 +15,6 @@ class DegradeSeason1 extends Command
 
     public function handle(): int
     {
-        // Seizoen ophalen
         $season = Tournament::where('start_date', '2025-04-07')->first();
 
         if (!$season) {
@@ -26,7 +25,6 @@ class DegradeSeason1 extends Command
         $periodStart = Carbon::create(2025, 4, 7)->startOfDay();
         $periodEnd = Carbon::create(2025, 4, 21)->endOfDay();
 
-        // Query voor spelers die ranked hebben gespeeld in deze periode
         $query = Player::whereHas('participants', function ($q) use ($periodStart, $periodEnd) {
             $q->whereHas('game', function ($g) use ($periodStart, $periodEnd) {
                 $g->where('ranked', true)
@@ -34,7 +32,6 @@ class DegradeSeason1 extends Command
             });
         });
 
-        // Optioneel filter op één speler
         if ($this->argument('player_id')) {
             $query->where('id', $this->argument('player_id'));
         }
@@ -42,7 +39,6 @@ class DegradeSeason1 extends Command
         $players = $query->get();
 
         foreach ($players as $player) {
-            // Haal alle unieke speeldagen van de speler
             $activityDates = $player->participants()
                 ->whereHas('game', function ($q) use ($periodStart, $periodEnd) {
                     $q->where('ranked', true)
@@ -57,11 +53,11 @@ class DegradeSeason1 extends Command
                 continue;
             }
 
-            // Bepaal vanaf welke dag we moeten gaan tellen
-            $startFrom = Carbon::parse($activityDates->first())->startOfDay();
-            $inactiveDays = collect();
+            $firstGameDay = Carbon::parse($activityDates->first())->startOfDay();
+            $startedOnFirstDay = $firstGameDay->equalTo($periodStart);
 
-            for ($day = $startFrom->copy(); $day <= $periodEnd; $day->addDay()) {
+            $inactiveDays = collect();
+            for ($day = $firstGameDay->copy(); $day <= $periodEnd; $day->addDay()) {
                 if (!$activityDates->contains($day->toDateString())) {
                     $inactiveDays->push($day->toDateString());
                 }
@@ -69,23 +65,25 @@ class DegradeSeason1 extends Command
 
             $missedDays = $inactiveDays->count();
 
-            if ($missedDays === 0) {
-                $penaltyPoints = -30; // standaard 1x straf, zelfs als niets gemist
-            } elseif ($missedDays === 1) {
-                $penaltyPoints = -60; // 1 gemist + standaard straf
+            // Straf bepalen
+            if ($startedOnFirstDay) {
+                $penaltyPoints = -30 * $missedDays;
             } else {
-                $penaltyPoints = -30 * $missedDays; // normale berekening vanaf 2 gemiste dagen
+                $penaltyPoints = -30 * $missedDays - 30; // extra -30
             }
 
-            PlayerStatCorrection::updateOrCreate([
-                'player_id' => $player->id,
-                'tournament_id' => $season->id,
-                'type' => 'elo',
-            ], [
-                'value' => $penaltyPoints,
-            ]);
+            // Alleen opslaan als er straf is
+            if ($penaltyPoints !== 0) {
+                PlayerStatCorrection::updateOrCreate([
+                    'player_id' => $player->id,
+                    'tournament_id' => $season->id,
+                    'type' => 'elo',
+                ], [
+                    'value' => $penaltyPoints,
+                ]);
+            }
 
-            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$inactiveDays->count()} days)");
+            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
         }
 
         $this->info('All corrections have been applied.');
