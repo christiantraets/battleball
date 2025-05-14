@@ -65,11 +65,14 @@ class DegradeSeason1 extends Command
 
             $missedDays = $inactiveDays->count();
 
-            // Straf bepalen
             if ($startedOnFirstDay) {
                 $penaltyPoints = -30 * $missedDays;
             } else {
-                $penaltyPoints = -30 * $missedDays - 30; // extra -30
+                if ($missedDays < 3) {
+                    $penaltyPoints = -30 * $missedDays - 30; // extra -30 bij < 3 dagen gemist
+                } else {
+                    $penaltyPoints = -30 * $missedDays; // vanaf 3 dagen gewoon standaard
+                }
             }
 
             // Alleen opslaan als er straf is
