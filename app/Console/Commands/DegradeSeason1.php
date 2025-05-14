@@ -22,7 +22,7 @@ class DegradeSeason1 extends Command
             return self::FAILURE;
         }
 
-        $periodStart = Carbon::create(2025, 4, 7)->startOfDay();
+        $periodStart = Carbon::create(2025, 4, 6)->startOfDay();
         $periodEnd = Carbon::create(2025, 4, 22)->endOfDay();
 
         $query = Player::whereHas('participants', function ($q) use ($periodStart, $periodEnd) {
@@ -86,13 +86,9 @@ class DegradeSeason1 extends Command
                 ]);
             }
 
-
             $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
         }
 
-        $this->line('Laravel timezone: ' . config('app.timezone'));
-        $this->line('Carbon::now() in use: ' . Carbon::now()->toDateTimeString());
-        $this->line('System timezone: ' . date_default_timezone_get());
         $this->info('All corrections have been applied.');
         return self::SUCCESS;
     }
