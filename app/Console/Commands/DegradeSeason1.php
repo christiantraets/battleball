@@ -86,9 +86,13 @@ class DegradeSeason1 extends Command
                 ]);
             }
 
+
             $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
         }
 
+        $this->line('Laravel timezone: ' . config('app.timezone'));
+        $this->line('Carbon::now() in use: ' . Carbon::now()->toDateTimeString());
+        $this->line('System timezone: ' . date_default_timezone_get());
         $this->info('All corrections have been applied.');
         return self::SUCCESS;
     }
