@@ -85,7 +85,7 @@ class DegradeSeason1 extends Command
                 'value' => $penaltyPoints,
             ]);
 
-            $this->info("Correction for {$player->name}: -{$penaltyPoints} ELO ({$inactiveDays->count()} days)");
+            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$inactiveDays->count()} days)");
         }
 
         $this->info('All corrections have been applied.');
