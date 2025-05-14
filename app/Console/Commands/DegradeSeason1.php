@@ -11,11 +11,11 @@ use Illuminate\Console\Command;
 class DegradeSeason1 extends Command
 {
     protected $signature = 'degrade:season1 {player_id?}';
-    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on inactivity';
+    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on inactivity starting from each player\'s first ranked match.';
 
     public function handle(): int
     {
-        // Haal het toernooi op voor seizoen 1
+        // Seizoen ophalen
         $season = Tournament::where('start_date', '2025-04-07')->first();
 
         if (!$season) {
@@ -23,17 +23,18 @@ class DegradeSeason1 extends Command
             return self::FAILURE;
         }
 
-        $start = Carbon::create(2025, 4, 7)->startOfDay();
-        $end = Carbon::create(2025, 4, 22)->endOfDay();
+        $periodStart = Carbon::create(2025, 4, 7)->startOfDay();
+        $periodEnd = Carbon::create(2025, 4, 21)->endOfDay();
 
-        $query = Player::whereHas('participants', function ($q) use ($start, $end) {
-            $q->whereHas('game', function ($g) use ($start, $end) {
+        // Query voor spelers die ranked hebben gespeeld in deze periode
+        $query = Player::whereHas('participants', function ($q) use ($periodStart, $periodEnd) {
+            $q->whereHas('game', function ($g) use ($periodStart, $periodEnd) {
                 $g->where('ranked', true)
-                    ->whereBetween('creation', [$start->timestamp * 1000, $end->timestamp * 1000]);
+                    ->whereBetween('creation', [$periodStart->timestamp * 1000, $periodEnd->timestamp * 1000]);
             });
         });
 
-        // Alleen specifieke speler als opgegeven
+        // Optioneel filter op één speler
         if ($this->argument('player_id')) {
             $query->where('id', $this->argument('player_id'));
         }
@@ -41,27 +42,33 @@ class DegradeSeason1 extends Command
         $players = $query->get();
 
         foreach ($players as $player) {
-            // Haal alle dagen waarop de speler ranked heeft gespeeld
+            // Haal alle unieke speeldagen van de speler
             $activityDates = $player->participants()
-                ->whereHas('game', function ($q) use ($start, $end) {
+                ->whereHas('game', function ($q) use ($periodStart, $periodEnd) {
                     $q->where('ranked', true)
-                        ->whereBetween('creation', [$start->timestamp * 1000, $end->timestamp * 1000]);
+                        ->whereBetween('creation', [$periodStart->timestamp * 1000, $periodEnd->timestamp * 1000]);
                 })
                 ->get()
-                ->map(function ($participant) {
-                    return Carbon::createFromTimestampMs($participant->game->creation)->toDateString();
-                })->unique();
+                ->map(fn($p) => Carbon::createFromTimestampMs($p->game->creation)->toDateString())
+                ->unique()
+                ->sort();
 
+            if ($activityDates->isEmpty()) {
+                continue;
+            }
+
+            // Bepaal vanaf welke dag we moeten gaan tellen
+            $startFrom = Carbon::parse($activityDates->first())->startOfDay();
             $inactiveDays = collect();
-            for ($date = $start->copy(); $date <= $end; $date->addDay()) {
-                if (!$activityDates->contains($date->toDateString())) {
-                    $inactiveDays->push($date->toDateString());
+
+            for ($day = $startFrom->copy(); $day <= $periodEnd; $day->addDay()) {
+                if (!$activityDates->contains($day->toDateString())) {
+                    $inactiveDays->push($day->toDateString());
                 }
             }
 
             $penaltyPoints = $inactiveDays->count() * 30;
 
-            // Maak correctie aan
             PlayerStatCorrection::updateOrCreate([
                 'player_id' => $player->id,
                 'tournament_id' => $season->id,
@@ -70,10 +77,10 @@ class DegradeSeason1 extends Command
                 'value' => -$penaltyPoints,
             ]);
 
-            $this->info("Correction for Player {$player->name}: -{$penaltyPoints} ELO");
+            $this->info("Correction for {$player->name}: -{$penaltyPoints} ELO ({$inactiveDays->count()} days)");
         }
 
-        $this->info('Corrections completed.');
+        $this->info('All corrections have been applied.');
         return self::SUCCESS;
     }
 }
