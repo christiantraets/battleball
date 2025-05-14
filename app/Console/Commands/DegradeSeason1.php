@@ -67,14 +67,22 @@ class DegradeSeason1 extends Command
                 }
             }
 
-            $penaltyPoints = $inactiveDays->count() * 30;
+            $missedDays = $inactiveDays->count();
+
+            if ($missedDays === 0) {
+                $penaltyPoints = -30; // standaard 1x straf, zelfs als niets gemist
+            } elseif ($missedDays === 1) {
+                $penaltyPoints = -60; // 1 gemist + standaard straf
+            } else {
+                $penaltyPoints = -30 * $missedDays; // normale berekening vanaf 2 gemiste dagen
+            }
 
             PlayerStatCorrection::updateOrCreate([
                 'player_id' => $player->id,
                 'tournament_id' => $season->id,
                 'type' => 'elo',
             ], [
-                'value' => -$penaltyPoints,
+                'value' => $penaltyPoints,
             ]);
 
             $this->info("Correction for {$player->name}: -{$penaltyPoints} ELO ({$inactiveDays->count()} days)");
