@@ -15,6 +15,7 @@ class DegradeSeason1 extends Command
 
     public function handle(): int
     {
+
         $season = Tournament::where('start_date', '2025-04-07')->first();
 
         if (!$season) {
@@ -24,6 +25,8 @@ class DegradeSeason1 extends Command
 
         $periodStart = Carbon::create(2025, 4, 7, 0, 0, 0, 'UTC')->startOfDay();
         $periodEnd = Carbon::create(2025, 4, 21, 0, 0, 0, 'UTC')->endOfDay();
+
+        $this->info("Degradation period: {$periodStart->toDateString()} to {$periodEnd->toDateString()} (UTC)");
 
         $query = Player::whereHas('participants', function ($q) use ($periodStart, $periodEnd) {
             $q->whereHas('game', function ($g) use ($periodStart, $periodEnd) {
@@ -88,6 +91,7 @@ class DegradeSeason1 extends Command
             }
 
             $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
+            $this->line(" - {$player->name} played on: " . implode(', ', $activityDates->toArray()));
         }
 
         $this->info('All corrections have been applied.');
