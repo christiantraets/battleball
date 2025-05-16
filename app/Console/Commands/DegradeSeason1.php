@@ -11,10 +11,11 @@ use Illuminate\Console\Command;
 class DegradeSeason1 extends Command
 {
     protected $signature = 'degrade:season1 {player_id?}';
-    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on missed ranked days';
+    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on inactivity starting from each player\'s first ranked match.';
 
     public function handle(): int
     {
+
         $season = Tournament::where('start_date', '2025-04-07')->first();
 
         if (!$season) {
@@ -41,7 +42,6 @@ class DegradeSeason1 extends Command
         $players = $query->get();
 
         foreach ($players as $player) {
-            // Haal unieke speeldagen binnen de periode
             $activityDates = $player->participants()
                 ->whereHas('game', function ($q) use ($periodStart, $periodEnd) {
                     $q->where('ranked', true)
@@ -56,9 +56,11 @@ class DegradeSeason1 extends Command
                 continue;
             }
 
-            // Tel het aantal dagen dat speler geen ranked match speelde
+            $firstGameDay = Carbon::parse($activityDates->first(), 'UTC')->startOfDay();
+            $startedOnFirstDay = $firstGameDay->equalTo($periodStart);
+
             $inactiveDays = collect();
-            for ($day = $periodStart->copy(); $day <= $periodEnd; $day->addDay()) {
+            for ($day = $firstGameDay->copy(); $day <= $periodEnd; $day->addDay()) {
                 if (!$activityDates->contains($day->toDateString())) {
                     $inactiveDays->push($day->toDateString());
                 }
@@ -75,11 +77,11 @@ class DegradeSeason1 extends Command
                     'type' => 'elo',
                 ], [
                     'value' => $penaltyPoints,
-                    'note' => 'Degrade S1 – Official calculation: -30 per missed ranked day between Apr 7–21',
+                    'note' => 'Degrade S1 – Based on official Origins leaderboard information',
                 ]);
             }
 
-            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s))");
+            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
         }
 
         $this->info('All corrections have been applied.');
