@@ -22,8 +22,8 @@ class DegradeSeason1 extends Command
             return self::FAILURE;
         }
 
-        $periodStart = Carbon::create(2025, 4, 7, 0, 0, 0, 'UTC')->startOfDay();
-        $periodEnd = Carbon::create(2025, 4, 21, 0, 0, 0, 'UTC')->endOfDay();
+        $periodStart = Carbon::create(2025, 4, 6, 0, 0, 0, 'UTC')->startOfDay();
+        $periodEnd = Carbon::create(2025, 4, 22, 0, 0, 0, 'UTC')->endOfDay();
 
         $this->info("Degradation period: {$periodStart->toDateString()} to {$periodEnd->toDateString()} (UTC)");
 
