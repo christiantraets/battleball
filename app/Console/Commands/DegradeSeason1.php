@@ -11,11 +11,10 @@ use Illuminate\Console\Command;
 class DegradeSeason1 extends Command
 {
     protected $signature = 'degrade:season1 {player_id?}';
-    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on inactivity starting from each player\'s first ranked match.';
+    protected $description = 'Apply ELO degradation for Season 1 (April 7 – April 21) based on missed ranked days';
 
     public function handle(): int
     {
-
         $season = Tournament::where('start_date', '2025-04-07')->first();
 
         if (!$season) {
@@ -42,6 +41,7 @@ class DegradeSeason1 extends Command
         $players = $query->get();
 
         foreach ($players as $player) {
+            // Haal unieke speeldagen binnen de periode
             $activityDates = $player->participants()
                 ->whereHas('game', function ($q) use ($periodStart, $periodEnd) {
                     $q->where('ranked', true)
@@ -56,27 +56,16 @@ class DegradeSeason1 extends Command
                 continue;
             }
 
-            $firstGameDay = Carbon::parse($activityDates->first(), 'UTC')->startOfDay();
-            $startedOnFirstDay = $firstGameDay->equalTo($periodStart);
-
+            // Tel het aantal dagen dat speler geen ranked match speelde
             $inactiveDays = collect();
-            for ($day = $firstGameDay->copy(); $day <= $periodEnd; $day->addDay()) {
+            for ($day = $periodStart->copy(); $day <= $periodEnd; $day->addDay()) {
                 if (!$activityDates->contains($day->toDateString())) {
                     $inactiveDays->push($day->toDateString());
                 }
             }
 
             $missedDays = $inactiveDays->count();
-
-            if ($startedOnFirstDay) {
-                $penaltyPoints = -30 * $missedDays;
-            } else {
-                if ($missedDays < 3) {
-                    $penaltyPoints = -30 * $missedDays - 30; // extra -30 bij < 3 dagen gemist
-                } else {
-                    $penaltyPoints = -30 * $missedDays; // vanaf 3 dagen gewoon standaard
-                }
-            }
+            $penaltyPoints = -30 * $missedDays;
 
             // Alleen opslaan als er straf is
             if ($penaltyPoints !== 0) {
@@ -86,12 +75,11 @@ class DegradeSeason1 extends Command
                     'type' => 'elo',
                 ], [
                     'value' => $penaltyPoints,
-                    'note' => 'Degrade S1 – Based on official Origins leaderboard information',
+                    'note' => 'Degrade S1 – Official calculation: -30 per missed ranked day between Apr 7–21',
                 ]);
             }
 
-            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s), started on {$activityDates->first()})");
-            $this->line(" - {$player->name} played on: " . implode(', ', $activityDates->toArray()));
+            $this->info("Correction for {$player->name}: {$penaltyPoints} ELO ({$missedDays} missed day(s))");
         }
 
         $this->info('All corrections have been applied.');
