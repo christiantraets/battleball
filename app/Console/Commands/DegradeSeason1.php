@@ -22,8 +22,8 @@ class DegradeSeason1 extends Command
             return self::FAILURE;
         }
 
-        $periodStart = Carbon::create(2025, 4, 7)->startOfDay();
-        $periodEnd = Carbon::create(2025, 4, 21)->endOfDay();
+        $periodStart = Carbon::create(2025, 4, 7, 0, 0, 0, 'UTC')->startOfDay();
+        $periodEnd = Carbon::create(2025, 4, 21, 0, 0, 0, 'UTC')->endOfDay();
 
         $query = Player::whereHas('participants', function ($q) use ($periodStart, $periodEnd) {
             $q->whereHas('game', function ($g) use ($periodStart, $periodEnd) {
@@ -45,7 +45,7 @@ class DegradeSeason1 extends Command
                         ->whereBetween('creation', [$periodStart->timestamp * 1000, $periodEnd->timestamp * 1000]);
                 })
                 ->get()
-                ->map(fn($p) => Carbon::createFromTimestampMs($p->game->creation)->toDateString())
+                ->map(fn($p) => Carbon::createFromTimestampMs($p->game->creation, 'UTC')->toDateString())
                 ->unique()
                 ->sort();
 
@@ -53,7 +53,7 @@ class DegradeSeason1 extends Command
                 continue;
             }
 
-            $firstGameDay = Carbon::parse($activityDates->first())->startOfDay();
+            $firstGameDay = Carbon::parse($activityDates->first(), 'UTC')->startOfDay();
             $startedOnFirstDay = $firstGameDay->equalTo($periodStart);
 
             $inactiveDays = collect();
