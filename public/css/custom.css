@@ -273,6 +273,20 @@ footer {
     border-color:#b9f373
 }
 
+.btn-primary {
+    box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    padding: 6px 12px;
+}
+
+.btn-danger {
+    box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
+    background-color: #cc0100;
+    border-color: #cc0100;
+    padding: 6px 12px;
+}
+
 .btn-outline-dark {
     box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
     background-color: #fff;
@@ -285,6 +299,14 @@ footer {
     background-color:lightgray;
     border-color:#000;
     color: #000;
+}
+
+.btn-outline-danger {
+    box-shadow: 0 3px 0 1px rgba(0,0,0,.3);
+    background-color: #fff;
+    border-color: #cc0100;
+    color: #cc0100;
+    padding: 6px 12px;
 }
 
 .form-control-lg {

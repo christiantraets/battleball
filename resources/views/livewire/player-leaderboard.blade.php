@@ -22,7 +22,7 @@
                         @endif
 
                         @if($has_corrections && $is_new_season)
-                            <button wire:click="$toggle('includeCorrections')" class="btn {{ $includeCorrections ? 'btn-danger' : 'btn-primary' }}">
+                            <button wire:click="$toggle('includeCorrections')" class="btn btn-outline-dark">
                                 {{ $includeCorrections ? 'Hide ELO Corrections' : 'Show ELO Corrections' }}
                             </button>
                         @endif

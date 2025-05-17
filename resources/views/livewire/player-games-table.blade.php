@@ -1,23 +1,32 @@
 <div>
     <div id="recent-matches" class="d-flex justify-content-between align-items-center">
-        <h3 class="card-title">{{ __('Recent Matches') }}</h3>
+        <h3 class="card-title m-0">{{ __('Recent Matches') }}</h3>
 
-        <button
-            wire:click="refreshData"
-            wire:loading.attr="disabled"
-            wire:target="refreshData"
-            @disabled($refreshDisabled || $autoPollAfterRefresh)
-            class="btn btn-outline-dark mb-2"
-        >
-        <span wire:loading.remove wire:target="refreshData">
-            @if ($notificationMessage || $autoPollAfterRefresh)
-                {{ __('Please wait...') }}
-            @else
-                {{ __('Refresh') }}
-            @endif
-        </span>
-            <span wire:loading wire:target="refreshData">{{ __('Refreshing...') }}</span>
-        </button>
+        <div class="d-flex gap-2">
+            <button
+                wire:click="toggleRanked"
+                class="btn btn-outline-dark"
+            >
+                {{ $showOnlyRanked ? __('Show All Games') : __('Show Only Ranked') }}
+            </button>
+
+            <button
+                wire:click="refreshData"
+                wire:loading.attr="disabled"
+                wire:target="refreshData"
+                @disabled($refreshDisabled || $autoPollAfterRefresh)
+                class="btn btn-outline-dark"
+            >
+            <span wire:loading.remove wire:target="refreshData">
+                @if ($notificationMessage || $autoPollAfterRefresh)
+                    {{ __('Please wait...') }}
+                @else
+                    {{ __('Refresh') }}
+                @endif
+            </span>
+                <span wire:loading wire:target="refreshData">{{ __('Refreshing...') }}</span>
+            </button>
+        </div>
     </div>
 
     @if ($autoPollAfterRefresh)

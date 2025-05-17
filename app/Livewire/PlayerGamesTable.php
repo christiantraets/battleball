@@ -24,6 +24,7 @@ class PlayerGamesTable extends Component
     public int $pollCount = 0;
     public ?string $notificationMessage = null;
     public bool $refreshDisabled = false;
+    public bool $showOnlyRanked = false;
 
     public $playerId;
 
@@ -83,6 +84,12 @@ class PlayerGamesTable extends Component
         }
     }
 
+    public function toggleRanked()
+    {
+        $this->showOnlyRanked = !$this->showOnlyRanked;
+        $this->resetPage(); // reset naar pagina 1 bij wissel
+    }
+
     public function render()
     {
         $player = Player::with('statCorrections')->find($this->playerId);
@@ -91,6 +98,9 @@ class PlayerGamesTable extends Component
         $games = Game::with(['participants', 'participants.player'])
             ->whereHas('participants', function ($q) {
                 $q->where('player_id', $this->playerId);
+            })
+            ->when($this->showOnlyRanked, function ($q) {
+                $q->where('ranked', true);
             })
             ->orderBy('creation', 'desc')
             ->get();
