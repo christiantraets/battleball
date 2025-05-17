@@ -10,6 +10,7 @@ use App\Models\Map;
 use App\Models\Participant;
 use App\Models\Player;
 use App\Models\Team;
+use App\Models\Tournament;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -123,8 +124,28 @@ class PlayerController extends Controller
             $lowestScore = $player->lowest_score;
             $averageScore = $player->average_score;
             $frequentlyPlayedWithPlayers = $player->frequently_played_with_players;
+            $latestTournament = Tournament::orderByDesc('start_date')->first();
+            $latestRankedStats = $latestTournament
+                ? $player->getRankedStatisticsForTournament($latestTournament)
+                : null;
 
-            return view('player', compact('player', 'totalGames', 'totalScore', 'totalRankedScore', 'totalDuration', 'totalRankedDuration', 'totalRankedGames', 'totalRank','totalRankPerTournament', 'highestScore', 'lowestScore', 'averageScore', 'frequentlyPlayedWithPlayers'));
+
+            return view('player', compact(
+                'player',
+                'totalGames',
+                'totalScore',
+                'totalRankedScore',
+                'totalDuration',
+                'totalRankedDuration',
+                'totalRankedGames',
+                'totalRank',
+                'totalRankPerTournament',
+                'highestScore',
+                'lowestScore',
+                'averageScore',
+                'frequentlyPlayedWithPlayers',
+                'latestRankedStats'
+            ));
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van speler {$name}: {$e->getMessage()}");
             return redirect()->back()->with('error', 'Er is een fout opgetreden bij het ophalen van de spelergegevens. Probeer het later opnieuw.');

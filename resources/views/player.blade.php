@@ -65,6 +65,27 @@
                     </div>
                 </div>
             </div>
+            @if($latestRankedStats)
+                <div class="card yellow mb-3">
+                    <div class="card-body">
+                        <h4 class="card-title">{{ __('Ranked Statistics') }}</h4>
+                        <div class="d-flex flex-column">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ __('Games') }}</span>
+                                <span>{{ $latestRankedStats['total_games'] }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ __('Play time') }}</span>
+                                <span>{{ $latestRankedStats['total_duration'] }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ __('Rating') }}</span>
+                                <span>{{ $latestRankedStats['total_elo'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
             <div class="card yellow mb-3">
                 <div class="card-body">
                     <h4 class="card-title">{{ __('Statistics') }}</h4>
