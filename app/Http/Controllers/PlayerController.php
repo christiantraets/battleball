@@ -112,7 +112,7 @@ class PlayerController extends Controller
             }
 
             $totalGames = $player->total_games;
-            $totalScore = $player->total_score;
+            $totalScore = $player->total_gamescore;
             $totalRankedScore = $player->total_ranked_score;
             $totalDuration = $player->total_duration;
             $totalRankedDuration = $player->total_ranked_duration;
