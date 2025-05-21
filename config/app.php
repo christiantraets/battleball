@@ -123,6 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'hotel' => env('HOTEL', 'com'),
     'hotel_url' => env('HOTEL_URL', 'https://origins.habbo.com'),
     'discord_webhook_url' => env('DISCORD_WEBHOOK_URL'),
 

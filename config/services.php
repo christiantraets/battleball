@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'habbobase' => [
+        'url' => env('HABBOBASE_URL'),
+        'token' => env('HABBOBASE_TOKEN'),
+    ],
+
 ];
