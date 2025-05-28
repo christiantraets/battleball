@@ -29,6 +29,7 @@ class SyncPlayersToPlayerService extends Command
                     'habboId' => $player->habboId,
                     'name' => $player->name,
                     'hotel' => $hotel,
+                    'source' => 'battleball',
                 ]);
             } catch (\Throwable $e) {
                 Log::warning("Player sync failed for {$player->name} ({$player->habboId}): {$e->getMessage()}");
