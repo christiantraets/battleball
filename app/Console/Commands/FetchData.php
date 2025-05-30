@@ -48,7 +48,7 @@ class FetchData extends Command
                         $this->fetchMatchData($player);
 
                         // Voorkom overbelasting: korte pauze tussen spelers
-                        usleep(500000); // 0.5 seconde
+                        usleep(1000000); // 0.5 seconde
 
                     } catch (\Exception $e) {
                         if (method_exists($e, 'response') && $e->response && $e->response->status() === 429) {
@@ -126,7 +126,7 @@ class FetchData extends Command
                     return;
                 }
             }
-            usleep(500000); // 1 second delay
+            usleep(1000000); // 1 second delay
         }
     }
 }
