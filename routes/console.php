@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schedule;
 //    FetchAllPlayersMatchDataJob::dispatch();
 //})->purpose('Fetch match data for all players')->everyThirtyMinutes();
 
-Schedule::command('app:fetch-data')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('app:fetch-data')->everyTenMinutes()->withoutOverlapping();
 
 Schedule::command('players:check-inactive')->everyFifteenMinutes();
 
