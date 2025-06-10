@@ -16,7 +16,7 @@
         <div class="col-md-2">
             <div class="card white-matches mb-4 shadow-sm">
                 <div class="card-body text-center">
-                    <img src="{{ asset('assets/badges/'. $badge->image) }}"
+                    <img src="{{ $badge->image() }}"
                          alt="{{ $badge->name }}"
                          style="height: 64px;">
                     <h5 class="mt-3">{{ $badge->name ?? $badge->code }}</h5>

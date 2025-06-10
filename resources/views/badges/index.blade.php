@@ -27,7 +27,7 @@
                         <div class="card white-matches text-center h-100 shadow-sm">
                             <div class="card-body">
                                 <a href="{{ route('badges.show', $badge->code) }}" class="text-decoration-none text-dark">
-                                    <img src="{{ asset('assets/badges/' . $badge->image) }}"
+                                    <img src="{{ $badge->image() }}"
                                          alt="{{ $badge->name }}"
                                          title="{{ $badge->name }}"
                                          style="height: 64px;">
