@@ -114,7 +114,7 @@
         <p class="mb-1">
             &copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.
         </p>
-        <p class="mb-0">Made with ❤️ by <strong>ICE..Skater</strong></p>
+        <p class="mb-0">Made with ❤️ by <strong>ICE..Skater</strong> - Support on <a href="https://www.patreon.com/join/iceskater" target="_blank" rel="noopener noreferrer">Patreon</a>!</p>
     </footer>
 </div>
 <script src="js/bootstrap.bundle.min.js"></script>
