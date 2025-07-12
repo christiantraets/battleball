@@ -50,5 +50,9 @@ Route::post('/habbo-info', [PlayerSearchController::class, 'handle'])
 
 Route::get('/servertime', [PageController::class, 'serverTime'])->name('servertime');
 
+Route::get('discord', function () {
+    return redirect('https://discord.gg/ZV7Ebk9BqZ');
+})->name('discord');
+
 Route::get('/{slug}', [PageController::class, 'show']);
 
