@@ -19,8 +19,8 @@ class Badge extends Model
         $code = $this->code;
 
         $remoteUrls = [
-            "https://habbobae.com/{$code}.gif",
-            "https://habbobae.com/{$code}.png",
+            "https://habbobase.com/assets/badges/{$code}.gif",
+            "https://habbobase.com/assets/badges/{$code}.png",
         ];
 
         foreach ($remoteUrls as $url) {
