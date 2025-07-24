@@ -16,18 +16,21 @@ class Badge extends Model
 
     public function image(): string
     {
-        $basePath = public_path('assets/badges/');
-        $baseUrl = asset('assets/badges/');
+        $code = $this->code;
 
-        if (file_exists("https://habbobae.com/{$this->code}.gif")) {
-            return "https://habbobae.com/{$this->code}.gif";
+        $remoteUrls = [
+            "https://habbobae.com/{$code}.gif",
+            "https://habbobae.com/{$code}.png",
+        ];
+
+        foreach ($remoteUrls as $url) {
+            $headers = @get_headers($url);
+            if ($headers && strpos($headers[0], '200') !== false) {
+                return $url;
+            }
         }
 
-        if (file_exists("https://habbobae.com/{$this->code}.png")) {
-            return "https://habbobae.com/{$this->code}.png";
-        }
-
-        // Fallback afbeelding
+        // Lokale fallback
         return asset('assets/images/denied.gif');
     }
 
