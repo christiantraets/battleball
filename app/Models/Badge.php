@@ -19,12 +19,12 @@ class Badge extends Model
         $basePath = public_path('assets/badges/');
         $baseUrl = asset('assets/badges/');
 
-        if (file_exists("{$basePath}{$this->code}.gif")) {
-            return "{$baseUrl}/{$this->code}.gif";
+        if (file_exists("https://habbobae.com/{$this->code}.gif")) {
+            return "https://habbobae.com/{$this->code}.gif";
         }
 
-        if (file_exists("{$basePath}{$this->code}.png")) {
-            return "{$baseUrl}/{$this->code}.png";
+        if (file_exists("https://habbobae.com/{$this->code}.png")) {
+            return "https://habbobae.com/{$this->code}.png";
         }
 
         // Fallback afbeelding
