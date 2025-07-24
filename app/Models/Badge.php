@@ -25,7 +25,7 @@ class Badge extends Model
 
         foreach ($remoteUrls as $url) {
             $headers = @get_headers($url);
-            if ($headers && strpos($headers[0], '200') !== false) {
+            if ($headers && str_contains($headers[0], '200')) {
                 return $url;
             }
         }
