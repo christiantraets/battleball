@@ -50,7 +50,7 @@
 
     @livewireStyles
 </head>
-<body>
+<body id="body" class="">
 
 <div class="container-fluid container-md pt-4">
 
@@ -112,13 +112,36 @@
 
     <footer class="p-3 mt-3 mb-3 text-body-secondary border-top text-center small">
         <p class="mb-1">
-            &copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy.
+            &copy; {{ date('Y') }} Battleballrebound.com - All rights reserved / Battleballrebound.com is not affiliated with, endorsed, sponsored, or specifically approved by Sulake Oy or its Affiliates. Battleballrebound.com may use the trademarks and other intellectual property of Habbo, which is permitted under Habbo Fan Site Policy. The leaderboard on this site is unofficial and may be incomplete.
         </p>
-        <p class="mb-0">Made with ❤️ by <strong>ICE..Skater</strong> - Support on <a href="https://www.patreon.com/join/iceskater" target="_blank" rel="noopener noreferrer">Patreon</a> - Join us on <a href="{{ route('discord') }}" target="_blank" rel="noopener noreferrer">Discord</a>!</p>
+        <p class="mb-0">Made with ❤️ by <strong>ICE..Skater</strong> - Support on <a href="https://buymeacoffee.com/iceskater" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a> - Join us on <a href="{{ route('discord') }}" target="_blank" rel="noopener noreferrer">Discord</a>!</p>
     </footer>
 </div>
 <script src="js/bootstrap.bundle.min.js"></script>
 <script src="https://kit.fontawesome.com/8481c67e01.js" crossorigin="anonymous"></script>
+<script>
+    document.getElementById('darkModeToggle').addEventListener('click', function(e) {
+        e.preventDefault();
+
+        document.body.classList.toggle('dark-mode');
+
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            this.innerHTML = '☀️';
+        } else {
+            localStorage.setItem('theme', 'light');
+            this.innerHTML = '🌙';
+        }
+    });
+
+    // Bij laden juiste icoon zetten
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('darkModeToggle').innerHTML = '☀️';
+    } else {
+        document.getElementById('darkModeToggle').innerHTML = '🌙';
+    }
+</script>
 @livewireScripts
 @stack('scripts')
 </body>

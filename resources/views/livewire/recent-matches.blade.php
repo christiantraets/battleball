@@ -36,7 +36,6 @@
                         <a href="{{ route('matches.show', ['match' => $game->id]) }}" class="btn btn-success btn-sm flex-grow-1" type="button">{{ __('View match') }}</a>
                     </div>
 
-                    <!-- Uitklapbaar gedeelte met match details -->
                     <div class="collapse mt-3" id="matchDetails{{ $game->id }}">
                         <div class="card white-matches p-3">
 
@@ -83,7 +82,7 @@
                                             <tbody>
                                                 @foreach($team->participants as $participant)
                                                     <tr>
-                                                        <td style="width: 35%;">{{ $participant->player->name }}</td>
+                                                        <td style="width: 35%;"><a class="text-decoration-none text-dark" href="{{ route('player.show', $participant->player->name) }}">{{ $participant->player->name }}</a></td>
                                                         <td style="width: 25%;" class="text-center">{{ $participant->gamescore }}</td>
                                                         <td style="width: 25%;" class="text-center">
                                                             @if($participant->ratingadjustment)

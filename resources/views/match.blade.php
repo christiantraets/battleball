@@ -46,7 +46,6 @@
             @endphp
             <div class="col-md-12 mt-3">
                 <div class="card white-matches">
-                    <!-- Card-header met teaminformatie -->
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center">
                             <img src="assets/images/{{ $trophy }}" class="img-fluid align-self-end" alt="Battleball Trophy" style="max-height: 50px;">
@@ -54,8 +53,6 @@
                         </div>
                         <img src="assets/images/{{ $img }}" class="img-fluid align-self-end" alt="Battleball Team" style="max-height: 40px; margin-right: 10px;">
                     </div>
-                    <!-- Einde Card-header -->
-                    <!-- Card-body met teaminformatie -->
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-borderless table-striped">

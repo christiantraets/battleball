@@ -5,20 +5,12 @@
 @section('content')
     <div class="row pt-3">
 
-        <div class="col-md-12 mb-3">
-            <div class="card red">
-                <div class="card-body text-center">
-                    <p class="card-text">We're still working on this part, and data collection is ongoing. Some information may be incomplete.</p>
-                </div>
-            </div>
-        </div>
-
         <div class="col-md-2">
             <div class="card white-matches mb-4 shadow-sm">
                 <div class="card-body text-center">
                     <img src="{{ $badge->image() }}"
                          alt="{{ $badge->name }}"
-                         style="height: 64px;">
+                         style="height: 40px;">
                     <h5 class="mt-3">{{ $badge->name ?? $badge->code }}</h5>
 
                     @if($badge->description)

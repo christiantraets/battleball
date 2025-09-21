@@ -12,16 +12,8 @@
             </div>
         </div>
 
-        <div class="col-md-12 mb-3">
-            <div class="card red">
-                <div class="card-body text-center">
-                    <p class="card-text">We're still working on this part, and data collection is ongoing. Some information may be incomplete.</p>
-                </div>
-            </div>
-        </div>
-
         <div class="col-12">
-            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3">
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-6 g-3">
                 @foreach($badges as $badge)
                     <div class="col">
                         <div class="card white-matches text-center h-100 shadow-sm">
@@ -30,7 +22,7 @@
                                     <img src="{{ $badge->image() }}"
                                          alt="{{ $badge->name }}"
                                          title="{{ $badge->name }}"
-                                         style="height: 64px;">
+                                         style="height: 40px;">
                                     <h6 class="mt-2 mb-0">{{ $badge->name ?? $badge->code }}</h6>
                                 </a>
                             </div>

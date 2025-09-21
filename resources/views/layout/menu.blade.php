@@ -18,34 +18,28 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/leaderboards">{{ __('Leaderboards') }}</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/news">{{ __('News') }}</a>
+{{--                <li class="nav-item">--}}
+{{--                    <a class="nav-link" href="/news">{{ __('News') }}</a>--}}
+{{--                </li>--}}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Battleball
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/how-to-play">{{ __('How To Play') }}</a></li>
+                        <li><a class="dropdown-item" href="/arenas">{{ __('Arenas') }}</a></li>
+                    </ul>
                 </li>
-                @php
-                    $categories = \App\Models\Page::select('category')->distinct()->get();
-                @endphp
-                @foreach($categories as $category)
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            {{ ucwords($category->category) }}
-                        </a>
-                        <ul class="dropdown-menu">
-                            @if($category->category == 'battleball')
-                                <li><a class="dropdown-item" href="/how-to-play">{{ __('How To Play') }}</a></li>
-                                <li><a class="dropdown-item" href="/arenas">{{ __('Arenas') }}</a></li>
-                            @endif
-                            @if($category->category == 'website')
-                                <li><a class="dropdown-item" href="/about">{{ __('About & Team') }}</a></li>
-                                <li><a class="dropdown-item" href="https://discord.gg/fKvMmDmd" target="_blank">{{ __('Join Discord') }}</a></li>
-                            @endif
-                            @if($category->category == 'habbo')
-                                <li><a class="dropdown-item" href="/habbo-info">{{ __('Habbo Info') }}</a></li>
-                                <li><a class="dropdown-item" href="/badges">{{ __('Badges') }}</a></li>
-                            @endif
-                        </ul>
-                    </li>
-                @endforeach
-                <!-- Hotel Switcher -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Habbo
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/habbo-info">{{ __('Habbo Info') }}</a></li>
+                        <li><a class="dropdown-item" href="/badges">{{ __('Badges') }}</a></li>
+                    </ul>
+                </li>
+
                 @php
                     $hotels = [
                         '.COM' => 'https://battleballrebound.com',
@@ -56,7 +50,7 @@
                     $currentHost = request()->getHost();
                     $currentHotel = collect($hotels)->filter(function ($url) use ($currentHost) {
                         return parse_url($url, PHP_URL_HOST) === $currentHost;
-                    })->keys()->first() ?? 'Global';
+                    })->keys()->first() ?? '.COM';
                 @endphp
 
                 <li class="nav-item dropdown">
@@ -71,6 +65,9 @@
                         @endforeach
                     </ul>
                 </li>
+{{--                <li class="nav-item">--}}
+{{--                    <a id="darkModeToggle" class="nav-link" href="#">🌙</a>--}}
+{{--                </li>--}}
             </ul>
         </div>
     </div>
