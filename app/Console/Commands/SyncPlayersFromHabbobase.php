@@ -42,7 +42,6 @@ class SyncPlayersFromHabbobase extends Command
                         'name' => $data['name'],
                         'figureString' => $data['figureString'],
                         'motto' => $data['motto'],
-                        'online' => $data['online'],
                         'lastAccessTime' => $data['lastAccessTime'] ? Carbon::parse($data['lastAccessTime']) : null,
                         'memberSince' => $data['memberSince'] ? Carbon::parse($data['memberSince']) : null,
                         'selected_badge_code' => $data['selected_badge_code'] ?? null,
