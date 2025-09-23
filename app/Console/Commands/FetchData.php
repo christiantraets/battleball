@@ -127,7 +127,7 @@ class FetchData extends Command
                     return;
                 }
             }
-            usleep(500000); // 1 second delay
+            usleep(500000); // 1-second delay
         }
     }
 }

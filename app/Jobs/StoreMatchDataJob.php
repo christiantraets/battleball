@@ -55,11 +55,10 @@ class StoreMatchDataJob implements ShouldQueue
         try {
             $matchDataResponse = Http::get($matchDataUrl);
         } catch (\Exception $e) {
-            if ($e->response->status() === 429) {
+            if (method_exists($e, 'response') && $e->response && $e->response->status() === 429) {
                 Log::error("Rate limit reached. Stopping command.");
-                return false; // Stop de chunk loop
+                return false;
             }
-
             Log::error("Store: HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
             return;
         }
@@ -74,6 +73,9 @@ class StoreMatchDataJob implements ShouldQueue
                     return;
                 }
 
+                $hotelId = Hotel::where('name', '.com')->firstOrFail()->id;
+                $mapId = Map::where('map_id', $matchData['info']['mapId'])->firstOrFail()->id;
+
                 $game = Game::firstOrCreate(
                     ['matchid' => $matchData['metadata']['matchId']],
                     [
@@ -82,8 +84,8 @@ class StoreMatchDataJob implements ShouldQueue
                         'end' => $matchData['info']['gameEnd'],
                         'gamemode' => $matchData['info']['gameMode'],
                         'ranked' => $matchData['info']['ranked'],
-                        'map_id' => Map::where('map_id', $matchData['info']['mapId'])->first()->id,
-                        'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                        'map_id' => $mapId,
+                        'hotel_id' => $hotelId,
                     ]
                 );
 
@@ -102,30 +104,36 @@ class StoreMatchDataJob implements ShouldQueue
                 }
 
                 foreach ($matchData['info']['participants'] as $participantData) {
-                    // Probeer eerst lokaal te vinden op bouncerPlayerId
-                    $player = Player::where('bouncerPlayerId', $participantData['gamePlayerId'])->first();
+                    $gamesPlayerId = $participantData['gamePlayerId'];
+
+                    $teamId = Team::where('game_id', $game->id)
+                        ->where('teamid', $participantData['teamId'])
+                        ->firstOrFail()->id;
+
+                    $player = Player::where('bouncerPlayerId', $gamesPlayerId)->first();
 
                     if (!$player) {
-                        // Als niet gevonden, haal spelergegevens op via API
-                        $playerData = $this->fetchPlayerDataById($participantData['gamePlayerId']);
+                        $playerData = $this->fetchPlayerDataById($gamesPlayerId);
 
-                        // Extra fallback op habboId of name om duplicaten te voorkomen
-                        $player = Player::where('bouncerPlayerId', $playerData['bouncerPlayerId'])->first()
-                            ?? Player::where('habboId', $playerData['habboId'])->first()
-                            ?? Player::where('name', $playerData['name'])->first();
 
-                        if ($player) {
-                            $player->update($playerData);
-                        } else {
-                            $player = Player::create($playerData);
-                        }
+                        $player = Player::updateOrCreate(
+                            ['habboId' => $playerData['habboId']],
+                            [
+                                'name'             => $playerData['name'] ?? 'Unknown',
+                                'figureString'     => $playerData['figureString'] ?? null,
+                                'bouncerPlayerId'  => $gamesPlayerId,
+                                'hotel_id'         => $hotelId,
+                                'lastAccessTime'   => $playerData['lastAccessTime'] ?? null,
+                            ]
+                        );
                     }
+
 
                     Participant::firstOrCreate(
                         [
                             'game_id' => $game->id,
                             'player_id' => $player->id,
-                            'playerId' => $participantData['gamePlayerId'],
+                            'playerId' => $gamesPlayerId,
                         ],
                         [
                             'gamescore' => $participantData['gameScore'],
@@ -140,8 +148,8 @@ class StoreMatchDataJob implements ShouldQueue
                             'totaltileslocked' => $participantData['tilesLocked'],
                             'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
                             'ratingadjustment' => $participantData['ratingAdjustment'] ?? 0,
-                            'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
-                            'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                            'team_id' => $teamId,
+                            'hotel_id' => $hotelId,
                         ]
                     );
                 }
