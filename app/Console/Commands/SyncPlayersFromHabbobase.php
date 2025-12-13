@@ -47,7 +47,7 @@ class SyncPlayersFromHabbobase extends Command
                         'memberSince' => $data['memberSince'] ? Carbon::parse($data['memberSince']) : null,
                         'selected_badge_code' => $data['selected_badge_code'] ?? null,
                         'bouncerPlayerId' => $data['bouncerPlayerId'] ?? null,
-                        'hotel_id' => Hotel::where('name', $hotel)->first()->id,
+                        'hotel_id' => Hotel::where('name', '.com')->first()->id,
                     ]
                 );
 
