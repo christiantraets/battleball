@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Hotel;
 use App\Models\Player;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
@@ -46,6 +47,7 @@ class SyncPlayersFromHabbobase extends Command
                         'memberSince' => $data['memberSince'] ? Carbon::parse($data['memberSince']) : null,
                         'selected_badge_code' => $data['selected_badge_code'] ?? null,
                         'bouncerPlayerId' => $data['bouncerPlayerId'] ?? null,
+                        'hotel_id' => Hotel::where('name', $hotel)->first()->id,
                     ]
                 );
 
