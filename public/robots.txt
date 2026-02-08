@@ -10,7 +10,7 @@ Disallow: /
 User-agent: Baiduspider
 Disallow: /
 
-User-agent:GPTBot
+User-agent: GPTBot
 Disallow: /
 
 User-agent: DotBot

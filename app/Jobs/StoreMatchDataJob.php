@@ -110,22 +110,31 @@ class StoreMatchDataJob implements ShouldQueue
                         ->where('teamid', $participantData['teamId'])
                         ->firstOrFail()->id;
 
+                    $playerData = $this->fetchPlayerDataById($gamesPlayerId);
+
                     $player = Player::where('bouncerPlayerId', $gamesPlayerId)->first();
 
-                    if (!$player) {
-                        $playerData = $this->fetchPlayerDataById($gamesPlayerId);
+                    if (!$player && !empty($playerData['habboId'])) {
+                        $player = Player::where('habboId', $playerData['habboId'])->first();
+                    }
 
+                    $playerPayload = [
+                        'name' => $playerData['name'] ?? 'Unknown',
+                        'figureString' => $playerData['figureString'] ?? null,
+                        'bouncerPlayerId' => $gamesPlayerId,
+                        'hotel_id' => $hotelId,
+                        'lastAccessTime' => $playerData['lastAccessTime'] ?? null,
+                    ];
 
-                        $player = Player::updateOrCreate(
-                            ['habboId' => $playerData['habboId']],
-                            [
-                                'name'             => $playerData['name'] ?? 'Unknown',
-                                'figureString'     => $playerData['figureString'] ?? null,
-                                'bouncerPlayerId'  => $gamesPlayerId,
-                                'hotel_id'         => $hotelId,
-                                'lastAccessTime'   => $playerData['lastAccessTime'] ?? null,
-                            ]
-                        );
+                    if (!empty($playerData['habboId'])) {
+                        $playerPayload['habboId'] = $playerData['habboId'];
+                    }
+
+                    if ($player) {
+                        $player->fill($playerPayload);
+                        $player->save();
+                    } else {
+                        $player = Player::create($playerPayload);
                     }
 
 
