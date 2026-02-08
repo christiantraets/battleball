@@ -56,7 +56,20 @@ class MergeDuplicatePlayers extends Command
                         ->orderByRaw('CASE WHEN deleted_at IS NULL THEN 0 ELSE 1 END')
                         ->orderByDesc('updated_at')
                         ->orderBy('id')
-                        ->get(['id', 'name', 'habboId', 'bouncerPlayerId', 'deleted_at']);
+                        ->get([
+                            'id',
+                            'name',
+                            'habboId',
+                            'bouncerPlayerId',
+                            'figureString',
+                            'motto',
+                            'memberSince',
+                            'selected_badge_code',
+                            'hotel_id',
+                            'lastAccessTime',
+                            'deleted_at',
+                            'updated_at',
+                        ]);
 
                     $keeper = $players->first();
                     $this->line("  Keeper: {$keeper->id} ({$keeper->name})");
