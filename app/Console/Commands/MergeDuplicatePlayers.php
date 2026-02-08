@@ -60,10 +60,13 @@ class MergeDuplicatePlayers extends Command
 
                     $keeper = $players->first();
                     $this->line("  Keeper: {$keeper->id} ({$keeper->name})");
+                    $simulatedState = [];
 
                     foreach ($players->slice(1) as $duplicate) {
                         $this->line("  Duplicate: {$duplicate->id} ({$duplicate->name})");
+                        $this->simulateMergeIntoKeeper($keeper, $duplicate, $stats, $simulatedState);
                         $stats['players_merged']++;
+                        $stats['players_deleted']++;
                     }
 
                     continue;
@@ -221,6 +224,142 @@ class MergeDuplicatePlayers extends Command
 
         DB::table('players')->where('id', $duplicate->id)->delete();
         $stats['players_deleted']++;
+    }
+
+    private function simulateMergeIntoKeeper(object &$keeper, object $duplicate, array &$stats, array &$state): void
+    {
+        if ($keeper->id === $duplicate->id) {
+            return;
+        }
+
+        $keeperUpdate = [
+            'name' => $keeper->name ?: $duplicate->name,
+            'habboId' => $keeper->habboId ?: $duplicate->habboId,
+            'bouncerPlayerId' => $keeper->bouncerPlayerId ?: $duplicate->bouncerPlayerId,
+            'figureString' => $keeper->figureString ?: $duplicate->figureString,
+            'motto' => $keeper->motto ?: $duplicate->motto,
+            'memberSince' => $keeper->memberSince ?: $duplicate->memberSince,
+            'selected_badge_code' => $keeper->selected_badge_code ?: $duplicate->selected_badge_code,
+            'hotel_id' => $keeper->hotel_id ?: $duplicate->hotel_id,
+            'lastAccessTime' => $this->maxDateTime($keeper->lastAccessTime, $duplicate->lastAccessTime),
+        ];
+
+        $keeper = (object) array_merge((array) $keeper, $keeperUpdate);
+        $this->initializeKeeperState($keeper->id, $state);
+
+        $duplicateParticipants = DB::table('participants')
+            ->where('player_id', $duplicate->id)
+            ->get(['game_id', 'playerId']);
+
+        foreach ($duplicateParticipants as $participant) {
+            $participantKey = "{$participant->game_id}|{$participant->playerId}";
+            if (isset($state[$keeper->id]['participants'][$participantKey])) {
+                $stats['participants_removed']++;
+                continue;
+            }
+
+            $state[$keeper->id]['participants'][$participantKey] = true;
+            $stats['participants_moved']++;
+        }
+
+        $duplicateDisqualifications = DB::table('disqualifications')
+            ->where('player_id', $duplicate->id)
+            ->pluck('tournament_id');
+
+        foreach ($duplicateDisqualifications as $tournamentId) {
+            if (isset($state[$keeper->id]['disqualifications'][$tournamentId])) {
+                $stats['disqualifications_removed']++;
+                continue;
+            }
+
+            $state[$keeper->id]['disqualifications'][$tournamentId] = true;
+            $stats['disqualifications_moved']++;
+        }
+
+        $duplicateCorrections = DB::table('player_stat_corrections')
+            ->where('player_id', $duplicate->id)
+            ->get(['tournament_id', 'type', 'value', 'note']);
+
+        foreach ($duplicateCorrections as $correction) {
+            $correctionKey = implode('|', [
+                $correction->tournament_id,
+                $correction->type,
+                (string) $correction->value,
+                $correction->note ?? '__NULL__',
+            ]);
+
+            if (isset($state[$keeper->id]['corrections'][$correctionKey])) {
+                $stats['corrections_removed']++;
+                continue;
+            }
+
+            $state[$keeper->id]['corrections'][$correctionKey] = true;
+            $stats['corrections_moved']++;
+        }
+
+        $duplicateBadges = DB::table('player_badges')
+            ->where('player_id', $duplicate->id)
+            ->pluck('badge_code');
+
+        foreach ($duplicateBadges as $badgeCode) {
+            if (isset($state[$keeper->id]['badges'][$badgeCode])) {
+                continue;
+            }
+
+            $state[$keeper->id]['badges'][$badgeCode] = true;
+            $stats['badges_moved']++;
+        }
+    }
+
+    private function initializeKeeperState(string $keeperId, array &$state): void
+    {
+        if (isset($state[$keeperId])) {
+            return;
+        }
+
+        $participants = DB::table('participants')
+            ->where('player_id', $keeperId)
+            ->get(['game_id', 'playerId']);
+
+        $participantKeys = [];
+        foreach ($participants as $participant) {
+            $participantKeys["{$participant->game_id}|{$participant->playerId}"] = true;
+        }
+
+        $disqualifications = DB::table('disqualifications')
+            ->where('player_id', $keeperId)
+            ->pluck('tournament_id')
+            ->flip()
+            ->map(fn () => true)
+            ->all();
+
+        $corrections = DB::table('player_stat_corrections')
+            ->where('player_id', $keeperId)
+            ->get(['tournament_id', 'type', 'value', 'note']);
+
+        $correctionKeys = [];
+        foreach ($corrections as $correction) {
+            $correctionKeys[implode('|', [
+                $correction->tournament_id,
+                $correction->type,
+                (string) $correction->value,
+                $correction->note ?? '__NULL__',
+            ])] = true;
+        }
+
+        $badges = DB::table('player_badges')
+            ->where('player_id', $keeperId)
+            ->pluck('badge_code')
+            ->flip()
+            ->map(fn () => true)
+            ->all();
+
+        $state[$keeperId] = [
+            'participants' => $participantKeys,
+            'disqualifications' => $disqualifications,
+            'corrections' => $correctionKeys,
+            'badges' => $badges,
+        ];
     }
 
     private function maxDateTime($a, $b)
