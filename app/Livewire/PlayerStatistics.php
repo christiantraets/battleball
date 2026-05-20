@@ -53,7 +53,7 @@ class PlayerStatistics extends Component
     public function render()
     {
         return view('livewire.player-statistics', [
-            'tournaments' => Tournament::orderByDesc('start_date')->get(),
+            'tournaments' => $this->tournaments,
             'rankedStats' => $this->rankedStats,
 
             // General stats (zoals in originele Blade)
@@ -72,4 +72,3 @@ class PlayerStatistics extends Component
     }
 
 }
-

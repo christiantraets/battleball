@@ -19,6 +19,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class StoreMatchDataJob implements ShouldQueue
 {
@@ -111,56 +112,54 @@ class StoreMatchDataJob implements ShouldQueue
                         ->firstOrFail()->id;
 
                     $playerData = $this->fetchPlayerDataById($gamesPlayerId);
+                    $player = $this->resolvePlayerFromMatchParticipant(
+                        $gamesPlayerId,
+                        $playerData,
+                        $hotelId,
+                        $matchData['metadata']['matchId']
+                    );
 
-                    $player = Player::where('bouncerPlayerId', $gamesPlayerId)->first();
-
-                    if (!$player && !empty($playerData['habboId'])) {
-                        $player = Player::where('habboId', $playerData['habboId'])->first();
-                    }
-
-                    $playerPayload = [
-                        'name' => $playerData['name'] ?? 'Unknown',
-                        'figureString' => $playerData['figureString'] ?? null,
-                        'bouncerPlayerId' => $gamesPlayerId,
+                    $participantPayload = [
+                        'player_id' => $player->id,
+                        'gamescore' => $participantData['gameScore'],
+                        'playerplacement' => $participantData['playerPlacement'],
+                        'teamplacement' => $participantData['teamPlacement'] ?? 0,
+                        'totaltimestunned' => $participantData['timesStunned'],
+                        'totalpoweruppickups' => $participantData['powerUpPickups'],
+                        'totalpowerupactivations' => $participantData['powerUpActivations'],
+                        'totaltitelcleaned' => $participantData['tilesCleaned'],
+                        'totaltitlescoloured' => $participantData['tilesColoured'],
+                        'totaltilesstolen' => $participantData['tilesStolen'],
+                        'totaltileslocked' => $participantData['tilesLocked'],
+                        'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
+                        'ratingadjustment' => $participantData['ratingAdjustment'] ?? 0,
+                        'team_id' => $teamId,
                         'hotel_id' => $hotelId,
-                        'lastAccessTime' => $playerData['lastAccessTime'] ?? null,
                     ];
 
-                    if (!empty($playerData['habboId'])) {
-                        $playerPayload['habboId'] = $playerData['habboId'];
+                    $participant = Participant::where('game_id', $game->id)
+                        ->where('playerId', $gamesPlayerId)
+                        ->first();
+
+                    if ($participant) {
+                        if ($participant->player_id !== $player->id) {
+                            throw new RuntimeException(
+                                "Store: Participant conflict for match {$matchData['metadata']['matchId']} and playerId {$gamesPlayerId}. ".
+                                "Existing player_id {$participant->player_id}, resolved player_id {$player->id}."
+                            );
+                        }
+
+                        $participant->fill($participantPayload);
+                        $participant->save();
+                        continue;
                     }
 
-                    if ($player) {
-                        $player->fill($playerPayload);
-                        $player->save();
-                    } else {
-                        $player = Player::create($playerPayload);
-                    }
-
-
-                    Participant::firstOrCreate(
-                        [
-                            'game_id' => $game->id,
-                            'player_id' => $player->id,
-                            'playerId' => $gamesPlayerId,
-                        ],
-                        [
-                            'gamescore' => $participantData['gameScore'],
-                            'playerplacement' => $participantData['playerPlacement'],
-                            'teamplacement' => $participantData['teamPlacement'] ?? 0,
-                            'totaltimestunned' => $participantData['timesStunned'],
-                            'totalpoweruppickups' => $participantData['powerUpPickups'],
-                            'totalpowerupactivations' => $participantData['powerUpActivations'],
-                            'totaltitelcleaned' => $participantData['tilesCleaned'],
-                            'totaltitlescoloured' => $participantData['tilesColoured'],
-                            'totaltilesstolen' => $participantData['tilesStolen'],
-                            'totaltileslocked' => $participantData['tilesLocked'],
-                            'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
-                            'ratingadjustment' => $participantData['ratingAdjustment'] ?? 0,
-                            'team_id' => $teamId,
-                            'hotel_id' => $hotelId,
-                        ]
-                    );
+                    Participant::create([
+                        'game_id' => $game->id,
+                        'player_id' => $player->id,
+                        'playerId' => $gamesPlayerId,
+                        ...$participantPayload,
+                    ]);
                 }
 
                 event(new NewGameAdded($game));
@@ -205,5 +204,60 @@ class StoreMatchDataJob implements ShouldQueue
         }
 
         throw new \Exception("Fetch: Failed to fetch player data for player ID {$gamePlayerId}");
+    }
+
+    private function resolvePlayerFromMatchParticipant(string $gamePlayerId, array $playerData, string $hotelId, string $matchId): Player
+    {
+        $playerByBouncer = Player::where('bouncerPlayerId', $gamePlayerId)->first();
+        $playerByHabbo = !empty($playerData['habboId'])
+            ? Player::where('habboId', $playerData['habboId'])->first()
+            : null;
+
+        if ($playerByBouncer) {
+            if ($playerByHabbo && $playerByHabbo->id !== $playerByBouncer->id) {
+                throw new RuntimeException(
+                    "Store: Identity conflict for match {$matchId} and playerId {$gamePlayerId}. ".
+                    "bouncerPlayerId resolves to {$playerByBouncer->id}, habboId resolves to {$playerByHabbo->id}."
+                );
+            }
+
+            $playerByBouncer->fill($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+            $playerByBouncer->save();
+
+            return $playerByBouncer;
+        }
+
+        if ($playerByHabbo) {
+            if (!empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
+                throw new RuntimeException(
+                    "Store: Identity conflict for match {$matchId} and habboId {$playerData['habboId']}. ".
+                    "Existing bouncerPlayerId {$playerByHabbo->bouncerPlayerId}, incoming {$gamePlayerId}."
+                );
+            }
+
+            $playerByHabbo->fill($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+            $playerByHabbo->save();
+
+            return $playerByHabbo;
+        }
+
+        return Player::create($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+    }
+
+    private function buildPlayerPayload(string $gamePlayerId, array $playerData, string $hotelId): array
+    {
+        $payload = [
+            'name' => $playerData['name'] ?? 'Unknown',
+            'figureString' => $playerData['figureString'] ?? null,
+            'bouncerPlayerId' => $gamePlayerId,
+            'hotel_id' => $hotelId,
+            'lastAccessTime' => $playerData['lastAccessTime'] ?? null,
+        ];
+
+        if (!empty($playerData['habboId'])) {
+            $payload['habboId'] = $playerData['habboId'];
+        }
+
+        return $payload;
     }
 }

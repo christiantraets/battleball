@@ -21,7 +21,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="d-flex justify-content-between mb-2">
-                                <strong>{{ __('Games Played') }}:</strong> {{ \App\Models\Game::where('ranked', false)->count() }}
+                                <strong>{{ __('Games Played') }}:</strong> {{ $casualGamesCount }}
                             </div>
                             <div class="d-flex justify-content-between mb-2">
                                 <strong>{{ __('Status') }}:</strong> {{ __('Active') }}

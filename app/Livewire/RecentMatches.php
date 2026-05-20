@@ -15,7 +15,7 @@ class RecentMatches extends Component
 
     public function render()
     {
-        $games = Game::with('map', 'teams.participants')
+        $games = Game::with(['map', 'teams.participants.player'])
             ->orderBy('creation', 'desc')
             ->paginate(10);
 

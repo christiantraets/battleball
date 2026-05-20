@@ -92,17 +92,24 @@ class PlayerLeaderboard extends Component
 
         $participants = $participantsQuery
             ->groupBy('player_id')
-            ->get()
-            ->map(function ($participant) use ($isNewSeason) {
+            ->get();
+
+        $corrections = collect();
+
+        if ($isNewSeason && $this->includeCorrections) {
+            $corrections = PlayerStatCorrection::query()
+                ->select('player_id', DB::raw('SUM(value) as total_correction'))
+                ->where('tournament_id', $this->tournamentId)
+                ->where('type', 'elo')
+                ->groupBy('player_id')
+                ->pluck('total_correction', 'player_id');
+        }
+
+        $participants = $participants
+            ->map(function ($participant) use ($isNewSeason, $corrections) {
                 if ($isNewSeason) {
                     $base = 1000 + ($participant->base_adjustment ?? 0);
-
-                    $correction = $this->includeCorrections
-                        ? $participant->player->statCorrections()
-                            ->where('tournament_id', $this->tournamentId)
-                            ->where('type', 'elo')
-                            ->sum('value')
-                        : 0;
+                    $correction = $corrections->get($participant->player_id, 0);
 
                     $participant->total_score = $base + $correction;
                 }
@@ -128,4 +135,3 @@ class PlayerLeaderboard extends Component
         ]);
     }
 }
-

@@ -16,6 +16,9 @@ class LeaderboardController extends Controller
     public function index()
     {
         $tournaments = Tournament::orderBy('start_date', 'desc')->get();
+        $casualGamesCount = Cache::remember('casual_games_count', 60, function () {
+            return Game::where('ranked', false)->count();
+        });
 
         $tournaments->each(function($tournament) {
             $startDate = Carbon::parse($tournament->start_date);
@@ -28,7 +31,7 @@ class LeaderboardController extends Controller
             ])->count();
         });
 
-        return view('leaderboards', compact('tournaments'));
+        return view('leaderboards', compact('tournaments', 'casualGamesCount'));
     }
 
     public function top40(Request $request, $tournamentId = null)

@@ -95,7 +95,7 @@ class PlayerGamesTable extends Component
         $player = Player::with('statCorrections')->find($this->playerId);
 
         // Alle echte games ophalen (zonder paginate!)
-        $games = Game::with(['participants', 'participants.player'])
+        $games = Game::with(['participants.player', 'teams.participants.player'])
             ->whereHas('participants', function ($q) {
                 $q->where('player_id', $this->playerId);
             })
@@ -147,4 +147,3 @@ class PlayerGamesTable extends Component
     }
 
 }
-

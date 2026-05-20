@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Game;
 use App\Models\News;
-use App\Models\Participant;
 use App\Models\Player;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ParticipantController extends Controller
 {
@@ -85,10 +83,19 @@ class ParticipantController extends Controller
 //            ->limit(5)
 //            ->get();
 
+        $todayStart = Carbon::today();
+        $yesterdayStart = Carbon::yesterday();
+
         $totalGames = Game::count();
         $totalPlayers = Player::count();
-        $gamesToday = Game::whereRaw("DATE(FROM_UNIXTIME(creation / 1000)) = ?", [Carbon::today()->toDateString()])->count();
-        $gamesYesterday = Game::whereRaw("DATE(FROM_UNIXTIME(creation / 1000)) = ?", [Carbon::yesterday()->toDateString()])->count();
+        $gamesToday = Game::whereBetween('creation', [
+            $todayStart->timestamp * 1000,
+            $todayStart->copy()->endOfDay()->timestamp * 1000,
+        ])->count();
+        $gamesYesterday = Game::whereBetween('creation', [
+            $yesterdayStart->timestamp * 1000,
+            $yesterdayStart->copy()->endOfDay()->timestamp * 1000,
+        ])->count();
 
         return view('index', [
             'lastGames' => $lastGames,

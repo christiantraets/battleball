@@ -17,6 +17,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class PlayerController extends Controller
 {
@@ -416,33 +417,53 @@ class PlayerController extends Controller
 
                     foreach ($matchData['info']['participants'] as $participantData) {
                         try {
-                            $player = Player::firstOrCreate(
-                                ['bouncerPlayerId' => $participantData['gamePlayerId']],
-                                $this->fetchPlayerDataById($participantData['gamePlayerId'])
+                            $player = $this->resolvePlayerFromMatchParticipant(
+                                $participantData['gamePlayerId'],
+                                $this->fetchPlayerDataById($participantData['gamePlayerId']),
+                                Hotel::where('name', '.com')->first()->id,
+                                $matchData['metadata']['matchId']
                             );
 
-                            Participant::firstOrCreate(
-                                [
-                                    'game_id' => $game->id,
-                                    'player_id' => $player->id,
-                                    'playerId' => $participantData['gamePlayerId'],
-                                ],
-                                [
-                                    'gamescore' => $participantData['gameScore'],
-                                    'playerplacement' => $participantData['playerPlacement'],
-                                    'teamplacement' => $participantData['teamPlacement'],
-                                    'totaltimestunned' => $participantData['timesStunned'],
-                                    'totalpoweruppickups' => $participantData['powerUpPickups'],
-                                    'totalpowerupactivations' => $participantData['powerUpActivations'],
-                                    'totaltitelcleaned' => $participantData['tilesCleaned'],
-                                    'totaltitlescoloured' => $participantData['tilesColoured'],
-                                    'totaltilesstolen' => $participantData['tilesStolen'],
-                                    'totaltileslocked' => $participantData['tilesLocked'],
-                                    'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
-                                    'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
-                                    'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                                ]
-                            );
+                            $participantPayload = [
+                                'player_id' => $player->id,
+                                'gamescore' => $participantData['gameScore'],
+                                'playerplacement' => $participantData['playerPlacement'],
+                                'teamplacement' => $participantData['teamPlacement'],
+                                'totaltimestunned' => $participantData['timesStunned'],
+                                'totalpoweruppickups' => $participantData['powerUpPickups'],
+                                'totalpowerupactivations' => $participantData['powerUpActivations'],
+                                'totaltitelcleaned' => $participantData['tilesCleaned'],
+                                'totaltitlescoloured' => $participantData['tilesColoured'],
+                                'totaltilesstolen' => $participantData['tilesStolen'],
+                                'totaltileslocked' => $participantData['tilesLocked'],
+                                'totaltilescolouredforopponnents' => $participantData['tilesColouredForOpponents'],
+                                'team_id' => Team::where('game_id', $game->id)->where('teamid', $participantData['teamId'])->first()->id,
+                                'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                            ];
+
+                            $participant = Participant::where('game_id', $game->id)
+                                ->where('playerId', $participantData['gamePlayerId'])
+                                ->first();
+
+                            if ($participant) {
+                                if ($participant->player_id !== $player->id) {
+                                    throw new RuntimeException(
+                                        "Participant conflict for match {$matchData['metadata']['matchId']} and playerId {$participantData['gamePlayerId']}. ".
+                                        "Existing player_id {$participant->player_id}, resolved player_id {$player->id}."
+                                    );
+                                }
+
+                                $participant->fill($participantPayload);
+                                $participant->save();
+                                continue;
+                            }
+
+                            Participant::create([
+                                'game_id' => $game->id,
+                                'player_id' => $player->id,
+                                'playerId' => $participantData['gamePlayerId'],
+                                ...$participantPayload,
+                            ]);
                         } catch (\Exception $e) {
                             Log::error("Fout bij het verwerken van deelnemer voor match ID {$matchData['metadata']['matchId']}: {$e->getMessage()}");
                             // Ga door met de volgende deelnemer
@@ -512,6 +533,57 @@ class PlayerController extends Controller
                 'hotel_id' => Hotel::where('name', '.com')->first()->id,
             ];
         }
+    }
+
+    private function resolvePlayerFromMatchParticipant(string $gamePlayerId, array $playerData, string $hotelId, string $matchId): Player
+    {
+        $playerByBouncer = Player::where('bouncerPlayerId', $gamePlayerId)->first();
+        $playerByHabbo = !empty($playerData['habboId'])
+            ? Player::where('habboId', $playerData['habboId'])->first()
+            : null;
+
+        if ($playerByBouncer) {
+            if ($playerByHabbo && $playerByHabbo->id !== $playerByBouncer->id) {
+                throw new RuntimeException(
+                    "Identity conflict for match {$matchId} and playerId {$gamePlayerId}. ".
+                    "bouncerPlayerId resolves to {$playerByBouncer->id}, habboId resolves to {$playerByHabbo->id}."
+                );
+            }
+
+            $playerByBouncer->fill($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+            $playerByBouncer->save();
+
+            return $playerByBouncer;
+        }
+
+        if ($playerByHabbo) {
+            if (!empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
+                throw new RuntimeException(
+                    "Identity conflict for match {$matchId} and habboId {$playerData['habboId']}. ".
+                    "Existing bouncerPlayerId {$playerByHabbo->bouncerPlayerId}, incoming {$gamePlayerId}."
+                );
+            }
+
+            $playerByHabbo->fill($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+            $playerByHabbo->save();
+
+            return $playerByHabbo;
+        }
+
+        return Player::create($this->buildPlayerPayload($gamePlayerId, $playerData, $hotelId));
+    }
+
+    private function buildPlayerPayload(string $gamePlayerId, array $playerData, string $hotelId): array
+    {
+        $payload = [
+            'name' => $playerData['name'] ?? 'Unknown',
+            'habboId' => $playerData['habboId'] ?? null,
+            'figureString' => $playerData['figureString'] ?? null,
+            'bouncerPlayerId' => $gamePlayerId,
+            'hotel_id' => $hotelId,
+        ];
+
+        return $payload;
     }
 
     public function refreshData(Request $request)
