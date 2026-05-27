@@ -5,10 +5,9 @@ namespace App\Livewire;
 use App\Jobs\RefreshMatchDataJob;
 use App\Models\Game;
 use App\Models\Player;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Cache;
+use App\Models\PlayerStatCorrection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Livewire\WithoutUrlPagination;
 use Livewire\WithPagination;
@@ -92,54 +91,70 @@ class PlayerGamesTable extends Component
 
     public function render()
     {
-        $player = Player::with('statCorrections')->find($this->playerId);
-
-        // Alle echte games ophalen (zonder paginate!)
-        $games = Game::with(['participants.player', 'teams.participants.player'])
-            ->whereHas('participants', function ($q) {
-                $q->where('player_id', $this->playerId);
-            })
-            ->when($this->showOnlyRanked, function ($q) {
-                $q->where('ranked', true);
-            })
-            ->orderBy('creation', 'desc')
-            ->get();
-
-        // Correcties ophalen en omzetten naar "fake" games
-        $eloCorrections = $player->statCorrections
-            ->where('type', 'elo')
-            ->map(function ($correction) use ($player) {
-                return (object)[
-                    'id' => 'correction-' . $correction->id,
-                    'creation' => $correction->created_at->timestamp * 1000,
-                    'duration' => 0,
-                    'ranked' => true,
-                    'is_correction' => true,
-                    'participants' => collect([
-                        (object)[
-                            'player_id' => $player->id,
-                            'gamescore' => '',
-                            'ratingadjustment' => $correction->value,
-                        ]
-                    ])
-                ];
-            });
-
-        // Combineer en sorteer op datum (nieuwste eerst)
-        $combined = $eloCorrections->merge($games)->sortByDesc('creation')->values();
-
-        // Handmatige paginering
         $perPage = 10;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $currentItems = $combined->slice(($currentPage - 1) * $perPage, $perPage)->values();
+        $timestampExpression = match (DB::connection()->getDriverName()) {
+            'sqlite' => "CAST(strftime('%s', created_at) AS INTEGER) * 1000",
+            'pgsql' => 'CAST(EXTRACT(EPOCH FROM created_at) AS BIGINT) * 1000',
+            default => 'UNIX_TIMESTAMP(created_at) * 1000',
+        };
 
-        $paginated = new LengthAwarePaginator(
-            $currentItems,
-            $combined->count(),
-            $perPage,
-            $currentPage,
-            ['path' => request()->url(), 'pageName' => 'page']
-        );
+        $gameRows = DB::table('games')
+            ->join('participants', 'games.id', '=', 'participants.game_id')
+            ->where('participants.player_id', $this->playerId)
+            ->whereNull('games.deleted_at')
+            ->whereNull('participants.deleted_at')
+            ->when($this->showOnlyRanked, fn ($query) => $query->where('games.ranked', true))
+            ->selectRaw("'game' as row_type, games.id as row_id, games.creation as creation");
+
+        $correctionRows = DB::table('player_stat_corrections')
+            ->where('player_id', $this->playerId)
+            ->where('type', 'elo')
+            ->selectRaw("'correction' as row_type, id as row_id, {$timestampExpression} as creation");
+
+        $paginated = DB::query()
+            ->fromSub($gameRows->unionAll($correctionRows), 'player_activity')
+            ->orderByDesc('creation')
+            ->paginate($perPage);
+
+        $rows = $paginated->getCollection();
+        $gameIds = $rows->where('row_type', 'game')->pluck('row_id');
+        $correctionIds = $rows->where('row_type', 'correction')->pluck('row_id');
+
+        $gamesById = Game::with(['participants.player', 'teams.participants.player'])
+            ->whereIn('id', $gameIds)
+            ->get()
+            ->keyBy('id');
+
+        $correctionsById = PlayerStatCorrection::whereIn('id', $correctionIds)
+            ->get()
+            ->keyBy('id');
+
+        $paginated->setCollection($rows->map(function ($row) use ($gamesById, $correctionsById) {
+            if ($row->row_type === 'game') {
+                return $gamesById->get($row->row_id);
+            }
+
+            $correction = $correctionsById->get($row->row_id);
+
+            if (!$correction) {
+                return null;
+            }
+
+            return (object)[
+                'id' => 'correction-' . $correction->id,
+                'creation' => $correction->created_at->timestamp * 1000,
+                'duration' => 0,
+                'ranked' => true,
+                'is_correction' => true,
+                'participants' => collect([
+                    (object)[
+                        'player_id' => $this->playerId,
+                        'gamescore' => '',
+                        'ratingadjustment' => $correction->value,
+                    ],
+                ]),
+            ];
+        })->filter()->values());
 
         return view('livewire.player-games-table', [
             'games' => $paginated

@@ -102,8 +102,6 @@ class PlayerController extends Controller
                 }
             }
 
-            $player->load(['games.participants', 'games.teams']);
-
             // Optioneel: update lastAccessTime
             if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
                 try {
@@ -113,39 +111,12 @@ class PlayerController extends Controller
                 }
             }
 
-            $totalGames = $player->total_games;
-            $totalScore = $player->total_gamescore;
-            $totalRankedScore = $player->total_ranked_score;
-            $totalDuration = $player->total_duration;
-            $totalRankedDuration = $player->total_ranked_duration;
-            $totalRankedGames = $player->total_ranked_games;
-            $totalRank = $player->rank;
-            $totalRankPerTournament = $player->rank_per_tournament;
-            $highestScore = $player->highest_score;
-            $lowestScore = $player->lowest_score;
-            $averageScore = $player->average_score;
-            $frequentlyPlayedWithPlayers = $player->frequently_played_with_players;
-            $latestTournament = Tournament::orderByDesc('start_date')->first();
-            $latestRankedStats = $latestTournament
-                ? $player->getRankedStatisticsForTournament($latestTournament)
-                : null;
+            $hasGames = $player->participants()->exists();
 
 
             return view('player', compact(
                 'player',
-                'totalGames',
-                'totalScore',
-                'totalRankedScore',
-                'totalDuration',
-                'totalRankedDuration',
-                'totalRankedGames',
-                'totalRank',
-                'totalRankPerTournament',
-                'highestScore',
-                'lowestScore',
-                'averageScore',
-                'frequentlyPlayedWithPlayers',
-                'latestRankedStats'
+                'hasGames'
             ));
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van speler {$name}: {$e->getMessage()}");
