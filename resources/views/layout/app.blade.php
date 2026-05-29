@@ -48,6 +48,12 @@
     <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
     <link href="css/custom.css" rel="stylesheet" type="text/css">
 
+    <script
+        src="https://app.rybbit.io/api/script.js"
+        data-site-id="9c8b4e5ae2f1"
+        defer
+    ></script>
+
     @livewireStyles
 </head>
 <body id="body" class="">
