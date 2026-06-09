@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('app:fetch-data')->everyTenMinutes()->withoutOverlapping();
 
+Schedule::command('players:sync')->dailyAt('18:00')->withoutOverlapping();
+Schedule::command('players:pull')->dailyAt('18:15')->withoutOverlapping();
+
 Schedule::command('players:check-inactive')->everyFifteenMinutes();
 
 //Schedule::command('pulse:check')->everyMinute();
