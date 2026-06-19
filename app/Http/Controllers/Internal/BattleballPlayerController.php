@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Internal;
 
 use App\Http\Controllers\Controller;
+use App\Models\Hotel;
 use App\Models\Player;
-use App\Models\Participant;
 use App\Models\Tournament;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BattleballPlayerController extends Controller
 {
@@ -18,7 +19,12 @@ class BattleballPlayerController extends Controller
 
         $this->authorizeInternalRequest($request);
 
+        $hotelModel = Hotel::query()
+            ->where('name', $this->hotelName($hotel))
+            ->firstOrFail();
+
         $player = Player::query()
+            ->where('hotel_id', $hotelModel->id)
             ->whereRaw('lower(name) = ?', [strtolower($name)])
             ->firstOrFail();
 
@@ -59,20 +65,19 @@ class BattleballPlayerController extends Controller
 
     private function tournamentStat(Player $player, Tournament $tournament, int $index): ?array
     {
-        $ranked = $player->getRankedStatisticsForTournament($tournament);
-
-        if (($ranked['total_games'] ?? 0) === 0) {
-            return null;
-        }
-
         $seasonNumber = $this->seasonNumber($tournament, $index);
 
         if (! in_array($seasonNumber, [0, 1], true)) {
             return null;
         }
 
+        $ranked = $this->rankedTournamentStats($player, $tournament);
+
+        if (($ranked['total_games'] ?? 0) === 0) {
+            return null;
+        }
+
         $seasonKey = 'season-'.$seasonNumber;
-        $rank = $player->tournament_ranks[$tournament->name] ?? null;
         $losses = max(0, ($ranked['total_games'] ?? 0) - ($ranked['wins'] ?? 0));
 
         return [
@@ -86,7 +91,7 @@ class BattleballPlayerController extends Controller
             ],
             'rating' => (int) ($ranked['total_elo'] ?? 0),
             'peak_rating' => (int) ($ranked['highest_elo'] ?? $ranked['total_elo'] ?? 0),
-            'rank' => $rank ? (int) $rank : null,
+            'rank' => null,
             'wins' => (int) ($ranked['wins'] ?? 0),
             'losses' => $losses,
             'ranked_games' => (int) ($ranked['total_games'] ?? 0),
@@ -94,9 +99,9 @@ class BattleballPlayerController extends Controller
             'winrate' => (float) ($ranked['winratio'] ?? 0),
             'average_score' => (int) ($ranked['average_score'] ?? 0),
             'total_score' => (int) ($ranked['total_score'] ?? 0),
-            'tiles_locked' => (int) $player->total_tiles_locked,
+            'tiles_locked' => (int) ($ranked['tiles_locked'] ?? 0),
             'best_match_score' => $ranked['highest_score'] ? (int) $ranked['highest_score'] : null,
-            'best_match_tiles' => null,
+            'best_match_tiles' => $ranked['highest_tiles'] ? (int) $ranked['highest_tiles'] : null,
             'mode_breakdown' => [
                 [
                     'mode' => 'Ranked',
@@ -110,20 +115,33 @@ class BattleballPlayerController extends Controller
 
     private function casualStat(Player $player): ?array
     {
-        $participants = $player->participants()
-            ->whereHas('game', fn ($query) => $query->where('ranked', false))
-            ->with('team')
-            ->get();
+        $stat = DB::table('participants')
+            ->join('games', 'participants.game_id', '=', 'games.id')
+            ->leftJoin('teams', 'participants.team_id', '=', 'teams.id')
+            ->where('participants.player_id', $player->id)
+            ->where('games.ranked', false)
+            ->whereNull('participants.deleted_at')
+            ->whereNull('games.deleted_at')
+            ->selectRaw('
+                COUNT(*) as total_games,
+                SUM(CASE WHEN teams.win = 1 THEN 1 ELSE 0 END) as wins,
+                AVG(participants.gamescore) as average_score,
+                SUM(participants.gamescore) as total_score,
+                SUM(participants.totaltileslocked) as tiles_locked,
+                MAX(participants.gamescore) as best_match_score,
+                MAX(participants.totaltileslocked) as best_match_tiles
+            ')
+            ->first();
 
-        if ($participants->isEmpty()) {
+        if (! $stat || (int) $stat->total_games === 0) {
             return null;
         }
 
-        $games = $participants->count();
-        $wins = $participants->filter(fn (Participant $participant) => $participant->team && $participant->team->win)->count();
+        $games = (int) $stat->total_games;
+        $wins = (int) $stat->wins;
         $losses = max(0, $games - $wins);
         $winrate = $games > 0 ? round($wins / $games * 100, 2) : 0;
-        $averageScore = (int) round($participants->avg('gamescore') ?? 0);
+        $averageScore = (int) round((float) $stat->average_score);
 
         return [
             'season_key' => 'casual',
@@ -143,10 +161,10 @@ class BattleballPlayerController extends Controller
             'casual_games' => $games,
             'winrate' => $winrate,
             'average_score' => $averageScore,
-            'total_score' => (int) $participants->sum('gamescore'),
-            'tiles_locked' => (int) $participants->sum('totaltileslocked'),
-            'best_match_score' => $participants->max('gamescore'),
-            'best_match_tiles' => $participants->max('totaltileslocked'),
+            'total_score' => (int) $stat->total_score,
+            'tiles_locked' => (int) $stat->tiles_locked,
+            'best_match_score' => $stat->best_match_score ? (int) $stat->best_match_score : null,
+            'best_match_tiles' => $stat->best_match_tiles ? (int) $stat->best_match_tiles : null,
             'mode_breakdown' => [
                 [
                     'mode' => 'Casual',
@@ -155,6 +173,54 @@ class BattleballPlayerController extends Controller
                     'average_score' => $averageScore,
                 ],
             ],
+        ];
+    }
+
+    private function rankedTournamentStats(Player $player, Tournament $tournament): array
+    {
+        $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
+        $endMs = $tournament->end_date
+            ? Carbon::parse($tournament->end_date)->endOfDay()->timestamp * 1000
+            : now()->endOfDay()->timestamp * 1000;
+
+        $stat = DB::table('participants')
+            ->join('games', 'participants.game_id', '=', 'games.id')
+            ->leftJoin('teams', 'participants.team_id', '=', 'teams.id')
+            ->where('participants.player_id', $player->id)
+            ->where('games.ranked', true)
+            ->whereBetween('games.creation', [$startMs, $endMs])
+            ->whereNull('participants.deleted_at')
+            ->whereNull('games.deleted_at')
+            ->selectRaw('
+                COUNT(*) as total_games,
+                SUM(CASE WHEN teams.win = 1 THEN 1 ELSE 0 END) as wins,
+                SUM(participants.gamescore) as total_score,
+                AVG(participants.gamescore) as average_score,
+                MAX(participants.gamescore) as highest_score,
+                MIN(participants.gamescore) as lowest_score,
+                SUM(participants.totaltileslocked) as tiles_locked,
+                MAX(participants.totaltileslocked) as highest_tiles,
+                SUM(participants.ratingadjustment) as adjustment_sum,
+                MAX(participants.ratingadjustment) as highest_adjustment
+            ')
+            ->first();
+
+        $games = (int) ($stat->total_games ?? 0);
+        $wins = (int) ($stat->wins ?? 0);
+        $rating = 1000 + (int) ($stat->adjustment_sum ?? 0) + $player->statCorrection('elo', $tournament->id);
+
+        return [
+            'total_games' => $games,
+            'wins' => $wins,
+            'winratio' => $games > 0 ? round($wins / $games * 100, 2) : 0,
+            'total_score' => (int) ($stat->total_score ?? 0),
+            'average_score' => $games > 0 ? (int) round((float) $stat->average_score) : 0,
+            'highest_score' => $stat->highest_score ? (int) $stat->highest_score : null,
+            'lowest_score' => $stat->lowest_score ? (int) $stat->lowest_score : null,
+            'total_elo' => $rating,
+            'highest_elo' => $stat->highest_adjustment !== null ? 1000 + (int) $stat->highest_adjustment : $rating,
+            'tiles_locked' => (int) ($stat->tiles_locked ?? 0),
+            'highest_tiles' => $stat->highest_tiles ? (int) $stat->highest_tiles : null,
         ];
     }
 
@@ -186,5 +252,14 @@ class BattleballPlayerController extends Controller
     private function dateTimeString(mixed $value): ?string
     {
         return $value ? Carbon::parse($value)->toISOString() : null;
+    }
+
+    private function hotelName(string $hotel): string
+    {
+        return match (strtolower($hotel)) {
+            'br', 'com.br' => '.com.br',
+            'es' => '.es',
+            default => '.com',
+        };
     }
 }
