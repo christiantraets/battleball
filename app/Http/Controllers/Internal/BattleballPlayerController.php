@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Internal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Player;
+use App\Models\Participant;
 use App\Models\Tournament;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -21,12 +22,15 @@ class BattleballPlayerController extends Controller
             ->whereRaw('lower(name) = ?', [strtolower($name)])
             ->firstOrFail();
 
-        $stats = Tournament::query()
-            ->orderByDesc('start_date')
+        $rankedStats = Tournament::query()
+            ->orderBy('start_date')
             ->get()
-            ->map(fn (Tournament $tournament) => $this->tournamentStat($player, $tournament))
+            ->values()
+            ->map(fn (Tournament $tournament, int $index) => $this->tournamentStat($player, $tournament, $index))
             ->filter()
             ->values();
+
+        $casualStat = $this->casualStat($player);
 
         return response()->json([
             'player' => [
@@ -38,7 +42,7 @@ class BattleballPlayerController extends Controller
                 'member_since' => $this->dateString($player->memberSince),
                 'last_active_at' => $this->dateTimeString($player->lastAccessTime),
             ],
-            'stats' => $stats,
+            'stats' => $casualStat ? $rankedStats->push($casualStat) : $rankedStats,
         ]);
     }
 
@@ -53,7 +57,7 @@ class BattleballPlayerController extends Controller
         abort_unless(hash_equals($token, (string) $request->bearerToken()), 403);
     }
 
-    private function tournamentStat(Player $player, Tournament $tournament): ?array
+    private function tournamentStat(Player $player, Tournament $tournament, int $index): ?array
     {
         $ranked = $player->getRankedStatisticsForTournament($tournament);
 
@@ -61,7 +65,13 @@ class BattleballPlayerController extends Controller
             return null;
         }
 
-        $seasonKey = 'tournament-'.$tournament->id;
+        $seasonNumber = $this->seasonNumber($tournament, $index);
+
+        if (! in_array($seasonNumber, [0, 1], true)) {
+            return null;
+        }
+
+        $seasonKey = 'season-'.$seasonNumber;
         $rank = $player->tournament_ranks[$tournament->name] ?? null;
         $losses = max(0, ($ranked['total_games'] ?? 0) - ($ranked['wins'] ?? 0));
 
@@ -69,7 +79,7 @@ class BattleballPlayerController extends Controller
             'season_key' => $seasonKey,
             'season' => [
                 'key' => $seasonKey,
-                'name' => $tournament->name,
+                'name' => 'Ranked Season '.$seasonNumber,
                 'status' => $this->seasonStatus($tournament),
                 'starts_at' => $this->dateString($tournament->start_date),
                 'ends_at' => $this->dateString($tournament->end_date),
@@ -96,6 +106,65 @@ class BattleballPlayerController extends Controller
                 ],
             ],
         ];
+    }
+
+    private function casualStat(Player $player): ?array
+    {
+        $participants = $player->participants()
+            ->whereHas('game', fn ($query) => $query->where('ranked', false))
+            ->with('team')
+            ->get();
+
+        if ($participants->isEmpty()) {
+            return null;
+        }
+
+        $games = $participants->count();
+        $wins = $participants->filter(fn (Participant $participant) => $participant->team && $participant->team->win)->count();
+        $losses = max(0, $games - $wins);
+        $winrate = $games > 0 ? round($wins / $games * 100, 2) : 0;
+        $averageScore = (int) round($participants->avg('gamescore') ?? 0);
+
+        return [
+            'season_key' => 'casual',
+            'season' => [
+                'key' => 'casual',
+                'name' => 'Casual Play',
+                'status' => 'casual',
+                'starts_at' => null,
+                'ends_at' => null,
+            ],
+            'rating' => null,
+            'peak_rating' => null,
+            'rank' => null,
+            'wins' => $wins,
+            'losses' => $losses,
+            'ranked_games' => 0,
+            'casual_games' => $games,
+            'winrate' => $winrate,
+            'average_score' => $averageScore,
+            'total_score' => (int) $participants->sum('gamescore'),
+            'tiles_locked' => (int) $participants->sum('totaltileslocked'),
+            'best_match_score' => $participants->max('gamescore'),
+            'best_match_tiles' => $participants->max('totaltileslocked'),
+            'mode_breakdown' => [
+                [
+                    'mode' => 'Casual',
+                    'games' => $games,
+                    'winrate' => number_format($winrate, 1).'%',
+                    'average_score' => $averageScore,
+                ],
+            ],
+        ];
+    }
+
+    private function seasonNumber(Tournament $tournament, int $index): int
+    {
+        if (preg_match('/season\s*([01])/i', $tournament->name, $matches)) {
+            return (int) $matches[1];
+        }
+
+        return $index;
     }
 
     private function seasonStatus(Tournament $tournament): string
