@@ -97,7 +97,7 @@ class BattleballPlayerController extends Controller
             ],
             'rating' => (int) ($ranked['total_elo'] ?? 0),
             'peak_rating' => (int) ($ranked['highest_elo'] ?? $ranked['total_elo'] ?? 0),
-            'rank' => $this->rankForTournament($player, $tournament),
+            'rank' => $player->tournament_ranks[$tournament->name] ?? null,
             'wins' => (int) ($ranked['wins'] ?? 0),
             'losses' => $losses,
             'ranked_games' => (int) ($ranked['total_games'] ?? 0),
@@ -259,36 +259,6 @@ class BattleballPlayerController extends Controller
     private function usesElo(Tournament $tournament): bool
     {
         return Carbon::parse($tournament->start_date)->gte(Carbon::parse('2025-03-21'));
-    }
-
-    private function rankForTournament(Player $player, Tournament $tournament): ?int
-    {
-        $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
-        $endMs = $tournament->end_date
-            ? Carbon::parse($tournament->end_date)->endOfDay()->timestamp * 1000
-            : now()->endOfDay()->timestamp * 1000;
-
-        $scoreExpression = $this->usesElo($tournament)
-            ? '1000 + SUM(participants.ratingadjustment)'
-            : 'SUM(participants.gamescore)';
-
-        $scores = DB::table('participants')
-            ->join('games', 'participants.game_id', '=', 'games.id')
-            ->where('games.ranked', true)
-            ->whereBetween('games.creation', [$startMs, $endMs])
-            ->whereNull('participants.deleted_at')
-            ->whereNull('games.deleted_at')
-            ->groupBy('participants.player_id')
-            ->selectRaw('participants.player_id, '.$scoreExpression.' as score')
-            ->orderByDesc('score')
-            ->orderBy('participants.player_id')
-            ->pluck('score', 'player_id');
-
-        if (! $scores->has($player->id)) {
-            return null;
-        }
-
-        return $scores->keys()->search($player->id) + 1;
     }
 
     private function dateString(mixed $value): ?string
