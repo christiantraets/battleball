@@ -207,7 +207,13 @@ class BattleballPlayerController extends Controller
 
         $games = (int) ($stat->total_games ?? 0);
         $wins = (int) ($stat->wins ?? 0);
-        $rating = 1000 + (int) ($stat->adjustment_sum ?? 0) + $player->statCorrection('elo', $tournament->id);
+        $usesElo = $this->usesElo($tournament);
+        $rating = $usesElo
+            ? 1000 + (int) ($stat->adjustment_sum ?? 0) + $player->statCorrection('elo', $tournament->id)
+            : (int) ($stat->total_score ?? 0);
+        $peakRating = $usesElo
+            ? ($stat->highest_adjustment !== null ? 1000 + (int) $stat->highest_adjustment : $rating)
+            : ($stat->highest_score !== null ? (int) $stat->highest_score : $rating);
 
         return [
             'total_games' => $games,
@@ -218,7 +224,7 @@ class BattleballPlayerController extends Controller
             'highest_score' => $stat->highest_score ? (int) $stat->highest_score : null,
             'lowest_score' => $stat->lowest_score ? (int) $stat->lowest_score : null,
             'total_elo' => $rating,
-            'highest_elo' => $stat->highest_adjustment !== null ? 1000 + (int) $stat->highest_adjustment : $rating,
+            'highest_elo' => $peakRating,
             'tiles_locked' => (int) ($stat->tiles_locked ?? 0),
             'highest_tiles' => $stat->highest_tiles ? (int) $stat->highest_tiles : null,
         ];
@@ -242,6 +248,11 @@ class BattleballPlayerController extends Controller
         }
 
         return 'archived';
+    }
+
+    private function usesElo(Tournament $tournament): bool
+    {
+        return Carbon::parse($tournament->start_date)->gte(Carbon::parse('2025-03-21'));
     }
 
     private function dateString(mixed $value): ?string
