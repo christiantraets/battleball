@@ -40,4 +40,8 @@ return [
         'token' => env('HABBOBASE_TOKEN'),
     ],
 
+    'internal' => [
+        'token' => env('INTERNAL_API_TOKEN'),
+    ],
+
 ];

@@ -3,6 +3,7 @@
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\Internal\BattleballPlayerController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
@@ -12,6 +13,12 @@ use App\Http\Controllers\PlayerSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ParticipantController::class, 'top5']);
+
+Route::get('/api/internal/player/{hotel}/{name}/{section}', [BattleballPlayerController::class, 'show'])
+    ->whereIn('hotel', ['com', 'br', 'es'])
+    ->where('name', '[^/]+')
+    ->where('section', 'battleball')
+    ->name('internal.player.battleball');
 
 // Route voor specifieke toernooien
 Route::get('/leaderboard/casual', [LeaderboardController::class, 'top40Casual'])->name('leaderboard.casual');
@@ -55,4 +62,3 @@ Route::get('discord', function () {
 })->name('discord');
 
 Route::get('/{slug}', [PageController::class, 'show']);
-
