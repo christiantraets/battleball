@@ -28,15 +28,17 @@ class BattleballPlayerController extends Controller
             ->whereRaw('lower(name) = ?', [strtolower($name)])
             ->firstOrFail();
 
+        $skipSeasonKeys = $this->skipSeasonKeys($request);
+
         $rankedStats = Tournament::query()
             ->orderBy('start_date')
             ->get()
             ->values()
-            ->map(fn (Tournament $tournament, int $index) => $this->tournamentStat($player, $tournament, $index))
+            ->map(fn (Tournament $tournament, int $index) => $this->tournamentStat($player, $tournament, $index, $skipSeasonKeys))
             ->filter()
             ->values();
 
-        $casualStat = $this->casualStat($player);
+        $casualStat = in_array('casual', $skipSeasonKeys, true) ? null : $this->casualStat($player);
 
         return response()->json([
             'player' => [
@@ -63,9 +65,14 @@ class BattleballPlayerController extends Controller
         abort_unless(hash_equals($token, (string) $request->bearerToken()), 403);
     }
 
-    private function tournamentStat(Player $player, Tournament $tournament, int $index): ?array
+    private function tournamentStat(Player $player, Tournament $tournament, int $index, array $skipSeasonKeys): ?array
     {
         $seasonNumber = $this->seasonNumber($tournament, $index);
+        $seasonKey = 'season-'.$seasonNumber;
+
+        if (in_array($seasonKey, $skipSeasonKeys, true)) {
+            return null;
+        }
 
         if (! in_array($seasonNumber, [0, 1], true)) {
             return null;
@@ -77,7 +84,6 @@ class BattleballPlayerController extends Controller
             return null;
         }
 
-        $seasonKey = 'season-'.$seasonNumber;
         $losses = max(0, ($ranked['total_games'] ?? 0) - ($ranked['wins'] ?? 0));
 
         return [
@@ -91,7 +97,7 @@ class BattleballPlayerController extends Controller
             ],
             'rating' => (int) ($ranked['total_elo'] ?? 0),
             'peak_rating' => (int) ($ranked['highest_elo'] ?? $ranked['total_elo'] ?? 0),
-            'rank' => null,
+            'rank' => $this->rankForTournament($player, $tournament),
             'wins' => (int) ($ranked['wins'] ?? 0),
             'losses' => $losses,
             'ranked_games' => (int) ($ranked['total_games'] ?? 0),
@@ -255,9 +261,48 @@ class BattleballPlayerController extends Controller
         return Carbon::parse($tournament->start_date)->gte(Carbon::parse('2025-03-21'));
     }
 
+    private function rankForTournament(Player $player, Tournament $tournament): ?int
+    {
+        $startMs = Carbon::parse($tournament->start_date)->startOfDay()->timestamp * 1000;
+        $endMs = $tournament->end_date
+            ? Carbon::parse($tournament->end_date)->endOfDay()->timestamp * 1000
+            : now()->endOfDay()->timestamp * 1000;
+
+        $scoreExpression = $this->usesElo($tournament)
+            ? '1000 + SUM(participants.ratingadjustment)'
+            : 'SUM(participants.gamescore)';
+
+        $scores = DB::table('participants')
+            ->join('games', 'participants.game_id', '=', 'games.id')
+            ->where('games.ranked', true)
+            ->whereBetween('games.creation', [$startMs, $endMs])
+            ->whereNull('participants.deleted_at')
+            ->whereNull('games.deleted_at')
+            ->groupBy('participants.player_id')
+            ->selectRaw('participants.player_id, '.$scoreExpression.' as score')
+            ->orderByDesc('score')
+            ->orderBy('participants.player_id')
+            ->pluck('score', 'player_id');
+
+        if (! $scores->has($player->id)) {
+            return null;
+        }
+
+        return $scores->keys()->search($player->id) + 1;
+    }
+
     private function dateString(mixed $value): ?string
     {
         return $value ? Carbon::parse($value)->toDateString() : null;
+    }
+
+    private function skipSeasonKeys(Request $request): array
+    {
+        return collect(explode(',', (string) $request->query('skip_seasons', '')))
+            ->map(fn (string $season) => trim($season))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     private function dateTimeString(mixed $value): ?string
