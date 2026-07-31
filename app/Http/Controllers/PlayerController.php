@@ -75,12 +75,17 @@ class PlayerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $name)
+    public function show(Request $request, string $name)
     {
         try {
             $player = Player::where('name', $name)->first();
+            $isCrawler = $this->isCrawler($request);
 
             if (!$player) {
+                if ($isCrawler) {
+                    return response('Not Found', 404);
+                }
+
                 $playerData = $this->fetchPlayerDataByName($name);
 
                 if (!$playerData) {
@@ -89,7 +94,7 @@ class PlayerController extends Controller
 
                 $player = Player::create(Arr::except($playerData, ['selectedBadges']));
                 $this->syncBadgeHistory($player, $playerData);
-            } else {
+            } elseif (!$isCrawler) {
                 $playerData = $this->fetchPlayerDataByName($name);
 
                 if (!$player->bouncerPlayerId && isset($playerData['bouncerPlayerId'])) {
@@ -103,7 +108,7 @@ class PlayerController extends Controller
             }
 
             // Optioneel: update lastAccessTime
-            if (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1)) {
+            if (!$isCrawler && (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1))) {
                 try {
                     $this->updateLastAccessTime($player);
                 } catch (\Exception $e) {
@@ -636,5 +641,46 @@ class PlayerController extends Controller
         }
     }
 
+    private function isCrawler(Request $request): bool
+    {
+        $userAgent = strtolower((string) $request->userAgent());
+
+        if ($userAgent === '') {
+            return false;
+        }
+
+        $crawlerSignatures = [
+            'ahrefsbot',
+            'amazonbot',
+            'amzn-searchbot',
+            'baiduspider',
+            'barkrowler',
+            'bingbot',
+            'bot',
+            'crawler',
+            'dotbot',
+            'duckduckbot',
+            'facebookexternalhit',
+            'googlebot',
+            'gptbot',
+            'linkedinbot',
+            'mj12bot',
+            'petalbot',
+            'semrushbot',
+            'seznambot',
+            'slurp',
+            'spider',
+            'twitterbot',
+            'yandexbot',
+        ];
+
+        foreach ($crawlerSignatures as $signature) {
+            if (str_contains($userAgent, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
 }
