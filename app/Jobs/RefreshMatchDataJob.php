@@ -7,7 +7,6 @@ use App\Models\Player;
 use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class RefreshMatchDataJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, \Illuminate\Bus\Queueable, SerializesModels;
+    use Dispatchable, \Illuminate\Bus\Queueable, InteractsWithQueue, SerializesModels;
 
     protected Player $player;
 
@@ -55,20 +54,22 @@ class RefreshMatchDataJob implements ShouldQueue
                 $response = Http::get($url);
             } catch (\Exception $e) {
                 if ($e->response->status() === 429) {
-                    Log::error("Rate limit reached. Stopping command.");
+                    Log::error('Rate limit reached. Stopping command.');
+
                     return false; // Stop de chunk loop
                 }
 
                 Log::error("Fetch: HTTP request failed for URL {$url}: {$e->getMessage()}");
+
                 return;
             }
 
             if ($response->successful()) {
                 $matchIds = $response->json();
-                if (!empty($matchIds)) {
+                if (! empty($matchIds)) {
                     DB::transaction(function () use ($matchIds) {
                         foreach ($matchIds as $matchId) {
-                            if (!Game::where('matchid', $matchId)->exists()) {
+                            if (! Game::where('matchid', $matchId)->exists()) {
                                 StoreMatchDataJob::dispatch($matchId);
                             } else {
                                 Log::info("Fetch: Game with match ID {$matchId} already exists.");
@@ -80,18 +81,19 @@ class RefreshMatchDataJob implements ShouldQueue
                     $attemptCount = 0; // Reset pogingstellers wanneer er succesvolle resultaten zijn
                 } else {
                     $hasMoreData = false;
-                    Log::info("Fetch: No more match IDs found.");
+                    Log::info('Fetch: No more match IDs found.');
                     $this->delete();
                 }
             } else {
                 Log::warning("Fetch: Failed to fetch match IDs for player {$this->player->bouncerPlayerId}: {$response->body()}");
                 $attemptCount++;
                 if ($attemptCount >= $maxAttempts) {
-                    Log::error("Fetch: Maximum attempts reached, stopping job.");
+                    Log::error('Fetch: Maximum attempts reached, stopping job.');
+
                     return;
                 }
             }
-            usleep(500000); // 0.5 second delay
+            usleep(1000000); // 1 second delay
         }
     }
 }

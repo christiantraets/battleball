@@ -48,7 +48,6 @@ class StoreMatchDataJob implements ShouldQueue
         ];
     }
 
-
     public function handle()
     {
         $matchDataUrl = config('app.hotel_url')."/api/public/matches/v1/{$this->matchId}";
@@ -57,10 +56,12 @@ class StoreMatchDataJob implements ShouldQueue
             $matchDataResponse = Http::get($matchDataUrl);
         } catch (\Exception $e) {
             if (method_exists($e, 'response') && $e->response && $e->response->status() === 429) {
-                Log::error("Rate limit reached. Stopping command.");
+                Log::error('Rate limit reached. Stopping command.');
+
                 return false;
             }
             Log::error("Store: HTTP request failed for URL {$matchDataUrl}: {$e->getMessage()}");
+
             return;
         }
 
@@ -71,6 +72,7 @@ class StoreMatchDataJob implements ShouldQueue
 
                 if ($existingGame) {
                     Log::info("Store: Game with match ID {$matchData['metadata']['matchId']} already exists.");
+
                     return;
                 }
 
@@ -151,6 +153,7 @@ class StoreMatchDataJob implements ShouldQueue
 
                         $participant->fill($participantPayload);
                         $participant->save();
+
                         continue;
                     }
 
@@ -189,7 +192,8 @@ class StoreMatchDataJob implements ShouldQueue
                     'figureString' => $playerData['figureString'] ?? null,
                     'bouncerPlayerId' => $gamePlayerId,
                     'hotel_id' => Hotel::where('name', '.com')->first()->id,
-                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
+                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                    'profile_fetched_at' => now(),
                 ];
             } else {
                 return [
@@ -209,7 +213,7 @@ class StoreMatchDataJob implements ShouldQueue
     private function resolvePlayerFromMatchParticipant(string $gamePlayerId, array $playerData, string $hotelId, string $matchId): Player
     {
         $playerByBouncer = Player::where('bouncerPlayerId', $gamePlayerId)->first();
-        $playerByHabbo = !empty($playerData['habboId'])
+        $playerByHabbo = ! empty($playerData['habboId'])
             ? Player::where('habboId', $playerData['habboId'])->first()
             : null;
 
@@ -228,7 +232,7 @@ class StoreMatchDataJob implements ShouldQueue
         }
 
         if ($playerByHabbo) {
-            if (!empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
+            if (! empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
                 throw new RuntimeException(
                     "Store: Identity conflict for match {$matchId} and habboId {$playerData['habboId']}. ".
                     "Existing bouncerPlayerId {$playerByHabbo->bouncerPlayerId}, incoming {$gamePlayerId}."
@@ -254,8 +258,12 @@ class StoreMatchDataJob implements ShouldQueue
             'lastAccessTime' => $playerData['lastAccessTime'] ?? null,
         ];
 
-        if (!empty($playerData['habboId'])) {
+        if (! empty($playerData['habboId'])) {
             $payload['habboId'] = $playerData['habboId'];
+        }
+
+        if (isset($playerData['profile_fetched_at'])) {
+            $payload['profile_fetched_at'] = $playerData['profile_fetched_at'];
         }
 
         return $payload;

@@ -18,9 +18,9 @@ class PlayerSearch extends Component
         // Zoek in de database
         $player = Player::where('name', $name)->first();
 
-        if (!$player) {
+        if (! $player) {
             // Zoek via externe API als speler niet in de database staat
-            $apiResponse = Http::get('https://origins.habbo.com/api/public/users?name=' . urlencode($name));
+            $apiResponse = Http::get('https://origins.habbo.com/api/public/users?name='.urlencode($name));
 
             if ($apiResponse->successful() && $apiResponse->json()) {
                 $playerData = $apiResponse->json();
@@ -28,17 +28,19 @@ class PlayerSearch extends Component
                 // Voeg de speler toe aan de database
                 $player = Player::create([
                     'name' => $playerData['name'],
+                    'profile_fetched_at' => now(),
                     // Voeg hier andere benodigde velden toe vanuit de API-response
                 ]);
             } else {
                 // Optioneel: Toon foutmelding indien speler niet gevonden wordt
                 session()->flash('error', 'Speler niet gevonden.');
+
                 return;
             }
         }
 
         // Redirect naar de player route
-        return redirect()->to('/player/' . urlencode($player->name));
+        return redirect()->to('/player/'.urlencode($player->name));
     }
 
     public function render()

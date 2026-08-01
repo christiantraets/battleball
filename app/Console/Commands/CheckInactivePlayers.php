@@ -3,16 +3,17 @@
 namespace App\Console\Commands;
 
 use App\Models\Badge;
-use Illuminate\Console\Command;
 use App\Models\Player;
+use Carbon\Carbon;
+use Illuminate\Console\Command;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class CheckInactivePlayers extends Command
 {
     protected $signature = 'players:check-inactive';
+
     protected $description = 'Check a sample of inactive players to see if they have become active again.';
 
     public function handle()
@@ -25,10 +26,10 @@ class CheckInactivePlayers extends Command
 
         foreach ($players as $player) {
             try {
-                $url = config('app.hotel_url') . "/api/public/users?name={$player->name}";
+                $url = config('app.hotel_url')."/api/public/users?name={$player->name}";
                 $response = Http::get($url);
 
-                if ($response->successful()) {
+                if ($response->successful() && $response->json()) {
                     $data = $response->json();
                     // Update last access info + profielgegevens
                     $player->update([
@@ -36,6 +37,7 @@ class CheckInactivePlayers extends Command
                         'figureString' => $data['figureString'] ?? null,
                         'motto' => $data['motto'] ?? null,
                         'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
+                        'profile_fetched_at' => now(),
                     ]);
 
                     // Verwerk badge
@@ -61,20 +63,23 @@ class CheckInactivePlayers extends Command
 
     private function syncBadgeHistory(Player $player, array $playerData): void
     {
-        if (!isset($playerData['selectedBadges']) || !is_array($playerData['selectedBadges'])) {
+        if (! isset($playerData['selectedBadges']) || ! is_array($playerData['selectedBadges'])) {
             Log::info("Missing or invalid 'selectedBadges' structure for player {$player->name} (Inactive)");
+
             return;
         }
 
         if (empty($playerData['selectedBadges'])) {
             Log::info("Player {$player->name} has no selected badges (Inactive)");
+
             return;
         }
 
         $badgeData = $playerData['selectedBadges'][0];
 
-        if (!is_array($badgeData) || !isset($badgeData['code'])) {
+        if (! is_array($badgeData) || ! isset($badgeData['code'])) {
             Log::info("Invalid badge format in 'selectedBadges' for player {$player->name} (Inactive)");
+
             return;
         }
 
@@ -87,10 +92,9 @@ class CheckInactivePlayers extends Command
             ['name' => $name, 'description' => $description]
         );
 
-        if (!$player->badges()->where('badge_code', $code)->exists()) {
+        if (! $player->badges()->where('badge_code', $code)->exists()) {
             $player->badges()->attach($code);
             Log::info("Badge {$code} attached to player {$player->name} (Inactive)");
         }
     }
-
 }

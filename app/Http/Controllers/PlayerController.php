@@ -10,7 +10,6 @@ use App\Models\Map;
 use App\Models\Participant;
 use App\Models\Player;
 use App\Models\Team;
-use App\Models\Tournament;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -46,13 +45,13 @@ class PlayerController extends Controller
         $player = Player::where('name', $name)->first();
 
         if ($player) {
-            if (!$player->bouncerPlayerId) {
+            if (! $player->bouncerPlayerId) {
                 $this->updateBouncerPlayerId($player, $name);
             }
         } else {
             $playerData = $this->fetchPlayerDataByName($name);
 
-            if (!$playerData) {
+            if (! $playerData) {
                 return redirect()->back()->with('error', 'Speler niet gevonden.');
             }
 
@@ -81,43 +80,29 @@ class PlayerController extends Controller
             $player = Player::where('name', $name)->first();
             $isCrawler = $this->isCrawler($request);
 
-            if (!$player) {
+            if (! $player) {
                 if ($isCrawler) {
                     return response('Not Found', 404);
                 }
 
                 $playerData = $this->fetchPlayerDataByName($name);
 
-                if (!$playerData) {
+                if (! $playerData) {
                     return redirect()->back()->with('error', 'Speler niet gevonden.');
                 }
 
                 $player = Player::create(Arr::except($playerData, ['selectedBadges']));
                 $this->syncBadgeHistory($player, $playerData);
-            } elseif (!$isCrawler) {
+            } elseif (! $isCrawler && $this->shouldRefreshProfile($player)) {
                 $playerData = $this->fetchPlayerDataByName($name);
 
-                if (!$player->bouncerPlayerId && isset($playerData['bouncerPlayerId'])) {
-                    $player->bouncerPlayerId = $playerData['bouncerPlayerId'];
-                    $player->save();
-                }
-
                 if ($playerData) {
+                    $player->update(Arr::except($playerData, ['selectedBadges']));
                     $this->syncBadgeHistory($player, $playerData);
                 }
             }
 
-            // Optioneel: update lastAccessTime
-            if (!$isCrawler && (is_null($player->lastAccessTime) || $player->lastAccessTime < Carbon::now()->subDay(1))) {
-                try {
-                    $this->updateLastAccessTime($player);
-                } catch (\Exception $e) {
-                    Log::warning("Kon lastAccessTime niet bijwerken voor speler {$player->id}: {$e->getMessage()}");
-                }
-            }
-
             $hasGames = $player->participants()->exists();
-
 
             return view('player', compact(
                 'player',
@@ -125,6 +110,7 @@ class PlayerController extends Controller
             ));
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van speler {$name}: {$e->getMessage()}");
+
             return redirect()->back()->with('error', 'Er is een fout opgetreden bij het ophalen van de spelergegevens. Probeer het later opnieuw.');
         }
     }
@@ -173,13 +159,16 @@ class PlayerController extends Controller
                     'motto' => $playerData['motto'] ?? null,
                     'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,
                     'selectedBadges' => $playerData['selectedBadges'] ?? [],
+                    'profile_fetched_at' => now(),
                 ];
             }
 
             Log::warning("API-aanroep mislukt voor speler {$name}: {$response->status()} - {$response->body()}");
+
             return null;
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van spelergegevens voor {$name}: {$e->getMessage()}");
+
             return null;
         }
     }
@@ -202,6 +191,7 @@ class PlayerController extends Controller
                 'motto' => $playerData['motto'] ?? null,
                 'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,
                 'memberSince' => isset($playerData['memberSince']) ? Carbon::parse($playerData['memberSince'])->format('Y-m-d H:i:s') : null,
+                'profile_fetched_at' => now(),
             ]);
         }
 
@@ -221,7 +211,8 @@ class PlayerController extends Controller
                     'habboId' => $playerData['uniqueId'],
                     'figureString' => $playerData['figureString'],
                     'bouncerPlayerId' => $playerData['bouncerPlayerId'] ?? null,
-                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null
+                    'lastAccessTime' => isset($playerData['lastAccessTime']) ? Carbon::parse($playerData['lastAccessTime'])->format('Y-m-d H:i:s') : null,
+                    'profile_fetched_at' => now(),
                 ]);
             } else {
                 Log::warning("API-aanroep mislukt voor speler {$player->id}: {$response->status()} - {$response->body()}");
@@ -230,7 +221,6 @@ class PlayerController extends Controller
             Log::error("Fout bij het bijwerken van BouncerPlayerId voor speler {$player->id}: {$e->getMessage()}");
         }
     }
-
 
     private function updateLastAccessTime(Player $player)
     {
@@ -249,6 +239,7 @@ class PlayerController extends Controller
                     'figureString' => $playerData['figureString'] ?? null,
                     'motto' => $playerData['motto'] ?? null,
                     'selected_badge_code' => $playerData['selectedBadges'][0]['code'] ?? null,
+                    'profile_fetched_at' => now(),
                 ]);
                 $this->syncBadgeHistory($player, $playerData);
             } else {
@@ -263,20 +254,23 @@ class PlayerController extends Controller
 
     private function syncBadgeHistory(Player $player, array $playerData): void
     {
-        if (!isset($playerData['selectedBadges']) || !is_array($playerData['selectedBadges'])) {
+        if (! isset($playerData['selectedBadges']) || ! is_array($playerData['selectedBadges'])) {
             Log::info("Missing or invalid 'selectedBadges' structure for player {$player->name} (Player)");
+
             return;
         }
 
         if (empty($playerData['selectedBadges'])) {
             Log::info("Player {$player->name} has no selected badges (Player)");
+
             return;
         }
 
         $badgeData = $playerData['selectedBadges'][0];
 
-        if (!is_array($badgeData) || !isset($badgeData['code'])) {
+        if (! is_array($badgeData) || ! isset($badgeData['code'])) {
             Log::info("Invalid badge format in 'selectedBadges' for player {$player->name} (Player)");
+
             return;
         }
 
@@ -289,7 +283,7 @@ class PlayerController extends Controller
             ['name' => $name, 'description' => $description]
         );
 
-        if (!$player->badges()->where('badge_code', $code)->exists()) {
+        if (! $player->badges()->where('badge_code', $code)->exists()) {
             $player->badges()->attach($code);
             Log::info("Badge {$code} attached to player {$player->name} (Player)");
         }
@@ -309,6 +303,7 @@ class PlayerController extends Controller
                     $response = Http::get($url);
                 } catch (\Exception $e) {
                     Log::error("HTTP request failed for URL {$url}: {$e->getMessage()}");
+
                     return;
                 }
 
@@ -316,11 +311,12 @@ class PlayerController extends Controller
                     $matchIds = $response->json();
                     if ($matchIds) {
                         foreach ($matchIds as $matchId) {
-                            if (!Game::where('matchid', $matchId)->exists()) {
+                            if (! Game::where('matchid', $matchId)->exists()) {
                                 try {
                                     $this->storeMatchData($matchId);
                                 } catch (\Exception $e) {
                                     Log::error("Fout bij het opslaan van match data voor match ID {$matchId}: {$e->getMessage()}");
+
                                     // Ga door met de volgende match
                                     continue;
                                 }
@@ -335,6 +331,7 @@ class PlayerController extends Controller
                     }
                 } else {
                     Log::warning("Failed to fetch match IDs for player {$player->bouncerPlayerId}: {$response->status()} - {$response->body()}");
+
                     return;
                 }
             }
@@ -361,6 +358,7 @@ class PlayerController extends Controller
 
                     if ($existingGame) {
                         Log::info("Game with match ID {$matchData['metadata']['matchId']} already exists.");
+
                         return;
                     }
 
@@ -431,6 +429,7 @@ class PlayerController extends Controller
 
                                 $participant->fill($participantPayload);
                                 $participant->save();
+
                                 continue;
                             }
 
@@ -442,6 +441,7 @@ class PlayerController extends Controller
                             ]);
                         } catch (\Exception $e) {
                             Log::error("Fout bij het verwerken van deelnemer voor match ID {$matchData['metadata']['matchId']}: {$e->getMessage()}");
+
                             // Ga door met de volgende deelnemer
                             continue;
                         }
@@ -478,9 +478,11 @@ class PlayerController extends Controller
                         'figureString' => $playerData['figureString'] ?? null,
                         'bouncerPlayerId' => $gamePlayerId,
                         'hotel_id' => Hotel::where('name', '.com')->first()->id,
+                        'profile_fetched_at' => now(),
                     ];
                 } else {
                     Log::warning("API-aanroep mislukt voor speler ID {$playerIdResponse->body()}: {$playerDataResponse->status()} - {$playerDataResponse->body()}");
+
                     return [
                         'name' => 'Unknown',
                         'habboId' => null,
@@ -491,6 +493,7 @@ class PlayerController extends Controller
                 }
             } else {
                 Log::warning("API-aanroep mislukt voor playerId {$gamePlayerId}: {$playerIdResponse->status()} - {$playerIdResponse->body()}");
+
                 return [
                     'name' => 'Unknown',
                     'habboId' => null,
@@ -501,6 +504,7 @@ class PlayerController extends Controller
             }
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van spelergegevens voor ID {$gamePlayerId}: {$e->getMessage()}");
+
             return [
                 'name' => 'Unknown',
                 'habboId' => null,
@@ -514,7 +518,7 @@ class PlayerController extends Controller
     private function resolvePlayerFromMatchParticipant(string $gamePlayerId, array $playerData, string $hotelId, string $matchId): Player
     {
         $playerByBouncer = Player::where('bouncerPlayerId', $gamePlayerId)->first();
-        $playerByHabbo = !empty($playerData['habboId'])
+        $playerByHabbo = ! empty($playerData['habboId'])
             ? Player::where('habboId', $playerData['habboId'])->first()
             : null;
 
@@ -533,7 +537,7 @@ class PlayerController extends Controller
         }
 
         if ($playerByHabbo) {
-            if (!empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
+            if (! empty($playerByHabbo->bouncerPlayerId) && $playerByHabbo->bouncerPlayerId !== $gamePlayerId) {
                 throw new RuntimeException(
                     "Identity conflict for match {$matchId} and habboId {$playerData['habboId']}. ".
                     "Existing bouncerPlayerId {$playerByHabbo->bouncerPlayerId}, incoming {$gamePlayerId}."
@@ -559,7 +563,17 @@ class PlayerController extends Controller
             'hotel_id' => $hotelId,
         ];
 
+        if (isset($playerData['profile_fetched_at'])) {
+            $payload['profile_fetched_at'] = $playerData['profile_fetched_at'];
+        }
+
         return $payload;
+    }
+
+    private function shouldRefreshProfile(Player $player): bool
+    {
+        return is_null($player->profile_fetched_at)
+            || $player->profile_fetched_at->lt(now()->subHour());
     }
 
     public function refreshData(Request $request)
@@ -568,7 +582,7 @@ class PlayerController extends Controller
             $playerId = $request->input('player_id');
             $player = Player::find($playerId);
 
-            if (!$player) {
+            if (! $player) {
                 return response()->json(['error' => 'Speler niet gevonden'], 404);
             }
 
@@ -578,6 +592,7 @@ class PlayerController extends Controller
             return response()->json(['success' => 'Data refreshed']);
         } catch (\Exception $e) {
             Log::error("Fout bij het vernieuwen van data voor speler ID {$request->input('player_id')}: {$e->getMessage()}");
+
             return response()->json(['error' => 'Er is een fout opgetreden bij het vernieuwen van de data'], 500);
         }
     }
@@ -637,6 +652,7 @@ class PlayerController extends Controller
             ));
         } catch (\Exception $e) {
             Log::error("Fout bij het ophalen van statistieken voor speler {$name}: {$e->getMessage()}");
+
             return redirect()->back()->with('error', 'Er is een fout opgetreden bij het ophalen van de spelerstatistieken. Probeer het later opnieuw.');
         }
     }
@@ -674,6 +690,7 @@ class PlayerController extends Controller
             'petalbot',
             'semrushbot',
             'seznambot',
+            'shapbot',
             'slurp',
             'spider',
             'twitterbot',
@@ -688,5 +705,4 @@ class PlayerController extends Controller
 
         return false;
     }
-
 }

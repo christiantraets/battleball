@@ -14,7 +14,14 @@ use Illuminate\Support\Facades\DB;
 
 class Player extends Model
 {
-    use HasFactory, SoftDeletes, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'profile_fetched_at' => 'datetime',
+        ];
+    }
 
     public function hotel(): BelongsTo
     {
@@ -81,7 +88,7 @@ class Player extends Model
             ->orderBy('start_date', 'desc')
             ->first();
 
-        if (!$currentTournament) {
+        if (! $currentTournament) {
             return 0;
         }
 
@@ -101,12 +108,14 @@ class Player extends Model
     public function getTotalDurationAttribute(): string
     {
         $totalMilliseconds = $this->games()->sum('duration');
+
         return $this->formatDuration($totalMilliseconds);
     }
 
     public function getTotalRankedDurationAttribute(): string
     {
         $totalMilliseconds = $this->games()->where('ranked', true)->sum('duration');
+
         return $this->formatDuration($totalMilliseconds);
     }
 
@@ -119,7 +128,7 @@ class Player extends Model
         $minutes = floor(($totalSeconds % 3600) / 60);
         $seconds = $totalSeconds % 60;
 
-        return ($days > 0 ? $days . 'd ' : '') . sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+        return ($days > 0 ? $days.'d ' : '').sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
     }
 
     public function getFrequentlyPlayedWithPlayersAttribute()
@@ -187,7 +196,7 @@ class Player extends Model
             ->orderBy('start_date', 'desc')
             ->first();
 
-        if (!$currentTournament) {
+        if (! $currentTournament) {
             return null;
         }
 
@@ -247,7 +256,7 @@ class Player extends Model
                     ->groupBy('player_id');
 
                 $participants = $participantsQuery->get()->filter(function ($participant) use ($tournament) {
-                    return !$participant->player->disqualifications
+                    return ! $participant->player->disqualifications
                         ->where('tournament_id', $tournament->id)
                         ->isNotEmpty();
                 })->map(function ($participant) use ($tournament) {
@@ -366,17 +375,17 @@ class Player extends Model
     public function getEloAttribute()
     {
         return 1000 + $this->participants()
-                ->whereHas('game', function ($query) {
-                    $query->where('ranked', true);
-                })
-                ->whereNotNull('ratingadjustment')
-                ->sum('ratingadjustment');
+            ->whereHas('game', function ($query) {
+                $query->where('ranked', true);
+            })
+            ->whereNotNull('ratingadjustment')
+            ->sum('ratingadjustment');
     }
 
     public function getEloForTournament($tournamentId): int
     {
         $tournament = Tournament::find($tournamentId);
-        if (!$tournament) {
+        if (! $tournament) {
             return 1000;
         }
 
@@ -390,12 +399,12 @@ class Player extends Model
 
         if ($isNewSeason) {
             $base = 1000 + $this->participants()
-                    ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
-                        $query->where('ranked', true)
-                            ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
-                    })
-                    ->whereNotNull('ratingadjustment')
-                    ->sum('ratingadjustment');
+                ->whereHas('game', function ($query) use ($tournamentStartMs, $tournamentEndMs) {
+                    $query->where('ranked', true)
+                        ->whereBetween('creation', [$tournamentStartMs, $tournamentEndMs]);
+                })
+                ->whereNotNull('ratingadjustment')
+                ->sum('ratingadjustment');
 
             $correction = $this->statCorrection('elo', $tournamentId);
 
@@ -415,7 +424,7 @@ class Player extends Model
     {
         // We slaan de ratingAdjustment op in de participants tabel
         // De ELO rating wordt dynamisch berekend per seizoen
-        return;
+
     }
 
     public function statCorrection(string $type, $tournamentId): int
@@ -479,6 +488,4 @@ class Player extends Model
             'frequently_played_with' => $this->getFrequentlyPlayedWithInTournament($tournament),
         ];
     }
-
-
 }

@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Badge;
 use App\Models\Hotel;
 use App\Models\Player;
-use App\Models\Badge;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class PlayerSearchController extends Controller
 {
@@ -25,10 +25,11 @@ class PlayerSearchController extends Controller
         ]);
 
         $ip = $request->ip();
-        $key = 'search_attempts_' . $ip;
+        $key = 'search_attempts_'.$ip;
 
         if (Cache::get($key, 0) >= 5) {
             Log::warning("Rate limit exceeded for IP {$ip}");
+
             return redirect()->back()->withErrors([
                 'throttle' => 'Too many attempts. Please try again later.',
             ]);
@@ -39,22 +40,22 @@ class PlayerSearchController extends Controller
         $name = trim($request->input('name'));
 
         // 🔄 Stap 1: haal API-data op
-        $url = config('app.hotel_url') . "/api/public/users?name={$name}";
+        $url = config('app.hotel_url')."/api/public/users?name={$name}";
         $response = Http::get($url);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return redirect()->back()->with('error', 'Habbo not found or profile is private.');
         }
 
         $data = $response->json();
 
-        if (!isset($data['name'])) {
+        if (! isset($data['name'])) {
             return redirect()->back()->with('error', 'Invalid response from Habbo API.');
         }
 
         $player = Player::where('habboId', $data['uniqueId'])->first();
 
-        if (!$player) {
+        if (! $player) {
             $player = Player::where('name', $data['name'])->first();
         }
 
@@ -68,6 +69,7 @@ class PlayerSearchController extends Controller
             'memberSince' => isset($data['memberSince']) ? Carbon::parse($data['memberSince'])->format('Y-m-d H:i:s') : null,
             'motto' => $data['motto'] ?? null,
             'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
+            'profile_fetched_at' => now(),
         ];
 
         if ($player) {
@@ -85,7 +87,7 @@ class PlayerSearchController extends Controller
     private function fetchPlayerDataByName($name)
     {
         try {
-            $url = config('app.hotel_url') . "/api/public/users?name={$name}";
+            $url = config('app.hotel_url')."/api/public/users?name={$name}";
             $response = Http::get($url);
 
             if ($response->successful() && $data = $response->json()) {
@@ -99,6 +101,7 @@ class PlayerSearchController extends Controller
                     'memberSince' => isset($data['memberSince']) ? Carbon::parse($data['memberSince'])->format('Y-m-d H:i:s') : null,
                     'motto' => $data['motto'] ?? null,
                     'selected_badge_code' => $data['selectedBadges'][0]['code'] ?? null,
+                    'profile_fetched_at' => now(),
                 ];
             }
         } catch (\Exception $e) {
@@ -110,20 +113,23 @@ class PlayerSearchController extends Controller
 
     private function syncBadgeHistory(Player $player, array $playerData): void
     {
-        if (!isset($playerData['selectedBadges']) || !is_array($playerData['selectedBadges'])) {
+        if (! isset($playerData['selectedBadges']) || ! is_array($playerData['selectedBadges'])) {
             Log::info("Missing or invalid 'selectedBadges' structure for player {$player->name} (Search)");
+
             return;
         }
 
         if (empty($playerData['selectedBadges'])) {
             Log::info("Player {$player->name} has no selected badges (Search)");
+
             return;
         }
 
         $badgeData = $playerData['selectedBadges'][0];
 
-        if (!is_array($badgeData) || !isset($badgeData['code'])) {
+        if (! is_array($badgeData) || ! isset($badgeData['code'])) {
             Log::info("Invalid badge format in 'selectedBadges' for player {$player->name} (Search)");
+
             return;
         }
 
@@ -136,10 +142,9 @@ class PlayerSearchController extends Controller
             ['name' => $name, 'description' => $description]
         );
 
-        if (!$player->badges()->where('badge_code', $code)->exists()) {
+        if (! $player->badges()->where('badge_code', $code)->exists()) {
             $player->badges()->attach($code);
             Log::info("Badge {$code} attached to player {$player->name} (Search)");
         }
     }
-
 }
