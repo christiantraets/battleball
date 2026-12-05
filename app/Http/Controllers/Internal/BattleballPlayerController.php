@@ -13,6 +13,41 @@ use Illuminate\Support\Facades\DB;
 
 class BattleballPlayerController extends Controller
 {
+    public function rewind(Request $request, string $year, string $hotel, string $uniqueId): JsonResponse
+    {
+        $this->authorizeInternalRequest($request);
+
+        $hotelModel = Hotel::query()->where('name', $this->hotelName($hotel))->firstOrFail();
+        $player = Player::query()->where('hotel_id', $hotelModel->id)->where('habboId', $uniqueId)->firstOrFail();
+        $start = Carbon::createFromDate((int) $year, 1, 1, 'UTC')->startOfDay();
+        $end = $start->copy()->addYear();
+
+        $stats = DB::table('participants')
+            ->join('games', 'participants.game_id', '=', 'games.id')
+            ->leftJoin('teams', 'participants.team_id', '=', 'teams.id')
+            ->where('participants.player_id', $player->id)
+            ->where('games.creation', '>=', $start->timestamp * 1000)
+            ->where('games.creation', '<', $end->timestamp * 1000)
+            ->whereNull('participants.deleted_at')
+            ->whereNull('games.deleted_at')
+            ->selectRaw('COUNT(*) as played')
+            ->selectRaw('SUM(CASE WHEN teams.win = 1 THEN 1 ELSE 0 END) as wins')
+            ->selectRaw('SUM(CASE WHEN teams.win = 0 THEN 1 ELSE 0 END) as losses')
+            ->selectRaw('SUM(CASE WHEN games.ranked = 1 THEN 1 ELSE 0 END) as ranked_games')
+            ->selectRaw('MAX(participants.gamescore) as best_score')
+            ->first();
+
+        return response()->json([
+            'coverage' => 'partial',
+            'played' => (int) $stats->played,
+            'won' => (int) $stats->wins,
+            'lost' => (int) $stats->losses,
+            'unknownOutcome' => (int) $stats->played - (int) $stats->wins - (int) $stats->losses,
+            'rankedGames' => (int) $stats->ranked_games,
+            'bestScore' => $stats->best_score === null ? null : (int) $stats->best_score,
+        ]);
+    }
+
     public function show(Request $request, string $hotel, string $name, string $section): JsonResponse
     {
         abort_unless($section === 'battleball', 404);

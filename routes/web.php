@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ParticipantController::class, 'top5']);
 
+Route::get('/api/internal/rewind/{year}/{hotel}/{uniqueId}', [BattleballPlayerController::class, 'rewind'])
+    ->where('year', '[0-9]{4}')
+    ->whereIn('hotel', ['com', 'br', 'es']);
+
 Route::get('/api/internal/player/{hotel}/{name}/{section}', [BattleballPlayerController::class, 'show'])
     ->whereIn('hotel', ['com', 'br', 'es'])
     ->where('name', '[^/]+')
