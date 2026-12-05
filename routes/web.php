@@ -16,7 +16,8 @@ Route::get('/', [ParticipantController::class, 'top5']);
 
 Route::get('/api/internal/rewind/{year}/{hotel}/{uniqueId}', [BattleballPlayerController::class, 'rewind'])
     ->where('year', '[0-9]{4}')
-    ->whereIn('hotel', ['com', 'br', 'es']);
+    ->whereIn('hotel', ['com', 'br', 'es'])
+    ->name('internal.rewind.battleball');
 
 Route::get('/api/internal/player/{hotel}/{name}/{section}', [BattleballPlayerController::class, 'show'])
     ->whereIn('hotel', ['com', 'br', 'es'])
